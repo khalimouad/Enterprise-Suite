@@ -15,6 +15,14 @@ tags:
     description: Contacts (customers & suppliers)
   - name: settings
     description: System settings and configuration
+  - name: products
+    description: Product catalog
+  - name: sales
+    description: Sales orders
+  - name: purchases
+    description: Purchase orders
+  - name: employees
+    description: HR & Employees
 
 paths:
   /healthz:
@@ -726,6 +734,479 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardStats"
+
+  # ── PRODUCTS ──────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    put:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── SALES ORDERS ──────────────────────────────────────────────────────
+  /sales-orders:
+    get:
+      operationId: listSalesOrders
+      tags: [sales]
+      summary: List sales orders
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, confirmed, invoiced, cancelled]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of sales orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrderListResponse"
+    post:
+      operationId: createSalesOrder
+      tags: [sales]
+      summary: Create sales order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSalesOrderRequest"
+      responses:
+        "201":
+          description: Created sales order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrder"
+
+  /sales-orders/{id}:
+    get:
+      operationId: getSalesOrder
+      tags: [sales]
+      summary: Get sales order by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sales order with lines
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrderDetail"
+    put:
+      operationId: updateSalesOrder
+      tags: [sales]
+      summary: Update sales order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSalesOrderRequest"
+      responses:
+        "200":
+          description: Updated sales order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrder"
+    delete:
+      operationId: deleteSalesOrder
+      tags: [sales]
+      summary: Delete sales order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sales-orders/{id}/status:
+    patch:
+      operationId: updateSalesOrderStatus
+      tags: [sales]
+      summary: Update sales order status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatusRequest"
+      responses:
+        "200":
+          description: Updated sales order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesOrder"
+
+  # ── PURCHASE ORDERS ───────────────────────────────────────────────────
+  /purchase-orders:
+    get:
+      operationId: listPurchaseOrders
+      tags: [purchases]
+      summary: List purchase orders
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, sent, received, cancelled]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of purchase orders
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrderListResponse"
+    post:
+      operationId: createPurchaseOrder
+      tags: [purchases]
+      summary: Create purchase order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePurchaseOrderRequest"
+      responses:
+        "201":
+          description: Created purchase order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /purchase-orders/{id}:
+    get:
+      operationId: getPurchaseOrder
+      tags: [purchases]
+      summary: Get purchase order by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Purchase order with lines
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrderDetail"
+    put:
+      operationId: updatePurchaseOrder
+      tags: [purchases]
+      summary: Update purchase order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePurchaseOrderRequest"
+      responses:
+        "200":
+          description: Updated purchase order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+    delete:
+      operationId: deletePurchaseOrder
+      tags: [purchases]
+      summary: Delete purchase order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /purchase-orders/{id}/status:
+    patch:
+      operationId: updatePurchaseOrderStatus
+      tags: [purchases]
+      summary: Update purchase order status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatusRequest"
+      responses:
+        "200":
+          description: Updated purchase order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  # ── EMPLOYEES ─────────────────────────────────────────────────────────
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List employees
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: department
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, inactive]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployeeListResponse"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create employee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeRequest"
+      responses:
+        "201":
+          description: Created employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get employee by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    put:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update employee
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmployeeRequest"
+      responses:
+        "200":
+          description: Updated employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete employee
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 
 components:
   schemas:
@@ -1607,3 +2088,743 @@ components:
         - totalUsers
         - activeUsers
         - recentContacts
+
+    # ── PRODUCTS ───────────────────────────────────────────────────────
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        reference:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        categoryId:
+          type: integer
+          nullable: true
+        unitId:
+          type: integer
+          nullable: true
+        salePrice:
+          type: number
+        purchasePrice:
+          type: number
+        taxId:
+          type: integer
+          nullable: true
+        minStock:
+          type: integer
+        stockQty:
+          type: integer
+        isActive:
+          type: boolean
+      required:
+        - id
+        - reference
+        - name
+        - salePrice
+        - purchasePrice
+        - minStock
+        - stockQty
+        - isActive
+
+    ProductListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateProductRequest:
+      type: object
+      properties:
+        reference:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        categoryId:
+          type: integer
+          nullable: true
+        unitId:
+          type: integer
+          nullable: true
+        salePrice:
+          type: number
+          default: 0
+        purchasePrice:
+          type: number
+          default: 0
+        taxId:
+          type: integer
+          nullable: true
+        minStock:
+          type: integer
+          default: 0
+        stockQty:
+          type: integer
+          default: 0
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - reference
+        - name
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        reference:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        categoryId:
+          type: integer
+          nullable: true
+        unitId:
+          type: integer
+          nullable: true
+        salePrice:
+          type: number
+        purchasePrice:
+          type: number
+        taxId:
+          type: integer
+          nullable: true
+        minStock:
+          type: integer
+        stockQty:
+          type: integer
+        isActive:
+          type: boolean
+
+    # ── SALES ORDERS ──────────────────────────────────────────────────
+    SalesOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        date:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        customerId:
+          type: integer
+        customerName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, confirmed, invoiced, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        totalHT:
+          type: number
+        totalTax:
+          type: number
+        totalTTC:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - number
+        - date
+        - customerId
+        - status
+        - totalHT
+        - totalTax
+        - totalTTC
+        - createdAt
+        - updatedAt
+
+    SalesOrderLine:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        productId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        qty:
+          type: number
+        unitPrice:
+          type: number
+        taxRate:
+          type: number
+        subtotal:
+          type: number
+      required:
+        - id
+        - orderId
+        - qty
+        - unitPrice
+        - taxRate
+        - subtotal
+
+    SalesOrderDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        date:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        customerId:
+          type: integer
+        customerName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, confirmed, invoiced, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        totalHT:
+          type: number
+        totalTax:
+          type: number
+        totalTTC:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalesOrderLine"
+      required:
+        - id
+        - number
+        - date
+        - customerId
+        - status
+        - totalHT
+        - totalTax
+        - totalTTC
+        - createdAt
+        - updatedAt
+        - lines
+
+    SalesOrderListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SalesOrder"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateSalesOrderRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        customerId:
+          type: integer
+        status:
+          type: string
+          enum: [draft, confirmed, invoiced, cancelled]
+          default: draft
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderLineInput"
+      required:
+        - date
+        - customerId
+
+    UpdateSalesOrderRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        dueDate:
+          type: string
+          nullable: true
+        customerId:
+          type: integer
+        status:
+          type: string
+          enum: [draft, confirmed, invoiced, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderLineInput"
+
+    OrderLineInput:
+      type: object
+      properties:
+        productId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        qty:
+          type: number
+          default: 1
+        unitPrice:
+          type: number
+          default: 0
+        taxRate:
+          type: number
+          default: 0
+      required:
+        - qty
+        - unitPrice
+
+    UpdateOrderStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    # ── PURCHASE ORDERS ───────────────────────────────────────────────
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        date:
+          type: string
+        expectedDeliveryDate:
+          type: string
+          nullable: true
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, sent, received, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        totalHT:
+          type: number
+        totalTax:
+          type: number
+        totalTTC:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - number
+        - date
+        - supplierId
+        - status
+        - totalHT
+        - totalTax
+        - totalTTC
+        - createdAt
+        - updatedAt
+
+    PurchaseOrderLine:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        productId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        qty:
+          type: number
+        unitPrice:
+          type: number
+        taxRate:
+          type: number
+        subtotal:
+          type: number
+      required:
+        - id
+        - orderId
+        - qty
+        - unitPrice
+        - taxRate
+        - subtotal
+
+    PurchaseOrderDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        date:
+          type: string
+        expectedDeliveryDate:
+          type: string
+          nullable: true
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, sent, received, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        totalHT:
+          type: number
+        totalTax:
+          type: number
+        totalTTC:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/PurchaseOrderLine"
+      required:
+        - id
+        - number
+        - date
+        - supplierId
+        - status
+        - totalHT
+        - totalTax
+        - totalTTC
+        - createdAt
+        - updatedAt
+        - lines
+
+    PurchaseOrderListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PurchaseOrder"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreatePurchaseOrderRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        expectedDeliveryDate:
+          type: string
+          nullable: true
+        supplierId:
+          type: integer
+        status:
+          type: string
+          enum: [draft, sent, received, cancelled]
+          default: draft
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderLineInput"
+      required:
+        - date
+        - supplierId
+
+    UpdatePurchaseOrderRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        expectedDeliveryDate:
+          type: string
+          nullable: true
+        supplierId:
+          type: integer
+        status:
+          type: string
+          enum: [draft, sent, received, cancelled]
+        notes:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        currencyId:
+          type: integer
+          nullable: true
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderLineInput"
+
+    # ── EMPLOYEES ─────────────────────────────────────────────────────
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        jobTitle:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        cnie:
+          type: string
+          nullable: true
+        cnss:
+          type: string
+          nullable: true
+        contractType:
+          type: string
+          enum: [CDI, CDD, Stage, Freelance]
+        startDate:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        salary:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - firstName
+        - lastName
+        - contractType
+        - status
+        - createdAt
+        - updatedAt
+
+    EmployeeListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Employee"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateEmployeeRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        jobTitle:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        cnie:
+          type: string
+          nullable: true
+        cnss:
+          type: string
+          nullable: true
+        contractType:
+          type: string
+          enum: [CDI, CDD, Stage, Freelance]
+          default: CDI
+        startDate:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        salary:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive]
+          default: active
+      required:
+        - firstName
+        - lastName
+
+    UpdateEmployeeRequest:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        jobTitle:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        cnie:
+          type: string
+          nullable: true
+        cnss:
+          type: string
+          nullable: true
+        contractType:
+          type: string
+          enum: [CDI, CDD, Stage, Freelance]
+        startDate:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        salary:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive]

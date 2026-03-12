@@ -37,6 +37,33 @@ A modular ERP system targeting Moroccan SMEs. Designed with an enterprise aesthe
 - Full CRUD with slide-over forms
 - Moroccan fields: ICE, IF, RC, Patente, CIN, Tax Regime, VAT
 
+### Products Module (`/products`)
+- Product catalog with List + Grid views
+- Columns: Reference, Name, Sale Price, Purchase Price, Stock, Active
+- Grid view: product cards with image placeholder, price, stock indicator
+- Add/Edit via FormSheet: reference, name, description, sale price, purchase price, min stock, active toggle
+- Seeded with 8 Moroccan products (argan oil, saffron, savon noir, etc.)
+
+### Sales Module (`/sales`)
+- Sales Orders list page with List + Grid views
+- Status filter: Draft/Confirmed/Invoiced/Cancelled with colored badges
+- New Sales Order form with customer select, line items table (dynamic add/remove rows, auto-calc subtotals)
+- Detail page (`/sales/:id`): document-style layout with order details, line items table, totals panel, customer info
+- Status workflow: Draft → Confirmed → Invoiced with action buttons
+
+### Purchases Module (`/purchases`)
+- Purchase Orders list page with List + Grid views
+- Status filter: Draft/Sent/Received/Cancelled
+- New PO form with supplier select, line items table
+- Detail page (`/purchases/:id`): same structure as sales detail
+- Status workflow: Draft → Sent → Received
+
+### HR & Employees Module (`/hr`)
+- Employees list page with List + Grid views
+- Columns: Avatar, Full Name, Job Title, Department, Contract Type, Start Date, Status
+- Grid view: employee cards with avatar initials (seeded color), name, job title, department badge, contract badge
+- Add/Edit form: first name, last name, job title, department, CNIE, CNSS, contract type (CDI/CDD/Stage/Freelance), start date, phone, email, salary
+
 ### Settings Module (`/settings`)
 - **Company Info**: Legal details, Moroccan identifiers (ICE, IF, RC, CNSS, Patente), contact, address
 - **Currencies**: MAD (default), EUR, USD, GBP — exchange rates
@@ -51,10 +78,10 @@ A modular ERP system targeting Moroccan SMEs. Designed with an enterprise aesthe
 artifacts-monorepo/
 ├── artifacts/
 │   ├── api-server/         # Express 5 API server
-│   │   └── src/routes/     # users.ts, contacts.ts, settings.ts
+│   │   └── src/routes/     # users.ts, contacts.ts, settings.ts, products.ts, sales.ts, purchases.ts, employees.ts
 │   └── erp/                # React + Vite frontend
 │       └── src/
-│           ├── pages/      # Dashboard, Users, Contacts, Settings
+│           ├── pages/      # Dashboard, Users, Contacts, Products, Sales, SalesOrder, Purchases, PurchaseOrder, HR, Settings
 │           ├── components/
 │           │   └── layout/ # AppLayout (sidebar + topbar)
 │           └── index.css   # Enterprise theme (navy sidebar, blue accent)
@@ -64,9 +91,13 @@ artifacts-monorepo/
 │   ├── api-zod/            # Generated Zod schemas
 │   └── db/
 │       └── src/schema/
-│           ├── users.ts    # users, roles, departments tables
-│           ├── contacts.ts # contacts table (customers & suppliers)
-│           └── settings.ts # company_settings, currencies, cities, taxes, payment_terms, units
+│           ├── users.ts      # users, roles, departments tables
+│           ├── contacts.ts   # contacts table (customers & suppliers)
+│           ├── settings.ts   # company_settings, currencies, cities, taxes, payment_terms, units
+│           ├── products.ts   # products table
+│           ├── sales.ts      # sales_orders, sales_order_lines tables
+│           ├── purchases.ts  # purchase_orders, purchase_order_lines tables
+│           └── employees.ts  # employees table
 ```
 
 ## Routes
@@ -84,6 +115,16 @@ artifacts-monorepo/
 - `GET/POST/PUT/DELETE /api/settings/payment-terms`
 - `GET/POST/PUT/DELETE /api/settings/units`
 - `GET /api/dashboard/stats`
+- `GET/POST /api/products` — list/create products
+- `GET/PUT/DELETE /api/products/:id`
+- `GET/POST /api/sales-orders` — list/create sales orders (with line items)
+- `GET/PUT/DELETE /api/sales-orders/:id` — detail includes lines
+- `PATCH /api/sales-orders/:id/status` — status workflow
+- `GET/POST /api/purchase-orders` — list/create purchase orders
+- `GET/PUT/DELETE /api/purchase-orders/:id`
+- `PATCH /api/purchase-orders/:id/status`
+- `GET/POST /api/employees` — list/create employees
+- `GET/PUT/DELETE /api/employees/:id`
 
 ## Shared Design System (`src/components/shared/`)
 

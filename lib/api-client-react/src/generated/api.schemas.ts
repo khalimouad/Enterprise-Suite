@@ -475,6 +475,411 @@ export interface DashboardStats {
   recentContacts: Contact[];
 }
 
+export interface Product {
+  id: number;
+  reference: string;
+  name: string;
+  description?: string | null;
+  categoryId?: number | null;
+  unitId?: number | null;
+  salePrice: number;
+  purchasePrice: number;
+  taxId?: number | null;
+  minStock: number;
+  stockQty: number;
+  isActive: boolean;
+}
+
+export interface ProductListResponse {
+  data: Product[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface CreateProductRequest {
+  reference: string;
+  name: string;
+  description?: string | null;
+  categoryId?: number | null;
+  unitId?: number | null;
+  salePrice?: number;
+  purchasePrice?: number;
+  taxId?: number | null;
+  minStock?: number;
+  stockQty?: number;
+  isActive?: boolean;
+}
+
+export interface UpdateProductRequest {
+  reference?: string;
+  name?: string;
+  description?: string | null;
+  categoryId?: number | null;
+  unitId?: number | null;
+  salePrice?: number;
+  purchasePrice?: number;
+  taxId?: number | null;
+  minStock?: number;
+  stockQty?: number;
+  isActive?: boolean;
+}
+
+export type SalesOrderStatus =
+  (typeof SalesOrderStatus)[keyof typeof SalesOrderStatus];
+
+export const SalesOrderStatus = {
+  draft: "draft",
+  confirmed: "confirmed",
+  invoiced: "invoiced",
+  cancelled: "cancelled",
+} as const;
+
+export interface SalesOrder {
+  id: number;
+  number: string;
+  date: string;
+  dueDate?: string | null;
+  customerId: number;
+  customerName?: string | null;
+  status: SalesOrderStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  totalHT: number;
+  totalTax: number;
+  totalTTC: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SalesOrderLine {
+  id: number;
+  orderId: number;
+  productId?: number | null;
+  description?: string | null;
+  qty: number;
+  unitPrice: number;
+  taxRate: number;
+  subtotal: number;
+}
+
+export type SalesOrderDetailStatus =
+  (typeof SalesOrderDetailStatus)[keyof typeof SalesOrderDetailStatus];
+
+export const SalesOrderDetailStatus = {
+  draft: "draft",
+  confirmed: "confirmed",
+  invoiced: "invoiced",
+  cancelled: "cancelled",
+} as const;
+
+export interface SalesOrderDetail {
+  id: number;
+  number: string;
+  date: string;
+  dueDate?: string | null;
+  customerId: number;
+  customerName?: string | null;
+  status: SalesOrderDetailStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  totalHT: number;
+  totalTax: number;
+  totalTTC: number;
+  createdAt: string;
+  updatedAt: string;
+  lines: SalesOrderLine[];
+}
+
+export interface SalesOrderListResponse {
+  data: SalesOrder[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type CreateSalesOrderRequestStatus =
+  (typeof CreateSalesOrderRequestStatus)[keyof typeof CreateSalesOrderRequestStatus];
+
+export const CreateSalesOrderRequestStatus = {
+  draft: "draft",
+  confirmed: "confirmed",
+  invoiced: "invoiced",
+  cancelled: "cancelled",
+} as const;
+
+export interface OrderLineInput {
+  productId?: number | null;
+  description?: string | null;
+  qty: number;
+  unitPrice: number;
+  taxRate?: number;
+}
+
+export interface CreateSalesOrderRequest {
+  date: string;
+  dueDate?: string | null;
+  customerId: number;
+  status?: CreateSalesOrderRequestStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  lines?: OrderLineInput[];
+}
+
+export type UpdateSalesOrderRequestStatus =
+  (typeof UpdateSalesOrderRequestStatus)[keyof typeof UpdateSalesOrderRequestStatus];
+
+export const UpdateSalesOrderRequestStatus = {
+  draft: "draft",
+  confirmed: "confirmed",
+  invoiced: "invoiced",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdateSalesOrderRequest {
+  date?: string;
+  dueDate?: string | null;
+  customerId?: number;
+  status?: UpdateSalesOrderRequestStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  lines?: OrderLineInput[];
+}
+
+export interface UpdateOrderStatusRequest {
+  status: string;
+}
+
+export type PurchaseOrderStatus =
+  (typeof PurchaseOrderStatus)[keyof typeof PurchaseOrderStatus];
+
+export const PurchaseOrderStatus = {
+  draft: "draft",
+  sent: "sent",
+  received: "received",
+  cancelled: "cancelled",
+} as const;
+
+export interface PurchaseOrder {
+  id: number;
+  number: string;
+  date: string;
+  expectedDeliveryDate?: string | null;
+  supplierId: number;
+  supplierName?: string | null;
+  status: PurchaseOrderStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  totalHT: number;
+  totalTax: number;
+  totalTTC: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PurchaseOrderLine {
+  id: number;
+  orderId: number;
+  productId?: number | null;
+  description?: string | null;
+  qty: number;
+  unitPrice: number;
+  taxRate: number;
+  subtotal: number;
+}
+
+export type PurchaseOrderDetailStatus =
+  (typeof PurchaseOrderDetailStatus)[keyof typeof PurchaseOrderDetailStatus];
+
+export const PurchaseOrderDetailStatus = {
+  draft: "draft",
+  sent: "sent",
+  received: "received",
+  cancelled: "cancelled",
+} as const;
+
+export interface PurchaseOrderDetail {
+  id: number;
+  number: string;
+  date: string;
+  expectedDeliveryDate?: string | null;
+  supplierId: number;
+  supplierName?: string | null;
+  status: PurchaseOrderDetailStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  totalHT: number;
+  totalTax: number;
+  totalTTC: number;
+  createdAt: string;
+  updatedAt: string;
+  lines: PurchaseOrderLine[];
+}
+
+export interface PurchaseOrderListResponse {
+  data: PurchaseOrder[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type CreatePurchaseOrderRequestStatus =
+  (typeof CreatePurchaseOrderRequestStatus)[keyof typeof CreatePurchaseOrderRequestStatus];
+
+export const CreatePurchaseOrderRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+  received: "received",
+  cancelled: "cancelled",
+} as const;
+
+export interface CreatePurchaseOrderRequest {
+  date: string;
+  expectedDeliveryDate?: string | null;
+  supplierId: number;
+  status?: CreatePurchaseOrderRequestStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  lines?: OrderLineInput[];
+}
+
+export type UpdatePurchaseOrderRequestStatus =
+  (typeof UpdatePurchaseOrderRequestStatus)[keyof typeof UpdatePurchaseOrderRequestStatus];
+
+export const UpdatePurchaseOrderRequestStatus = {
+  draft: "draft",
+  sent: "sent",
+  received: "received",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdatePurchaseOrderRequest {
+  date?: string;
+  expectedDeliveryDate?: string | null;
+  supplierId?: number;
+  status?: UpdatePurchaseOrderRequestStatus;
+  notes?: string | null;
+  paymentTermId?: number | null;
+  currencyId?: number | null;
+  lines?: OrderLineInput[];
+}
+
+export type EmployeeContractType =
+  (typeof EmployeeContractType)[keyof typeof EmployeeContractType];
+
+export const EmployeeContractType = {
+  CDI: "CDI",
+  CDD: "CDD",
+  Stage: "Stage",
+  Freelance: "Freelance",
+} as const;
+
+export type EmployeeStatus =
+  (typeof EmployeeStatus)[keyof typeof EmployeeStatus];
+
+export const EmployeeStatus = {
+  active: "active",
+  inactive: "inactive",
+} as const;
+
+export interface Employee {
+  id: number;
+  firstName: string;
+  lastName: string;
+  jobTitle?: string | null;
+  department?: string | null;
+  cnie?: string | null;
+  cnss?: string | null;
+  contractType: EmployeeContractType;
+  startDate?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  salary?: number | null;
+  status: EmployeeStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EmployeeListResponse {
+  data: Employee[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type CreateEmployeeRequestContractType =
+  (typeof CreateEmployeeRequestContractType)[keyof typeof CreateEmployeeRequestContractType];
+
+export const CreateEmployeeRequestContractType = {
+  CDI: "CDI",
+  CDD: "CDD",
+  Stage: "Stage",
+  Freelance: "Freelance",
+} as const;
+
+export type CreateEmployeeRequestStatus =
+  (typeof CreateEmployeeRequestStatus)[keyof typeof CreateEmployeeRequestStatus];
+
+export const CreateEmployeeRequestStatus = {
+  active: "active",
+  inactive: "inactive",
+} as const;
+
+export interface CreateEmployeeRequest {
+  firstName: string;
+  lastName: string;
+  jobTitle?: string | null;
+  department?: string | null;
+  cnie?: string | null;
+  cnss?: string | null;
+  contractType?: CreateEmployeeRequestContractType;
+  startDate?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  salary?: number | null;
+  status?: CreateEmployeeRequestStatus;
+}
+
+export type UpdateEmployeeRequestContractType =
+  (typeof UpdateEmployeeRequestContractType)[keyof typeof UpdateEmployeeRequestContractType];
+
+export const UpdateEmployeeRequestContractType = {
+  CDI: "CDI",
+  CDD: "CDD",
+  Stage: "Stage",
+  Freelance: "Freelance",
+} as const;
+
+export type UpdateEmployeeRequestStatus =
+  (typeof UpdateEmployeeRequestStatus)[keyof typeof UpdateEmployeeRequestStatus];
+
+export const UpdateEmployeeRequestStatus = {
+  active: "active",
+  inactive: "inactive",
+} as const;
+
+export interface UpdateEmployeeRequest {
+  firstName?: string;
+  lastName?: string;
+  jobTitle?: string | null;
+  department?: string | null;
+  cnie?: string | null;
+  cnss?: string | null;
+  contractType?: UpdateEmployeeRequestContractType;
+  startDate?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  salary?: number | null;
+  status?: UpdateEmployeeRequestStatus;
+}
+
 export type ListUsersParams = {
   search?: string;
   role?: string;
@@ -505,3 +910,59 @@ export type ListCitiesParams = {
   search?: string;
   region?: string;
 };
+
+export type ListProductsParams = {
+  search?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type ListSalesOrdersParams = {
+  search?: string;
+  status?: ListSalesOrdersStatus;
+  page?: number;
+  limit?: number;
+};
+
+export type ListSalesOrdersStatus =
+  (typeof ListSalesOrdersStatus)[keyof typeof ListSalesOrdersStatus];
+
+export const ListSalesOrdersStatus = {
+  draft: "draft",
+  confirmed: "confirmed",
+  invoiced: "invoiced",
+  cancelled: "cancelled",
+} as const;
+
+export type ListPurchaseOrdersParams = {
+  search?: string;
+  status?: ListPurchaseOrdersStatus;
+  page?: number;
+  limit?: number;
+};
+
+export type ListPurchaseOrdersStatus =
+  (typeof ListPurchaseOrdersStatus)[keyof typeof ListPurchaseOrdersStatus];
+
+export const ListPurchaseOrdersStatus = {
+  draft: "draft",
+  sent: "sent",
+  received: "received",
+  cancelled: "cancelled",
+} as const;
+
+export type ListEmployeesParams = {
+  search?: string;
+  department?: string;
+  status?: ListEmployeesStatus;
+  page?: number;
+  limit?: number;
+};
+
+export type ListEmployeesStatus =
+  (typeof ListEmployeesStatus)[keyof typeof ListEmployeesStatus];
+
+export const ListEmployeesStatus = {
+  active: "active",
+  inactive: "inactive",
+} as const;

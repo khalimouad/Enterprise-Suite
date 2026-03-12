@@ -8,9 +8,14 @@ import { AppLayout } from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Contacts from "./pages/Contacts";
+import Products from "./pages/Products";
+import Sales from "./pages/Sales";
+import SalesOrder from "./pages/SalesOrder";
+import Purchases from "./pages/Purchases";
+import PurchaseOrder from "./pages/PurchaseOrder";
+import HR from "./pages/HR";
 import DevTemplate from "./pages/DevTemplate";
 
-// Settings Pages
 import CompanySettings from "./pages/settings/CompanySettings";
 import RolesSettingsPage from "./pages/settings/RolesSettingsPage";
 import ModulesPage from "./pages/settings/ModulesPage";
@@ -39,6 +44,12 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/users" component={Users} />
         <Route path="/contacts" component={Contacts} />
+        <Route path="/products" component={Products} />
+        <Route path="/sales" component={Sales} />
+        <Route path="/sales/:id" component={SalesOrder} />
+        <Route path="/purchases" component={Purchases} />
+        <Route path="/purchases/:id" component={PurchaseOrder} />
+        <Route path="/hr" component={HR} />
         
         {/* Settings Routes */}
         <Route path="/settings">

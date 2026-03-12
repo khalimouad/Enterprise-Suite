@@ -873,3 +873,661 @@ export const GetDashboardStatsResponse = zod.object({
     }),
   ),
 });
+
+/**
+ * @summary List products
+ */
+export const listProductsQueryPageDefault = 1;
+export const listProductsQueryLimitDefault = 20;
+
+export const ListProductsQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(listProductsQueryPageDefault),
+  limit: zod.coerce.number().default(listProductsQueryLimitDefault),
+});
+
+export const ListProductsResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.number(),
+      reference: zod.string(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      categoryId: zod.number().nullish(),
+      unitId: zod.number().nullish(),
+      salePrice: zod.number(),
+      purchasePrice: zod.number(),
+      taxId: zod.number().nullish(),
+      minStock: zod.number(),
+      stockQty: zod.number(),
+      isActive: zod.boolean(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Create product
+ */
+export const createProductBodySalePriceDefault = 0;
+export const createProductBodyPurchasePriceDefault = 0;
+export const createProductBodyMinStockDefault = 0;
+export const createProductBodyStockQtyDefault = 0;
+export const createProductBodyIsActiveDefault = true;
+
+export const CreateProductBody = zod.object({
+  reference: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  categoryId: zod.number().nullish(),
+  unitId: zod.number().nullish(),
+  salePrice: zod.number().default(createProductBodySalePriceDefault),
+  purchasePrice: zod.number().default(createProductBodyPurchasePriceDefault),
+  taxId: zod.number().nullish(),
+  minStock: zod.number().default(createProductBodyMinStockDefault),
+  stockQty: zod.number().default(createProductBodyStockQtyDefault),
+  isActive: zod.boolean().default(createProductBodyIsActiveDefault),
+});
+
+/**
+ * @summary Get product by ID
+ */
+export const GetProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductResponse = zod.object({
+  id: zod.number(),
+  reference: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  categoryId: zod.number().nullish(),
+  unitId: zod.number().nullish(),
+  salePrice: zod.number(),
+  purchasePrice: zod.number(),
+  taxId: zod.number().nullish(),
+  minStock: zod.number(),
+  stockQty: zod.number(),
+  isActive: zod.boolean(),
+});
+
+/**
+ * @summary Update product
+ */
+export const UpdateProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductBody = zod.object({
+  reference: zod.string().optional(),
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  categoryId: zod.number().nullish(),
+  unitId: zod.number().nullish(),
+  salePrice: zod.number().optional(),
+  purchasePrice: zod.number().optional(),
+  taxId: zod.number().nullish(),
+  minStock: zod.number().optional(),
+  stockQty: zod.number().optional(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductResponse = zod.object({
+  id: zod.number(),
+  reference: zod.string(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  categoryId: zod.number().nullish(),
+  unitId: zod.number().nullish(),
+  salePrice: zod.number(),
+  purchasePrice: zod.number(),
+  taxId: zod.number().nullish(),
+  minStock: zod.number(),
+  stockQty: zod.number(),
+  isActive: zod.boolean(),
+});
+
+/**
+ * @summary Delete product
+ */
+export const DeleteProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List sales orders
+ */
+export const listSalesOrdersQueryPageDefault = 1;
+export const listSalesOrdersQueryLimitDefault = 20;
+
+export const ListSalesOrdersQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]).optional(),
+  page: zod.coerce.number().default(listSalesOrdersQueryPageDefault),
+  limit: zod.coerce.number().default(listSalesOrdersQueryLimitDefault),
+});
+
+export const ListSalesOrdersResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.number(),
+      number: zod.string(),
+      date: zod.string(),
+      dueDate: zod.string().nullish(),
+      customerId: zod.number(),
+      customerName: zod.string().nullish(),
+      status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]),
+      notes: zod.string().nullish(),
+      paymentTermId: zod.number().nullish(),
+      currencyId: zod.number().nullish(),
+      totalHT: zod.number(),
+      totalTax: zod.number(),
+      totalTTC: zod.number(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Create sales order
+ */
+export const createSalesOrderBodyStatusDefault = `draft`;
+export const createSalesOrderBodyLinesItemQtyDefault = 1;
+export const createSalesOrderBodyLinesItemUnitPriceDefault = 0;
+export const createSalesOrderBodyLinesItemTaxRateDefault = 0;
+
+export const CreateSalesOrderBody = zod.object({
+  date: zod.string(),
+  dueDate: zod.string().nullish(),
+  customerId: zod.number(),
+  status: zod
+    .enum(["draft", "confirmed", "invoiced", "cancelled"])
+    .default(createSalesOrderBodyStatusDefault),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  lines: zod
+    .array(
+      zod.object({
+        productId: zod.number().nullish(),
+        description: zod.string().nullish(),
+        qty: zod.number().default(createSalesOrderBodyLinesItemQtyDefault),
+        unitPrice: zod
+          .number()
+          .default(createSalesOrderBodyLinesItemUnitPriceDefault),
+        taxRate: zod
+          .number()
+          .default(createSalesOrderBodyLinesItemTaxRateDefault),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get sales order by ID
+ */
+export const GetSalesOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSalesOrderResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  dueDate: zod.string().nullish(),
+  customerId: zod.number(),
+  customerName: zod.string().nullish(),
+  status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  lines: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderId: zod.number(),
+      productId: zod.number().nullish(),
+      description: zod.string().nullish(),
+      qty: zod.number(),
+      unitPrice: zod.number(),
+      taxRate: zod.number(),
+      subtotal: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update sales order
+ */
+export const UpdateSalesOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const updateSalesOrderBodyLinesItemQtyDefault = 1;
+export const updateSalesOrderBodyLinesItemUnitPriceDefault = 0;
+export const updateSalesOrderBodyLinesItemTaxRateDefault = 0;
+
+export const UpdateSalesOrderBody = zod.object({
+  date: zod.string().optional(),
+  dueDate: zod.string().nullish(),
+  customerId: zod.number().optional(),
+  status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]).optional(),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  lines: zod
+    .array(
+      zod.object({
+        productId: zod.number().nullish(),
+        description: zod.string().nullish(),
+        qty: zod.number().default(updateSalesOrderBodyLinesItemQtyDefault),
+        unitPrice: zod
+          .number()
+          .default(updateSalesOrderBodyLinesItemUnitPriceDefault),
+        taxRate: zod
+          .number()
+          .default(updateSalesOrderBodyLinesItemTaxRateDefault),
+      }),
+    )
+    .optional(),
+});
+
+export const UpdateSalesOrderResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  dueDate: zod.string().nullish(),
+  customerId: zod.number(),
+  customerName: zod.string().nullish(),
+  status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete sales order
+ */
+export const DeleteSalesOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Update sales order status
+ */
+export const UpdateSalesOrderStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateSalesOrderStatusBody = zod.object({
+  status: zod.string(),
+});
+
+export const UpdateSalesOrderStatusResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  dueDate: zod.string().nullish(),
+  customerId: zod.number(),
+  customerName: zod.string().nullish(),
+  status: zod.enum(["draft", "confirmed", "invoiced", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary List purchase orders
+ */
+export const listPurchaseOrdersQueryPageDefault = 1;
+export const listPurchaseOrdersQueryLimitDefault = 20;
+
+export const ListPurchaseOrdersQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  status: zod.enum(["draft", "sent", "received", "cancelled"]).optional(),
+  page: zod.coerce.number().default(listPurchaseOrdersQueryPageDefault),
+  limit: zod.coerce.number().default(listPurchaseOrdersQueryLimitDefault),
+});
+
+export const ListPurchaseOrdersResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.number(),
+      number: zod.string(),
+      date: zod.string(),
+      expectedDeliveryDate: zod.string().nullish(),
+      supplierId: zod.number(),
+      supplierName: zod.string().nullish(),
+      status: zod.enum(["draft", "sent", "received", "cancelled"]),
+      notes: zod.string().nullish(),
+      paymentTermId: zod.number().nullish(),
+      currencyId: zod.number().nullish(),
+      totalHT: zod.number(),
+      totalTax: zod.number(),
+      totalTTC: zod.number(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Create purchase order
+ */
+export const createPurchaseOrderBodyStatusDefault = `draft`;
+export const createPurchaseOrderBodyLinesItemQtyDefault = 1;
+export const createPurchaseOrderBodyLinesItemUnitPriceDefault = 0;
+export const createPurchaseOrderBodyLinesItemTaxRateDefault = 0;
+
+export const CreatePurchaseOrderBody = zod.object({
+  date: zod.string(),
+  expectedDeliveryDate: zod.string().nullish(),
+  supplierId: zod.number(),
+  status: zod
+    .enum(["draft", "sent", "received", "cancelled"])
+    .default(createPurchaseOrderBodyStatusDefault),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  lines: zod
+    .array(
+      zod.object({
+        productId: zod.number().nullish(),
+        description: zod.string().nullish(),
+        qty: zod.number().default(createPurchaseOrderBodyLinesItemQtyDefault),
+        unitPrice: zod
+          .number()
+          .default(createPurchaseOrderBodyLinesItemUnitPriceDefault),
+        taxRate: zod
+          .number()
+          .default(createPurchaseOrderBodyLinesItemTaxRateDefault),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get purchase order by ID
+ */
+export const GetPurchaseOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPurchaseOrderResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  expectedDeliveryDate: zod.string().nullish(),
+  supplierId: zod.number(),
+  supplierName: zod.string().nullish(),
+  status: zod.enum(["draft", "sent", "received", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  lines: zod.array(
+    zod.object({
+      id: zod.number(),
+      orderId: zod.number(),
+      productId: zod.number().nullish(),
+      description: zod.string().nullish(),
+      qty: zod.number(),
+      unitPrice: zod.number(),
+      taxRate: zod.number(),
+      subtotal: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Update purchase order
+ */
+export const UpdatePurchaseOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const updatePurchaseOrderBodyLinesItemQtyDefault = 1;
+export const updatePurchaseOrderBodyLinesItemUnitPriceDefault = 0;
+export const updatePurchaseOrderBodyLinesItemTaxRateDefault = 0;
+
+export const UpdatePurchaseOrderBody = zod.object({
+  date: zod.string().optional(),
+  expectedDeliveryDate: zod.string().nullish(),
+  supplierId: zod.number().optional(),
+  status: zod.enum(["draft", "sent", "received", "cancelled"]).optional(),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  lines: zod
+    .array(
+      zod.object({
+        productId: zod.number().nullish(),
+        description: zod.string().nullish(),
+        qty: zod.number().default(updatePurchaseOrderBodyLinesItemQtyDefault),
+        unitPrice: zod
+          .number()
+          .default(updatePurchaseOrderBodyLinesItemUnitPriceDefault),
+        taxRate: zod
+          .number()
+          .default(updatePurchaseOrderBodyLinesItemTaxRateDefault),
+      }),
+    )
+    .optional(),
+});
+
+export const UpdatePurchaseOrderResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  expectedDeliveryDate: zod.string().nullish(),
+  supplierId: zod.number(),
+  supplierName: zod.string().nullish(),
+  status: zod.enum(["draft", "sent", "received", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete purchase order
+ */
+export const DeletePurchaseOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Update purchase order status
+ */
+export const UpdatePurchaseOrderStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdatePurchaseOrderStatusBody = zod.object({
+  status: zod.string(),
+});
+
+export const UpdatePurchaseOrderStatusResponse = zod.object({
+  id: zod.number(),
+  number: zod.string(),
+  date: zod.string(),
+  expectedDeliveryDate: zod.string().nullish(),
+  supplierId: zod.number(),
+  supplierName: zod.string().nullish(),
+  status: zod.enum(["draft", "sent", "received", "cancelled"]),
+  notes: zod.string().nullish(),
+  paymentTermId: zod.number().nullish(),
+  currencyId: zod.number().nullish(),
+  totalHT: zod.number(),
+  totalTax: zod.number(),
+  totalTTC: zod.number(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary List employees
+ */
+export const listEmployeesQueryPageDefault = 1;
+export const listEmployeesQueryLimitDefault = 20;
+
+export const ListEmployeesQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  department: zod.coerce.string().optional(),
+  status: zod.enum(["active", "inactive"]).optional(),
+  page: zod.coerce.number().default(listEmployeesQueryPageDefault),
+  limit: zod.coerce.number().default(listEmployeesQueryLimitDefault),
+});
+
+export const ListEmployeesResponse = zod.object({
+  data: zod.array(
+    zod.object({
+      id: zod.number(),
+      firstName: zod.string(),
+      lastName: zod.string(),
+      jobTitle: zod.string().nullish(),
+      department: zod.string().nullish(),
+      cnie: zod.string().nullish(),
+      cnss: zod.string().nullish(),
+      contractType: zod.enum(["CDI", "CDD", "Stage", "Freelance"]),
+      startDate: zod.string().nullish(),
+      phone: zod.string().nullish(),
+      email: zod.string().nullish(),
+      salary: zod.number().nullish(),
+      status: zod.enum(["active", "inactive"]),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Create employee
+ */
+export const createEmployeeBodyContractTypeDefault = `CDI`;
+export const createEmployeeBodyStatusDefault = `active`;
+
+export const CreateEmployeeBody = zod.object({
+  firstName: zod.string(),
+  lastName: zod.string(),
+  jobTitle: zod.string().nullish(),
+  department: zod.string().nullish(),
+  cnie: zod.string().nullish(),
+  cnss: zod.string().nullish(),
+  contractType: zod
+    .enum(["CDI", "CDD", "Stage", "Freelance"])
+    .default(createEmployeeBodyContractTypeDefault),
+  startDate: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  salary: zod.number().nullish(),
+  status: zod
+    .enum(["active", "inactive"])
+    .default(createEmployeeBodyStatusDefault),
+});
+
+/**
+ * @summary Get employee by ID
+ */
+export const GetEmployeeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetEmployeeResponse = zod.object({
+  id: zod.number(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  jobTitle: zod.string().nullish(),
+  department: zod.string().nullish(),
+  cnie: zod.string().nullish(),
+  cnss: zod.string().nullish(),
+  contractType: zod.enum(["CDI", "CDD", "Stage", "Freelance"]),
+  startDate: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  salary: zod.number().nullish(),
+  status: zod.enum(["active", "inactive"]),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update employee
+ */
+export const UpdateEmployeeParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateEmployeeBody = zod.object({
+  firstName: zod.string().optional(),
+  lastName: zod.string().optional(),
+  jobTitle: zod.string().nullish(),
+  department: zod.string().nullish(),
+  cnie: zod.string().nullish(),
+  cnss: zod.string().nullish(),
+  contractType: zod.enum(["CDI", "CDD", "Stage", "Freelance"]).optional(),
+  startDate: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  salary: zod.number().nullish(),
+  status: zod.enum(["active", "inactive"]).optional(),
+});
+
+export const UpdateEmployeeResponse = zod.object({
+  id: zod.number(),
+  firstName: zod.string(),
+  lastName: zod.string(),
+  jobTitle: zod.string().nullish(),
+  department: zod.string().nullish(),
+  cnie: zod.string().nullish(),
+  cnss: zod.string().nullish(),
+  contractType: zod.enum(["CDI", "CDD", "Stage", "Freelance"]),
+  startDate: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  salary: zod.number().nullish(),
+  status: zod.enum(["active", "inactive"]),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Delete employee
+ */
+export const DeleteEmployeeParams = zod.object({
+  id: zod.coerce.number(),
+});

@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown,
   LogOut, Building, Shield, Blocks, Globe, MapPin, Receipt, CreditCard,
   Scale, Tags, FileText, Map, ChevronRight, ShoppingCart, Package,
-  Calculator, UserCheck, Megaphone, BarChart3,
+  Calculator, UserCheck, Megaphone, BarChart3, Box, UsersRound,
 } from "lucide-react";
 import {
   SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu,
@@ -29,10 +29,11 @@ const coreModules = [
 ];
 
 const businessModules = [
-  { name: "Sales", href: "#", icon: ShoppingCart, soon: true },
-  { name: "Purchases", href: "#", icon: Package, soon: true },
+  { name: "Sales", href: "/sales", icon: ShoppingCart },
+  { name: "Purchases", href: "/purchases", icon: Package },
+  { name: "Products", href: "/products", icon: Box },
   { name: "Accounting", href: "#", icon: Calculator, soon: true },
-  { name: "HR", href: "#", icon: UserCheck, soon: true },
+  { name: "HR & Employees", href: "/hr", icon: UsersRound },
 ];
 
 const settingsGroups = [
