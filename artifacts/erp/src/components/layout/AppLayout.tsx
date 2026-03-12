@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown, LogOut,
-  Building, Shield, Blocks, Globe, MapPin, Receipt, CreditCard, Scale, Tags, FileText, Map,
+  LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown,
+  LogOut, Building, Shield, Blocks, Globe, MapPin, Receipt, CreditCard,
+  Scale, Tags, FileText, Map, ChevronRight, ShoppingCart, Package,
+  Calculator, UserCheck, Megaphone, BarChart3,
 } from "lucide-react";
 import {
-  SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem,
-  SidebarMenuButton, SidebarHeader, SidebarFooter, SidebarTrigger, SidebarMenuSub,
-  SidebarMenuSubItem, SidebarMenuSubButton, SidebarGroupLabel,
+  SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu,
+  SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarFooter,
+  SidebarTrigger, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,21 +20,19 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { CommandPalette } from "./CommandPalette";
+import { Separator } from "@/components/ui/separator";
 
-const moduleColors: Record<string, string> = {
-  Dashboard: "bg-slate-500",
-  Contacts: "bg-blue-500",
-  "Users & Roles": "bg-violet-500",
-  Sales: "bg-emerald-500",
-  Purchases: "bg-amber-500",
-  HR: "bg-pink-500",
-  Settings: "bg-slate-400",
-};
-
-const navigation = [
+const coreModules = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Contacts", href: "/contacts", icon: Building2 },
   { name: "Users & Roles", href: "/users", icon: Users },
+];
+
+const businessModules = [
+  { name: "Sales", href: "#", icon: ShoppingCart, soon: true },
+  { name: "Purchases", href: "#", icon: Package, soon: true },
+  { name: "Accounting", href: "#", icon: Calculator, soon: true },
+  { name: "HR", href: "#", icon: UserCheck, soon: true },
 ];
 
 const settingsGroups = [
@@ -70,6 +71,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isCurrent = (href: string) => {
     if (href === "/" && location !== "/") return false;
+    if (href === "#") return false;
     return location.startsWith(href) && (href !== "/settings" || location === "/settings");
   };
 
@@ -77,95 +79,129 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(isSettingsActive);
 
   useEffect(() => {
-    if (isSettingsActive) {
-      setSettingsOpen(true);
-    }
+    if (isSettingsActive) setSettingsOpen(true);
   }, [isSettingsActive]);
 
   const style = {
-    "--sidebar-width": "17rem",
-    "--sidebar-width-icon": "4rem",
+    "--sidebar-width": "15.5rem",
+    "--sidebar-width-icon": "3.5rem",
   } as React.CSSProperties;
+
+  const NavItem = ({ item, compact = false }: { item: typeof coreModules[0] & { soon?: boolean }; compact?: boolean }) => {
+    const current = isCurrent(item.href);
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          asChild
+          tooltip={item.name}
+          isActive={current}
+          className={`h-8 rounded-md transition-all duration-100 group/nav ${
+            current
+              ? "!bg-white/14 !text-white font-medium"
+              : "!text-white/55 hover:!text-white/90 hover:!bg-white/7 font-normal"
+          } ${item.soon ? "opacity-50 pointer-events-none" : ""}`}
+        >
+          <Link href={item.href}>
+            {current && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
+            <item.icon className="w-4 h-4 shrink-0" strokeWidth={current ? 2 : 1.75} />
+            <span className="text-[13px]">{item.name}</span>
+            {item.soon && <span className="ml-auto text-[9px] font-medium text-white/30 bg-white/8 px-1 rounded">SOON</span>}
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  };
 
   return (
     <SidebarProvider style={style}>
-      <div className="flex h-screen w-full bg-slate-50/50">
-        <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)]">
-          <SidebarHeader className="h-16 flex items-center justify-start px-4 border-b border-white/10 relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[oklch(30%_0.08_255)] to-transparent pointer-events-none" />
-            <div className="flex items-center gap-3 font-display font-bold text-lg tracking-tight text-white z-10">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/30">
+      <div className="flex h-screen w-full overflow-hidden bg-muted/20">
+        <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)] border-0 shadow-xl shadow-black/20">
+          <SidebarHeader className="h-13 flex items-center justify-start px-3.5 border-b border-white/8 shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-sm">
                 FE
               </div>
-              <span className="group-data-[collapsible=icon]:hidden">FasterP ERP</span>
+              <div className="group-data-[collapsible=icon]:hidden">
+                <p className="text-[13px] font-semibold text-white leading-none tracking-tight">FasterP ERP</p>
+                <p className="text-[10px] text-white/35 mt-0.5">Enterprise Edition</p>
+              </div>
             </div>
           </SidebarHeader>
-          <SidebarContent className="py-4 scroll-smooth">
-            <SidebarGroup>
-              <SidebarMenu>
-                {navigation.map((item) => {
-                  const current = isCurrent(item.href);
-                  const dotColor = moduleColors[item.name] || "bg-slate-400";
-                  return (
-                    <SidebarMenuItem key={item.name}>
-                      <SidebarMenuButton
-                        asChild
-                        tooltip={item.name}
-                        isActive={current}
-                        className={`font-medium text-sm transition-all ${current ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}
-                      >
-                        <Link href={item.href}>
-                          <div className="relative">
-                            <item.icon className="w-5 h-5" />
-                            <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} border border-sidebar-background`} />
-                          </div>
-                          <span>{item.name}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
+
+          <SidebarContent className="py-2 overflow-y-auto overflow-x-hidden">
+            <SidebarGroup className="px-2">
+              <SidebarMenu className="gap-0.5">
+                {coreModules.map((item) => <NavItem key={item.name} item={item} />)}
               </SidebarMenu>
             </SidebarGroup>
 
-            <SidebarGroup className="mt-4">
-              <SidebarGroupLabel className="text-[11px] uppercase tracking-widest text-white/40 font-semibold mb-2 px-4 group-data-[collapsible=icon]:hidden">Configuration</SidebarGroupLabel>
+            <div className="mx-3 my-2 border-t border-white/8" />
+
+            <SidebarGroup className="px-2">
+              <SidebarGroupLabel className="text-[10px] font-semibold uppercase tracking-widest text-white/25 px-1.5 mb-1 group-data-[collapsible=icon]:hidden">
+                Business
+              </SidebarGroupLabel>
+              <SidebarMenu className="gap-0.5">
+                {businessModules.map((item) => <NavItem key={item.name} item={item} />)}
+              </SidebarMenu>
+            </SidebarGroup>
+
+            <div className="mx-3 my-2 border-t border-white/8" />
+
+            <SidebarGroup className="px-2">
               <SidebarMenu>
                 <Collapsible open={settingsOpen} onOpenChange={setSettingsOpen} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
-                      <SidebarMenuButton tooltip="Settings" isActive={isSettingsActive} className={`${isSettingsActive ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}>
-                        <div className="relative">
-                          <Settings className="w-5 h-5" />
-                          <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${moduleColors.Settings} border border-sidebar-background`} />
-                        </div>
-                        <span>Settings</span>
-                        <ChevronDown className="ml-auto w-4 h-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                      <SidebarMenuButton
+                        tooltip="Settings"
+                        isActive={isSettingsActive}
+                        className={`h-8 rounded-md transition-all duration-100 relative ${
+                          isSettingsActive
+                            ? "!bg-white/14 !text-white font-medium"
+                            : "!text-white/55 hover:!text-white/90 hover:!bg-white/7"
+                        }`}
+                      >
+                        {isSettingsActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
+                        <Settings className="w-4 h-4 shrink-0" strokeWidth={isSettingsActive ? 2 : 1.75} />
+                        <span className="text-[13px]">Settings</span>
+                        <ChevronRight className="ml-auto w-3.5 h-3.5 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 opacity-40" />
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
+
                     <CollapsibleContent>
-                      <SidebarMenuSub className="mt-2 space-y-4 pr-0">
+                      <div className="ml-2 mt-1 border-l border-white/10 pl-3 space-y-3 pb-1">
                         {settingsGroups.map((group, idx) => (
-                          <div key={idx} className="space-y-1">
-                            <div className="text-[11px] font-semibold text-white/30 px-2 uppercase tracking-widest">
+                          <div key={idx}>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/22 px-1.5 py-1">
                               {group.label}
-                            </div>
-                            {group.items.map((item) => {
-                              const active = location === item.href;
-                              return (
-                                <SidebarMenuSubItem key={item.name}>
-                                  <SidebarMenuSubButton asChild isActive={active} className={`text-white/70 hover:text-white ${active ? "!bg-[var(--sidebar-active-bg)] text-white" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}>
-                                    <Link href={item.href}>
-                                      <item.icon className="w-4 h-4 mr-2 opacity-70" />
-                                      {item.name}
-                                    </Link>
-                                  </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                              );
-                            })}
+                            </p>
+                            <SidebarMenuSub className="gap-0 pr-0">
+                              {group.items.map((item) => {
+                                const active = location === item.href;
+                                return (
+                                  <SidebarMenuSubItem key={item.name}>
+                                    <SidebarMenuSubButton
+                                      asChild
+                                      isActive={active}
+                                      className={`h-7 text-[12px] rounded transition-all ${
+                                        active
+                                          ? "!bg-white/12 !text-white font-medium"
+                                          : "!text-white/45 hover:!text-white/80 hover:!bg-white/6"
+                                      }`}
+                                    >
+                                      <Link href={item.href}>
+                                        <item.icon className="w-3.5 h-3.5 mr-1.5 shrink-0 opacity-70" />
+                                        {item.name}
+                                      </Link>
+                                    </SidebarMenuSubButton>
+                                  </SidebarMenuSubItem>
+                                );
+                              })}
+                            </SidebarMenuSub>
                           </div>
                         ))}
-                      </SidebarMenuSub>
+                      </div>
                     </CollapsibleContent>
                   </SidebarMenuItem>
                 </Collapsible>
@@ -173,76 +209,93 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className="p-4 border-t border-white/10 group-data-[collapsible=icon]:hidden relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
-            <div className="flex items-center gap-3 z-10 relative">
-              <Avatar className="h-10 w-10 border border-white/15 shadow-sm">
-                <AvatarFallback className="bg-primary/20 text-primary-foreground font-semibold">AD</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col flex-1 overflow-hidden">
-                <span className="text-sm font-medium text-white truncate">Admin User</span>
-                <span className="text-xs text-white/50 truncate">admin@fasterp.com</span>
-              </div>
-            </div>
+          <SidebarFooter className="border-t border-white/8 p-3 group-data-[collapsible=icon]:hidden shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="w-full flex items-center gap-2.5 rounded-md px-1.5 py-1.5 hover:bg-white/7 transition-colors group">
+                  <Avatar className="h-7 w-7 shrink-0">
+                    <AvatarFallback className="bg-primary/25 text-white text-[11px] font-semibold">AD</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0 text-left">
+                    <p className="text-[12px] font-medium text-white truncate leading-none">Admin User</p>
+                    <p className="text-[10px] text-white/38 mt-0.5 truncate">admin@fasterp.com</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-white/30 shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top" className="w-52 mb-1">
+                <DropdownMenuLabel className="font-normal py-2">
+                  <p className="text-xs font-medium">Admin User</p>
+                  <p className="text-xs text-muted-foreground">admin@fasterp.com</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs">Profile Settings</DropdownMenuItem>
+                <DropdownMenuItem className="text-xs">
+                  Keyboard Shortcuts
+                  <kbd className="ml-auto text-[10px] font-mono bg-muted px-1 rounded">⌘K</kbd>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-xs text-destructive focus:text-destructive focus:bg-destructive/5">
+                  <LogOut className="w-3.5 h-3.5 mr-2" />Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarFooter>
         </Sidebar>
 
-        <div className="flex flex-col flex-1 min-w-0">
-          <header className="h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 z-20 shadow-sm shadow-slate-100/50 sticky top-0">
-            <div className="flex items-center gap-4 flex-1">
-              <SidebarTrigger className="text-slate-500 hover:text-slate-900" />
+        <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          <header className="h-11 bg-background border-b border-border flex items-center justify-between px-3 sm:px-5 z-20 shrink-0">
+            <div className="flex items-center gap-2 flex-1">
+              <SidebarTrigger className="text-muted-foreground hover:text-foreground h-7 w-7" />
               <button
                 onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
-                className="max-w-md w-full relative hidden sm:flex items-center gap-2 h-9 px-3 bg-slate-50/50 border border-slate-200 rounded-md text-sm text-slate-400 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="max-w-xs w-full relative hidden sm:flex items-center gap-2 h-7 px-2.5 bg-muted/60 border border-border/70 rounded text-sm text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
               >
-                <Search className="w-4 h-4" />
-                <span>Search...</span>
-                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-slate-200 bg-white px-1.5 font-mono text-[10px] font-medium text-slate-500">
-                  Ctrl K
+                <Search className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[13px]">Search anything...</span>
+                <kbd className="ml-auto pointer-events-none text-[10px] font-mono bg-background border border-border px-1 rounded text-muted-foreground">
+                  ⌘K
                 </kbd>
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="relative text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full h-9 w-9">
-                <Bell className="w-4 h-4" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive border-2 border-white" />
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground h-7 w-7">
+                <Bell className="w-3.5 h-3.5" />
+                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-destructive" />
               </Button>
-
+              <Separator orientation="vertical" className="h-4 mx-1" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="pl-2 pr-1 gap-2 border border-slate-200 rounded-full hover:bg-slate-50 h-9">
-                    <Avatar className="w-6 h-6">
-                      <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">AD</AvatarFallback>
+                  <Button variant="ghost" className="gap-1.5 h-7 px-2 text-muted-foreground hover:text-foreground">
+                    <Avatar className="w-5 h-5">
+                      <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold">AD</AvatarFallback>
                     </Avatar>
-                    <span className="text-sm font-medium hidden sm:block text-slate-700">Admin</span>
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                    <span className="text-[13px] hidden sm:block">Admin</span>
+                    <ChevronDown className="w-3 h-3 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 mt-1 rounded-xl shadow-lg border-slate-200">
+                <DropdownMenuContent align="end" className="w-52 mt-1">
                   <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">Admin User</p>
-                      <p className="text-xs leading-none text-muted-foreground">admin@fasterp.com</p>
-                    </div>
+                    <p className="text-xs font-medium">Admin User</p>
+                    <p className="text-xs text-muted-foreground">admin@fasterp.com</p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="cursor-pointer">Profile Settings</DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer">
+                  <DropdownMenuItem className="text-xs">Profile Settings</DropdownMenuItem>
+                  <DropdownMenuItem className="text-xs">
                     Keyboard Shortcuts
-                    <kbd className="ml-auto text-[10px] font-mono bg-slate-100 px-1 rounded">Ctrl+K</kbd>
+                    <kbd className="ml-auto text-[10px] font-mono bg-muted px-1 rounded">⌘K</kbd>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-destructive cursor-pointer focus:text-destructive focus:bg-destructive/5">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Log out
+                  <DropdownMenuItem className="text-xs text-destructive focus:text-destructive focus:bg-destructive/5">
+                    <LogOut className="w-3.5 h-3.5 mr-2" />Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
           </header>
 
-          <main className="flex-1 overflow-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
+          <main className="flex-1 overflow-auto p-4 sm:p-5 lg:p-6 bg-muted/20">
             {children}
           </main>
         </div>

@@ -2,13 +2,15 @@ import React, { useState, useMemo, useCallback } from "react";
 import { useListContacts, useCreateContact, useUpdateContact, useDeleteContact } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type KanbanLane } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Building2, Mail, MoreHorizontal, Phone, Trash2, User, Users, Download, X } from "lucide-react";
+import {
+  Building2, Mail, MoreHorizontal, Phone, Trash2, User, Users,
+  Download, X, Plus, FileDown, Printer,
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { usePersistentFilters } from "@/hooks/use-persistent-filters";
@@ -39,16 +41,19 @@ const contactColumns: ListColumn<Contact>[] = [
     header: "Name",
     accessorKey: "companyName",
     sortable: true,
+    width: "260px",
     cell: (c) => (
-      <div className="flex items-center gap-3">
-        <Avatar className="h-10 w-10 border border-border">
-          <AvatarFallback className="bg-primary/5 text-primary font-medium text-xs">
+      <div className="flex items-center gap-2.5">
+        <Avatar className="h-7 w-7 shrink-0">
+          <AvatarFallback className="bg-primary/8 text-primary text-[10px] font-semibold">
             {c.companyName ? c.companyName.substring(0, 2).toUpperCase() : (c.firstName?.[0] || "C")}
           </AvatarFallback>
         </Avatar>
-        <div>
-          <p className="font-semibold">{c.companyName || `${c.firstName} ${c.lastName}`}</p>
-          <p className="text-xs text-muted-foreground font-mono">{c.code}</p>
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-foreground truncate leading-none">
+            {c.companyName || `${c.firstName} ${c.lastName}`}
+          </p>
+          <p className="text-[11px] text-muted-foreground/60 font-mono mt-0.5">{c.code}</p>
         </div>
       </div>
     ),
@@ -56,35 +61,47 @@ const contactColumns: ListColumn<Contact>[] = [
   {
     header: "Type",
     accessorKey: "type",
+    width: "110px",
     cell: (c) => (
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium capitalize flex items-center gap-1.5">
-          {c.entityType === "company" ? <Building2 className="w-3 h-3 text-muted-foreground" /> : <User className="w-3 h-3 text-muted-foreground" />}
-          {c.type}
-        </span>
-        {c.ice && <span className="text-xs text-muted-foreground border px-1.5 rounded bg-muted w-fit">ICE: {c.ice}</span>}
-      </div>
+      <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        {c.entityType === "company"
+          ? <Building2 className="w-3 h-3 shrink-0" />
+          : <User className="w-3 h-3 shrink-0" />}
+        <span className="capitalize">{c.type}</span>
+      </span>
     ),
+  },
+  {
+    header: "ICE",
+    accessorKey: "ice",
+    width: "160px",
+    cell: (c) => c.ice
+      ? <span className="text-[12px] text-muted-foreground font-mono tracking-wide">{c.ice}</span>
+      : <span className="text-muted-foreground/30 text-[12px]">—</span>,
   },
   {
     header: "City",
     accessorKey: "city",
-    cell: (c) => <span className="text-sm text-muted-foreground">{c.city || "-"}</span>,
+    width: "120px",
+    cell: (c) => <span className="text-[13px] text-muted-foreground">{c.city || "—"}</span>,
   },
   {
     header: "Contact",
     cell: (c) => (
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {c.email && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate max-w-[200px]" title={c.email}>
-            <Mail className="w-3 h-3 shrink-0" /> {c.email}
-          </div>
+          <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground truncate max-w-[200px]">
+            <Mail className="w-3 h-3 shrink-0 opacity-50" />
+            {c.email}
+          </p>
         )}
         {c.phone && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Phone className="w-3 h-3 shrink-0" /> {c.phone}
-          </div>
+          <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+            <Phone className="w-3 h-3 shrink-0 opacity-50" />
+            {c.phone}
+          </p>
         )}
+        {!c.email && !c.phone && <span className="text-muted-foreground/30 text-[12px]">—</span>}
       </div>
     ),
   },
@@ -92,16 +109,23 @@ const contactColumns: ListColumn<Contact>[] = [
     header: "Balance",
     accessorKey: "currentBalance",
     sortable: true,
+    className: "text-right",
+    width: "130px",
     cell: (c) => (
-      <span className={`text-sm font-semibold ${c.currentBalance > 0 ? "text-destructive" : c.currentBalance < 0 ? "text-success" : "text-muted-foreground"}`}>
-        {c.currentBalance.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}
+      <span className={`text-[13px] font-medium tabular-nums ${
+        c.currentBalance > 0 ? "text-destructive" :
+        c.currentBalance < 0 ? "text-emerald-600" :
+        "text-muted-foreground/50"
+      }`}>
+        {c.currentBalance.toLocaleString("fr-MA", { minimumFractionDigits: 2 })} MAD
       </span>
     ),
   },
   {
     header: "Status",
     accessorKey: "status",
-    cell: (c) => <StatusBadge status={c.status} />,
+    width: "90px",
+    cell: (c) => <StatusDot status={c.status} />,
   },
 ];
 
@@ -114,10 +138,14 @@ function buildLanes(contacts: Contact[]): KanbanLane<Contact>[] {
 }
 
 function exportToCsv(contacts: Contact[]) {
-  const headers = ["Code", "Company", "First Name", "Last Name", "Type", "Email", "Phone", "ICE", "City", "Status"];
-  const rows = contacts.map((c) => [c.code, c.companyName || "", c.firstName || "", c.lastName || "", c.type, c.email || "", c.phone || "", c.ice || "", c.city || "", c.status]);
-  const csv = [headers, ...rows].map((r) => r.map((v) => `"${v}"`).join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv" });
+  const headers = ["Code", "Company", "First Name", "Last Name", "Type", "Entity", "ICE", "Email", "Phone", "City", "Balance", "Status"];
+  const rows = contacts.map((c) => [
+    c.code, c.companyName || "", c.firstName || "", c.lastName || "",
+    c.type, c.entityType, c.ice || "", c.email || "", c.phone || "",
+    c.city || "", c.currentBalance.toFixed(2), c.status,
+  ]);
+  const csv = [headers, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -127,7 +155,7 @@ function exportToCsv(contacts: Contact[]) {
 }
 
 export default function Contacts() {
-  const [filters, setFilter] = usePersistentFilters("contacts", { search: "", type: "all", city: "" });
+  const [filters, setFilter, clearFilters] = usePersistentFilters("contacts", { search: "", type: "all", city: "" });
   const [formOpen, setFormOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Contact | null>(null);
@@ -139,7 +167,6 @@ export default function Contacts() {
     type: filters.type !== "all" ? (filters.type as any) : undefined,
   });
   const contacts = (response?.data || []) as Contact[];
-  const updateMutation = useUpdateContact();
   const deleteMutation = useDeleteContact();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -151,7 +178,7 @@ export default function Contacts() {
 
   const cities = useMemo(() => {
     const s = new Set(contacts.map((c) => c.city).filter(Boolean));
-    return Array.from(s).sort();
+    return Array.from(s).sort() as string[];
   }, [contacts]);
 
   const lanes = useMemo(() => buildLanes(filteredContacts), [filteredContacts]);
@@ -165,16 +192,13 @@ export default function Contacts() {
     onNewRecord: openNewForm,
     onEscape: () => {
       if (formOpen) { setFormOpen(false); setEditingContact(null); }
-      else if (deleteTarget) { setDeleteTarget(null); }
-      else if (previewContact) { setPreviewContact(null); }
+      else if (deleteTarget) setDeleteTarget(null);
+      else if (previewContact) setPreviewContact(null);
     },
   });
 
   const handleRowAction = (action: "edit" | "duplicate" | "delete", item: Contact) => {
-    if (action === "edit") {
-      setEditingContact(item);
-      setFormOpen(true);
-    }
+    if (action === "edit") { setEditingContact(item); setFormOpen(true); }
     if (action === "delete") setDeleteTarget(item);
   };
 
@@ -188,9 +212,7 @@ export default function Contacts() {
           toast({ title: "Contact deleted" });
           setDeleteTarget(null);
         },
-        onError: () => {
-          toast({ variant: "destructive", title: "Error", description: "Could not delete contact." });
-        },
+        onError: () => toast({ variant: "destructive", title: "Error", description: "Could not delete contact." }),
       }
     );
   };
@@ -199,11 +221,11 @@ export default function Contacts() {
     selected.forEach((id) => {
       deleteMutation.mutate(
         { id: id as any },
-        { onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/contacts"] }) },
+        { onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/contacts"] }) }
       );
     });
-    setSelected(new Set());
     toast({ title: `${selected.size} contacts deleted` });
+    setSelected(new Set());
   };
 
   const handleExportCsv = () => {
@@ -211,60 +233,76 @@ export default function Contacts() {
     exportToCsv(toExport);
   };
 
+  const activeFilters = useMemo(() => {
+    const chips = [];
+    if (filters.type && filters.type !== "all") {
+      chips.push({
+        key: "type",
+        label: filters.type === "customer" ? "Customers" : "Suppliers",
+        onRemove: () => setFilter("type", "all"),
+      });
+    }
+    if (filters.city) {
+      chips.push({
+        key: "city",
+        label: filters.city,
+        onRemove: () => setFilter("city", ""),
+      });
+    }
+    return chips;
+  }, [filters.type, filters.city]);
+
+  const handleClearAllFilters = () => {
+    setFilter("type", "all");
+    setFilter("city", "");
+  };
+
   const filterSlot = (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <Select value={filters.type} onValueChange={(v) => setFilter("type", v)}>
-        <SelectTrigger className="w-[140px] h-9 text-sm bg-muted/50">
+        <SelectTrigger className="h-7 text-[12px] bg-transparent border-border/60 rounded gap-1 px-2 min-w-[110px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">All Contacts</SelectItem>
+          <SelectItem value="all">All contacts</SelectItem>
           <SelectItem value="customer">Customers</SelectItem>
           <SelectItem value="supplier">Suppliers</SelectItem>
         </SelectContent>
       </Select>
+
       {cities.length > 0 && (
         <Select value={filters.city || "__all__"} onValueChange={(v) => setFilter("city", v === "__all__" ? "" : v)}>
-          <SelectTrigger className="w-[140px] h-9 text-sm bg-muted/50">
-            <SelectValue placeholder="All Cities" />
+          <SelectTrigger className="h-7 text-[12px] bg-transparent border-border/60 rounded gap-1 px-2 min-w-[110px]">
+            <SelectValue placeholder="All cities" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All Cities</SelectItem>
+            <SelectItem value="__all__">All cities</SelectItem>
             {cities.map((c) => (
-              <SelectItem key={c as string} value={c as string}>{c as string}</SelectItem>
+              <SelectItem key={c} value={c}>{c}</SelectItem>
             ))}
           </SelectContent>
         </Select>
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="h-9 text-sm">
-            <Download className="w-4 h-4 mr-1.5" /> Export
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onClick={handleExportCsv}>Export CSV</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => window.print()}>Print</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </div>
   );
 
-  const batchBar = selected.size > 0 && (
-    <motion.div
-      initial={{ y: 80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: 80, opacity: 0 }}
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-4 z-50"
-    >
-      <span className="text-sm font-medium">{selected.size} selected</span>
-      <Button size="sm" variant="secondary" className="text-xs" onClick={handleExportCsv}>
-        <Download className="w-3.5 h-3.5 mr-1" /> Export CSV
-      </Button>
-      <Button size="sm" variant="destructive" className="text-xs" onClick={handleBatchDelete}>
-        <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete Selected
-      </Button>
-    </motion.div>
+  const extraActions = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" className="h-7 text-[12px] px-2 gap-1 border-border/70">
+          <FileDown className="w-3.5 h-3.5" />
+          Export
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="text-[13px]">
+        <DropdownMenuItem className="h-8" onClick={handleExportCsv}>
+          <Download className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Export as CSV
+        </DropdownMenuItem>
+        <DropdownMenuItem className="h-8" onClick={() => window.print()}>
+          <Printer className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Print
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   return (
@@ -272,41 +310,77 @@ export default function Contacts() {
       <PageShell
         moduleKey="contacts"
         title="Directory"
-        subtitle="Manage customers, suppliers, and partners."
-        icon={Users}
+        subtitle="Customers, suppliers, and business partners"
         breadcrumbs={[{ label: "Contacts" }]}
-        searchPlaceholder="Search by name, ICE, or email..."
+        searchPlaceholder="Search by name, ICE, email..."
         searchValue={filters.search}
         onSearchChange={(v) => setFilter("search", v)}
         filterSlot={filterSlot}
+        activeFilters={activeFilters}
+        onClearAllFilters={handleClearAllFilters}
+        extraActions={extraActions}
         data={filteredContacts}
         loading={isLoading}
         columns={contactColumns}
         onRowAction={handleRowAction}
+        onRowClick={setPreviewContact}
         selectable
         selectedIds={selected}
         onSelectionChange={setSelected}
         enabledViews={["list", "grid", "kanban"]}
         lanes={lanes}
-        renderCard={(c) => <ContactCard contact={c} onPreview={setPreviewContact} onEdit={(ct) => { setEditingContact(ct); setFormOpen(true); }} onDelete={setDeleteTarget} />}
+        renderCard={(c) => (
+          <ContactCard
+            contact={c}
+            onPreview={setPreviewContact}
+            onEdit={(ct) => { setEditingContact(ct); setFormOpen(true); }}
+            onDelete={setDeleteTarget}
+          />
+        )}
         actions={
-          <Button onClick={openNewForm} size="sm" className="shadow-md shadow-primary/20">
-            <Plus className="w-4 h-4 mr-1.5" /> New Contact
+          <Button onClick={openNewForm} size="sm" className="h-8 text-[13px] gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> New Contact
           </Button>
         }
         emptyIcon={Building2}
         emptyTitle="No contacts found"
         emptyDescription="Create your first customer or supplier."
         emptyCta={
-          <Button onClick={openNewForm} size="sm">
-            <Plus className="w-4 h-4 mr-1.5" /> Add Contact
+          <Button onClick={openNewForm} size="sm" className="gap-1.5">
+            <Plus className="w-3.5 h-3.5" /> Add Contact
           </Button>
         }
       />
 
-      <AnimatePresence>{batchBar}</AnimatePresence>
+      <AnimatePresence>
+        {selected.size > 0 && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            className="fixed bottom-5 left-1/2 -translate-x-1/2 bg-foreground text-background px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-3 z-50 border border-white/10"
+          >
+            <span className="text-[13px] font-medium">{selected.size} selected</span>
+            <div className="w-px h-4 bg-white/20" />
+            <Button size="sm" variant="secondary" className="h-7 text-[12px] rounded-full" onClick={handleExportCsv}>
+              <Download className="w-3 h-3 mr-1" /> Export
+            </Button>
+            <Button size="sm" variant="destructive" className="h-7 text-[12px] rounded-full" onClick={handleBatchDelete}>
+              <Trash2 className="w-3 h-3 mr-1" /> Delete
+            </Button>
+            <button onClick={() => setSelected(new Set())} className="text-white/50 hover:text-white ml-1">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <QuickPreviewPanel contact={previewContact} onClose={() => setPreviewContact(null)} onEdit={(c) => { setEditingContact(c); setFormOpen(true); setPreviewContact(null); }} />
+      <QuickPreviewPanel
+        contact={previewContact}
+        onClose={() => setPreviewContact(null)}
+        onEdit={(c) => { setEditingContact(c); setFormOpen(true); setPreviewContact(null); }}
+      />
 
       <ContactFormSheet
         open={formOpen}
@@ -326,121 +400,154 @@ export default function Contacts() {
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
-  if (status === "active") return (
-    <Badge className="bg-success/10 text-success border border-success/20 hover:bg-success/15 font-medium">
-      <span className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />Active
-    </Badge>
-  );
-  if (status === "inactive") return (
-    <Badge className="bg-muted text-muted-foreground border border-border hover:bg-muted/80 font-medium">
-      <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 mr-1.5" />Inactive
-    </Badge>
-  );
+function StatusDot({ status }: { status: string }) {
+  const map: Record<string, { dot: string; label: string; bg: string; text: string }> = {
+    active:   { dot: "bg-emerald-500", label: "Active",   bg: "bg-emerald-50",  text: "text-emerald-700" },
+    inactive: { dot: "bg-slate-400",   label: "Inactive", bg: "bg-slate-100",   text: "text-slate-600" },
+    blocked:  { dot: "bg-red-500",     label: "Blocked",  bg: "bg-red-50",      text: "text-red-700" },
+  };
+  const s = map[status] || map["inactive"];
   return (
-    <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/15 font-medium">
-      <span className="w-1.5 h-1.5 rounded-full bg-destructive mr-1.5" />Blocked
-    </Badge>
+    <span className={`inline-flex items-center gap-1.5 text-[12px] font-medium px-1.5 py-0.5 rounded ${s.bg} ${s.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${s.dot} shrink-0`} />
+      {s.label}
+    </span>
   );
 }
 
-function ContactCard({ contact, onPreview, onEdit, onDelete }: { contact: Contact; onPreview: (c: Contact) => void; onEdit: (c: Contact) => void; onDelete: (c: Contact) => void }) {
+function ContactCard({ contact, onPreview, onEdit, onDelete }: {
+  contact: Contact;
+  onPreview: (c: Contact) => void;
+  onEdit: (c: Contact) => void;
+  onDelete: (c: Contact) => void;
+}) {
   return (
     <div
-      className="p-4 rounded-xl border border-border bg-white hover:shadow-md transition-all cursor-pointer"
+      className="p-4 rounded-lg border border-border bg-card hover:border-border/80 hover:shadow-sm transition-all cursor-pointer"
       onClick={() => onPreview(contact)}
     >
       <div className="flex items-start justify-between mb-3">
-        <Avatar className="h-10 w-10 border">
-          <AvatarFallback className="bg-primary/5 text-primary font-medium text-xs">
+        <Avatar className="h-9 w-9">
+          <AvatarFallback className="bg-primary/8 text-primary text-[11px] font-semibold">
             {contact.companyName ? contact.companyName.substring(0, 2).toUpperCase() : (contact.firstName?.[0] || "C")}
           </AvatarFallback>
         </Avatar>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => e.stopPropagation()}>
-              <MoreHorizontal className="w-4 h-4" />
+            <Button variant="ghost" size="icon" className="h-6 w-6 -mr-1" onClick={(e) => e.stopPropagation()}>
+              <MoreHorizontal className="w-3.5 h-3.5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(contact); }}>Edit</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive" onClick={(e) => { e.stopPropagation(); onDelete(contact); }}>Delete</DropdownMenuItem>
+          <DropdownMenuContent align="end" className="text-[13px]">
+            <DropdownMenuItem className="h-8" onClick={(e) => { e.stopPropagation(); onEdit(contact); }}>Edit</DropdownMenuItem>
+            <DropdownMenuItem className="h-8 text-destructive" onClick={(e) => { e.stopPropagation(); onDelete(contact); }}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <p className="font-semibold text-sm">{contact.companyName || `${contact.firstName} ${contact.lastName}`}</p>
-      <p className="text-xs text-muted-foreground font-mono">{contact.code}</p>
-      <div className="mt-2 flex items-center gap-2">
-        <Badge variant="outline" className="text-xs capitalize">{contact.type}</Badge>
-        <StatusBadge status={contact.status} />
+      <p className="text-[13px] font-semibold text-foreground truncate">
+        {contact.companyName || `${contact.firstName} ${contact.lastName}`}
+      </p>
+      <p className="text-[11px] text-muted-foreground/60 font-mono">{contact.code}</p>
+      <div className="mt-2.5 flex items-center justify-between">
+        <span className="text-[12px] text-muted-foreground capitalize">{contact.type}</span>
+        <StatusDot status={contact.status} />
       </div>
-      {contact.city && <p className="text-xs text-muted-foreground mt-2">{contact.city}</p>}
+      {contact.city && (
+        <p className="text-[12px] text-muted-foreground/60 mt-1.5">{contact.city}</p>
+      )}
     </div>
   );
 }
 
-function QuickPreviewPanel({ contact, onClose, onEdit }: { contact: Contact | null; onClose: () => void; onEdit: (c: Contact) => void }) {
-  if (!contact) return null;
+function QuickPreviewPanel({ contact, onClose, onEdit }: {
+  contact: Contact | null;
+  onClose: () => void;
+  onEdit: (c: Contact) => void;
+}) {
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ x: 400, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 400, opacity: 0 }}
-        className="fixed top-0 right-0 w-[400px] h-full bg-white border-l border-border shadow-2xl z-50 overflow-y-auto"
-      >
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-display font-bold">Contact Details</h3>
-            <Button variant="ghost" size="icon" onClick={onClose}>
+      {contact && (
+        <motion.div
+          key="preview"
+          initial={{ x: "100%" }}
+          animate={{ x: 0 }}
+          exit={{ x: "100%" }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          className="fixed top-0 right-0 w-80 h-full bg-background border-l border-border shadow-2xl z-50 flex flex-col"
+        >
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+            <h3 className="text-[14px] font-semibold">Contact Details</h3>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
               <X className="w-4 h-4" />
             </Button>
           </div>
-          <div className="flex items-center gap-4 mb-6">
-            <Avatar className="h-14 w-14 border">
-              <AvatarFallback className="bg-primary/5 text-primary font-semibold text-lg">
-                {contact.companyName ? contact.companyName.substring(0, 2).toUpperCase() : (contact.firstName?.[0] || "C")}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <p className="font-semibold text-lg">{contact.companyName || `${contact.firstName} ${contact.lastName}`}</p>
-              <p className="text-sm text-muted-foreground font-mono">{contact.code}</p>
+
+          <div className="flex-1 overflow-y-auto">
+            <div className="px-5 py-4 border-b border-border">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                    {contact.companyName ? contact.companyName.substring(0, 2).toUpperCase() : (contact.firstName?.[0] || "C")}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="text-[14px] font-semibold">{contact.companyName || `${contact.firstName} ${contact.lastName}`}</p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-[12px] text-muted-foreground font-mono">{contact.code}</span>
+                    <StatusDot status={contact.status} />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-4 space-y-1">
+              {[
+                { label: "Type", value: contact.type, capitalize: true },
+                { label: "Entity", value: contact.entityType, capitalize: true },
+                { label: "ICE", value: contact.ice, mono: true },
+                { label: "Email", value: contact.email },
+                { label: "Phone", value: contact.phone },
+                { label: "City", value: contact.city },
+                { label: "Address", value: contact.address },
+              ].map(({ label, value, capitalize, mono }) => (
+                <div key={label} className="flex items-start justify-between py-2 border-b border-border/40 gap-4">
+                  <span className="text-[12px] text-muted-foreground shrink-0 w-20">{label}</span>
+                  <span className={`text-[13px] text-right ${capitalize ? "capitalize" : ""} ${mono ? "font-mono text-[12px]" : ""} ${!value ? "text-muted-foreground/30" : ""}`}>
+                    {value || "—"}
+                  </span>
+                </div>
+              ))}
+              <div className="flex items-start justify-between py-2 border-b border-border/40 gap-4">
+                <span className="text-[12px] text-muted-foreground shrink-0 w-20">Balance</span>
+                <span className={`text-[13px] font-medium tabular-nums ${contact.currentBalance > 0 ? "text-destructive" : contact.currentBalance < 0 ? "text-emerald-600" : "text-muted-foreground/40"}`}>
+                  {contact.currentBalance.toLocaleString("fr-MA", { minimumFractionDigits: 2 })} MAD
+                </span>
+              </div>
+              {contact.createdAt && (
+                <div className="flex items-start justify-between py-2 gap-4">
+                  <span className="text-[12px] text-muted-foreground shrink-0 w-20">Created</span>
+                  <span className="text-[13px]">{format(new Date(contact.createdAt), "dd MMM yyyy")}</span>
+                </div>
+              )}
             </div>
           </div>
-          <div className="space-y-4">
-            <InfoItem label="Type" value={contact.type} />
-            <InfoItem label="Status" value={contact.status} />
-            <InfoItem label="Email" value={contact.email} />
-            <InfoItem label="Phone" value={contact.phone} />
-            <InfoItem label="ICE" value={contact.ice} />
-            <InfoItem label="City" value={contact.city} />
-            <InfoItem label="Address" value={contact.address} />
-            <InfoItem label="Balance" value={contact.currentBalance?.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })} />
-            {contact.createdAt && <InfoItem label="Created" value={format(new Date(contact.createdAt), "MMM d, yyyy")} />}
+
+          <div className="px-5 py-4 border-t border-border shrink-0">
+            <Button size="sm" className="w-full h-8 text-[13px]" onClick={() => onEdit(contact)}>
+              Edit Contact
+            </Button>
           </div>
-          <div className="mt-6 pt-4 border-t">
-            <Button size="sm" onClick={() => onEdit(contact)} className="w-full">Edit Contact</Button>
-          </div>
-        </div>
-      </motion.div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 }
 
-function InfoItem({ label, value }: { label: string; value?: string | number | null }) {
-  return (
-    <div>
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
-      <p className="text-sm mt-0.5">{value || "-"}</p>
-    </div>
-  );
-}
-
-function Plus(props: React.SVGProps<SVGSVGElement>) {
-  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-}
-
-function ContactFormSheet({ open, onOpenChange, editingContact }: { open: boolean; onOpenChange: (v: boolean) => void; editingContact: Contact | null }) {
+function ContactFormSheet({ open, onOpenChange, editingContact }: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  editingContact: Contact | null;
+}) {
   const createMutation = useCreateContact();
   const updateMutation = useUpdateContact();
   const queryClient = useQueryClient();
@@ -450,43 +557,29 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: { open: boolea
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const data: any = {
-      type: fd.get("type") as string,
-      entityType: fd.get("entityType") as string,
-      companyName: fd.get("companyName") as string,
-      firstName: fd.get("firstName") as string,
-      lastName: fd.get("lastName") as string,
-      email: fd.get("email") as string,
-      phone: fd.get("phone") as string,
-      ice: fd.get("ice") as string,
-      city: fd.get("city") as string,
-      address: fd.get("address") as string,
+      type: fd.get("type"),
+      entityType: fd.get("entityType"),
+      companyName: fd.get("companyName"),
+      firstName: fd.get("firstName"),
+      lastName: fd.get("lastName"),
+      email: fd.get("email"),
+      phone: fd.get("phone"),
+      ice: fd.get("ice"),
+      city: fd.get("city"),
+      address: fd.get("address"),
       vatSubject: true,
     };
 
     if (editingContact) {
-      updateMutation.mutate(
-        { id: editingContact.id, data },
-        {
-          onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
-            onOpenChange(false);
-            toast({ title: "Contact updated" });
-          },
-          onError: () => toast({ variant: "destructive", title: "Update failed" }),
-        }
-      );
+      updateMutation.mutate({ id: editingContact.id, data }, {
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/contacts"] }); onOpenChange(false); toast({ title: "Contact updated" }); },
+        onError: () => toast({ variant: "destructive", title: "Update failed" }),
+      });
     } else {
-      createMutation.mutate(
-        { data },
-        {
-          onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["/api/contacts"] });
-            onOpenChange(false);
-            toast({ title: "Contact created successfully" });
-          },
-          onError: () => toast({ variant: "destructive", title: "Creation failed" }),
-        }
-      );
+      createMutation.mutate({ data }, {
+        onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/contacts"] }); onOpenChange(false); toast({ title: "Contact created" }); },
+        onError: () => toast({ variant: "destructive", title: "Creation failed" }),
+      });
     }
   };
 
@@ -503,20 +596,20 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: { open: boolea
       onSubmit={handleSubmit}
     >
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>Type</Label>
+        <div className="space-y-1.5">
+          <Label className="text-[12px]">Type</Label>
           <Select name="type" defaultValue={editingContact?.type || "customer"}>
-            <SelectTrigger className="bg-muted/50"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="customer">Customer</SelectItem>
               <SelectItem value="supplier">Supplier</SelectItem>
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
-          <Label>Entity</Label>
+        <div className="space-y-1.5">
+          <Label className="text-[12px]">Entity</Label>
           <Select name="entityType" defaultValue={editingContact?.entityType || "company"}>
-            <SelectTrigger className="bg-muted/50"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 text-[13px]"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="company">Company</SelectItem>
               <SelectItem value="individual">Individual</SelectItem>
@@ -524,40 +617,42 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: { open: boolea
           </Select>
         </div>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="companyName">Company Name / Full Name</Label>
-        <Input id="companyName" name="companyName" required className="bg-muted/50" defaultValue={editingContact?.companyName || ""} />
+      <div className="space-y-1.5">
+        <Label className="text-[12px]" htmlFor="companyName">Company / Full Name *</Label>
+        <Input id="companyName" name="companyName" required className="h-8 text-[13px]" defaultValue={editingContact?.companyName || ""} />
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="firstName">First Name</Label>
-          <Input id="firstName" name="firstName" className="bg-muted/50" defaultValue={editingContact?.firstName || ""} />
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="firstName">First Name</Label>
+          <Input id="firstName" name="firstName" className="h-8 text-[13px]" defaultValue={editingContact?.firstName || ""} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="lastName">Last Name</Label>
-          <Input id="lastName" name="lastName" className="bg-muted/50" defaultValue={editingContact?.lastName || ""} />
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="lastName">Last Name</Label>
+          <Input id="lastName" name="lastName" className="h-8 text-[13px]" defaultValue={editingContact?.lastName || ""} />
         </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" className="bg-muted/50" defaultValue={editingContact?.email || ""} />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="phone">Phone</Label>
-        <Input id="phone" name="phone" className="bg-muted/50" defaultValue={editingContact?.phone || ""} />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="ice">ICE</Label>
-        <Input id="ice" name="ice" className="bg-muted/50" defaultValue={editingContact?.ice || ""} />
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="city">City</Label>
-          <Input id="city" name="city" className="bg-muted/50" defaultValue={editingContact?.city || ""} />
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" className="h-8 text-[13px]" defaultValue={editingContact?.email || ""} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="address">Address</Label>
-          <Input id="address" name="address" className="bg-muted/50" defaultValue={editingContact?.address || ""} />
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="phone">Phone</Label>
+          <Input id="phone" name="phone" className="h-8 text-[13px]" defaultValue={editingContact?.phone || ""} />
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Label className="text-[12px]" htmlFor="ice">ICE (Identifiant Commun de l'Entreprise)</Label>
+        <Input id="ice" name="ice" className="h-8 text-[13px] font-mono" defaultValue={editingContact?.ice || ""} />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="city">City</Label>
+          <Input id="city" name="city" className="h-8 text-[13px]" defaultValue={editingContact?.city || ""} />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-[12px]" htmlFor="address">Address</Label>
+          <Input id="address" name="address" className="h-8 text-[13px]" defaultValue={editingContact?.address || ""} />
         </div>
       </div>
     </FormSheet>

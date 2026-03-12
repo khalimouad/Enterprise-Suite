@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader, type Breadcrumb } from "./PageHeader";
-import { FilterBar, type ViewMode } from "./FilterBar";
+import { FilterBar, type ViewMode, type ActiveFilterChip } from "./FilterBar";
 import { ListView, type ListColumn, type SortDirection } from "./ListView";
 import { GridView } from "./GridView";
 import { KanbanView, type KanbanLane } from "./KanbanView";
@@ -30,6 +30,9 @@ export interface PageShellProps<T extends { id: string | number }> {
 
   searchPlaceholder?: string;
   filterSlot?: React.ReactNode;
+  activeFilters?: ActiveFilterChip[];
+  onClearAllFilters?: () => void;
+  extraActions?: React.ReactNode;
 
   data: T[];
   loading?: boolean;
@@ -40,6 +43,7 @@ export interface PageShellProps<T extends { id: string | number }> {
   sortDirection?: SortDirection;
   onSort?: (field: string, direction: SortDirection) => void;
   onRowAction?: (action: "edit" | "duplicate" | "delete", item: T) => void;
+  onRowClick?: (item: T) => void;
   selectable?: boolean;
   selectedIds?: Set<string | number>;
   onSelectionChange?: (ids: Set<string | number>) => void;
@@ -70,6 +74,9 @@ export function PageShell<T extends { id: string | number }>({
   actions,
   searchPlaceholder,
   filterSlot,
+  activeFilters,
+  onClearAllFilters,
+  extraActions,
   data,
   loading = false,
   recordCount,
@@ -78,6 +85,7 @@ export function PageShell<T extends { id: string | number }>({
   sortDirection,
   onSort,
   onRowAction,
+  onRowClick,
   selectable,
   selectedIds,
   onSelectionChange,
@@ -132,16 +140,22 @@ export function PageShell<T extends { id: string | number }>({
   const count = typeof recordCount === "number" ? recordCount : data.length;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 h-full flex flex-col">
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        breadcrumbs={breadcrumbs}
-        actions={actions}
-        icon={icon}
-      />
+    <div className="h-full flex flex-col gap-0 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          breadcrumbs={breadcrumbs}
+          icon={icon}
+        />
+        {actions && (
+          <div className="flex items-center gap-2 shrink-0">
+            {actions}
+          </div>
+        )}
+      </div>
 
-      <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden flex flex-col flex-1 min-h-0">
+      <div className="bg-card rounded-lg border border-border overflow-hidden flex flex-col flex-1 min-h-0 shadow-sm">
         <FilterBar
           searchValue={searchValue}
           onSearchChange={handleSearchChange}
@@ -151,17 +165,20 @@ export function PageShell<T extends { id: string | number }>({
           activeView={activeView}
           onViewChange={handleViewChange}
           enabledViews={resolvedViews}
+          extraActions={extraActions}
+          activeFilters={activeFilters}
+          onClearAllFilters={onClearAllFilters}
         />
 
-        <div className="flex-1 overflow-auto relative">
+        <div className="flex-1 overflow-hidden flex flex-col relative">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.15 }}
-              className="h-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.1 }}
+              className="h-full flex flex-col"
             >
               {activeView === "list" && columns && (
                 <ListView
@@ -172,6 +189,7 @@ export function PageShell<T extends { id: string | number }>({
                   sortDirection={sortDirection}
                   onSort={onSort}
                   onRowAction={onRowAction}
+                  onRowClick={onRowClick}
                   selectable={selectable}
                   selectedIds={selectedIds}
                   onSelectionChange={onSelectionChange}
@@ -206,6 +224,20 @@ export function PageShell<T extends { id: string | number }>({
             </motion.div>
           </AnimatePresence>
         </div>
+
+        {!loading && data.length > 0 && (
+          <div className="border-t border-border bg-muted/20 px-4 py-2 flex items-center justify-between shrink-0">
+            <span className="text-[12px] text-muted-foreground/70">
+              {selectedIds && selectedIds.size > 0
+                ? <><span className="text-primary font-medium">{selectedIds.size}</span> selected of {count} records</>
+                : <>{count.toLocaleString()} {count === 1 ? "record" : "records"}</>
+              }
+            </span>
+            <span className="text-[12px] text-muted-foreground/50">
+              Showing all {count.toLocaleString()} records
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

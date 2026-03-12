@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, LayoutList, LayoutGrid, Kanban } from "lucide-react";
+import { Search, LayoutList, LayoutGrid, Kanban, X, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export type ViewMode = "list" | "grid" | "kanban";
+
+export interface ActiveFilterChip {
+  key: string;
+  label: string;
+  onRemove: () => void;
+}
 
 export interface FilterBarProps {
   searchValue: string;
@@ -16,6 +21,9 @@ export interface FilterBarProps {
   onViewChange: (view: ViewMode) => void;
   showViewToggle?: boolean;
   enabledViews?: ViewMode[];
+  extraActions?: React.ReactNode;
+  activeFilters?: ActiveFilterChip[];
+  onClearAllFilters?: () => void;
 }
 
 function useDebounce(value: string, delay: number): string {
@@ -37,9 +45,12 @@ export function FilterBar({
   onViewChange,
   showViewToggle = true,
   enabledViews = ["list", "grid", "kanban"],
+  extraActions,
+  activeFilters = [],
+  onClearAllFilters,
 }: FilterBarProps) {
   const [localSearch, setLocalSearch] = useState(searchValue);
-  const debouncedSearch = useDebounce(localSearch, 300);
+  const debouncedSearch = useDebounce(localSearch, 280);
 
   const onSearchChangeRef = useRef(onSearchChange);
   onSearchChangeRef.current = onSearchChange;
@@ -58,56 +69,95 @@ export function FilterBar({
     { key: "kanban", icon: Kanban, label: "Kanban" },
   ];
 
+  const hasActiveFilters = activeFilters.length > 0;
+
   return (
-    <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-4 bg-muted/30 shrink-0">
-      <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-        <div className="relative max-w-sm w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder={searchPlaceholder}
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            className="pl-9 bg-background"
-            type="search"
-          />
-        </div>
-        {filterSlot}
-      </div>
-
-      <div className="flex items-center gap-3">
-        {typeof recordCount === "number" && (
-          <Badge variant="secondary" className="font-normal text-sm px-2.5">
-            {recordCount} {recordCount === 1 ? "record" : "records"}
-          </Badge>
-        )}
-
-        {showViewToggle && enabledViews.length > 1 && (
-          <div className="flex bg-muted p-1 rounded-lg border border-border/60">
-            {viewButtons
-              .filter((v) => enabledViews.includes(v.key))
-              .map((v) => {
-                const Icon = v.icon;
-                const isActive = activeView === v.key;
-                return (
-                  <Button
-                    key={v.key}
-                    variant="ghost"
-                    size="sm"
-                    className={`px-3 py-1 h-8 rounded-md ${
-                      isActive
-                        ? "bg-background shadow-sm text-primary"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    onClick={() => onViewChange(v.key)}
-                  >
-                    <Icon className="w-4 h-4 mr-1.5" />
-                    <span className="hidden sm:inline">{v.label}</span>
-                  </Button>
-                );
-              })}
+    <div className="border-b border-border shrink-0">
+      <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <div className="relative w-64 shrink-0">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/70 pointer-events-none" />
+            <input
+              type="search"
+              placeholder={searchPlaceholder}
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              className="w-full h-7 pl-8 pr-3 text-[13px] bg-transparent border-0 focus:outline-none placeholder:text-muted-foreground/50 text-foreground"
+            />
           </div>
-        )}
+
+          {filterSlot && (
+            <>
+              <div className="w-px h-4 bg-border shrink-0" />
+              <div className="flex items-center gap-1.5">
+                {filterSlot}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {extraActions}
+
+          {typeof recordCount === "number" && (
+            <span className="text-[12px] text-muted-foreground/70 tabular-nums whitespace-nowrap">
+              {recordCount.toLocaleString()} {recordCount === 1 ? "record" : "records"}
+            </span>
+          )}
+
+          {showViewToggle && enabledViews.length > 1 && (
+            <>
+              <div className="w-px h-4 bg-border" />
+              <div className="flex items-center gap-0.5">
+                {viewButtons
+                  .filter((v) => enabledViews.includes(v.key))
+                  .map((v) => {
+                    const Icon = v.icon;
+                    const isActive = activeView === v.key;
+                    return (
+                      <button
+                        key={v.key}
+                        title={v.label}
+                        className={`h-6 w-6 flex items-center justify-center rounded transition-colors ${
+                          isActive
+                            ? "bg-foreground/8 text-foreground"
+                            : "text-muted-foreground/60 hover:text-foreground hover:bg-foreground/5"
+                        }`}
+                        onClick={() => onViewChange(v.key)}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </button>
+                    );
+                  })}
+              </div>
+            </>
+          )}
+        </div>
       </div>
+
+      {hasActiveFilters && (
+        <div className="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
+          <SlidersHorizontal className="w-3 h-3 text-muted-foreground/50 shrink-0" />
+          {activeFilters.map((chip) => (
+            <button
+              key={chip.key}
+              onClick={chip.onRemove}
+              className="inline-flex items-center gap-1 h-5 text-[11px] font-medium px-1.5 rounded bg-primary/8 text-primary border border-primary/20 hover:bg-primary/12 transition-colors"
+            >
+              {chip.label}
+              <X className="w-2.5 h-2.5 opacity-60" />
+            </button>
+          ))}
+          {onClearAllFilters && activeFilters.length > 1 && (
+            <button
+              onClick={onClearAllFilters}
+              className="text-[11px] text-muted-foreground/70 hover:text-muted-foreground underline-offset-2 hover:underline ml-0.5"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

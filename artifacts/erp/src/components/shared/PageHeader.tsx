@@ -15,50 +15,32 @@ export interface PageHeaderProps {
   icon?: React.ElementType;
 }
 
-export function PageHeader({ title, subtitle, breadcrumbs, actions, icon: Icon }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, breadcrumbs }: PageHeaderProps) {
   return (
-    <div className="space-y-2 shrink-0">
+    <div className="shrink-0 min-w-0">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex items-center gap-1 text-[12px] text-muted-foreground/70 mb-1.5">
           <Link href="/" className="hover:text-foreground transition-colors">
-            <Home className="w-4 h-4" />
+            <Home className="w-3 h-3" />
           </Link>
           {breadcrumbs.map((crumb, index) => (
             <React.Fragment key={index}>
-              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50" />
+              <ChevronRight className="w-2.5 h-2.5 opacity-40" />
               {crumb.href ? (
                 <Link href={crumb.href} className="hover:text-foreground transition-colors">
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="text-foreground font-medium">{crumb.label}</span>
+                <span className="text-foreground/60">{crumb.label}</span>
               )}
             </React.Fragment>
           ))}
         </nav>
       )}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-3">
-          {Icon && (
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <Icon className="w-6 h-6" />
-            </div>
-          )}
-          <div>
-            <h1 className="text-3xl font-display font-bold text-foreground tracking-tight">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-muted-foreground mt-1">{subtitle}</p>
-            )}
-          </div>
-        </div>
-        {actions && (
-          <div className="flex items-center gap-2 shrink-0">
-            {actions}
-          </div>
-        )}
-      </div>
+      <h1 className="text-[18px] font-semibold text-foreground tracking-tight leading-none">{title}</h1>
+      {subtitle && (
+        <p className="text-[13px] text-muted-foreground mt-0.5">{subtitle}</p>
+      )}
     </div>
   );
 }

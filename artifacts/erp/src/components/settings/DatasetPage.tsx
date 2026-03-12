@@ -5,11 +5,10 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Search, Plus, MoreHorizontal, Edit, Trash2, ChevronRight, Home, Download, Printer, ChevronDown,
+  Search, Plus, MoreHorizontal, Edit, Trash2, ChevronRight, Home, Download, Printer,
 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
@@ -21,7 +20,6 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { motion, AnimatePresence } from "framer-motion";
 import { exportToCsv } from "@/components/layout/PageShell";
 
 export interface ColumnDef<T> {
@@ -55,7 +53,7 @@ interface DatasetPageProps<T> {
   identifierField?: keyof T;
 }
 
-export function DatasetPage<T extends { id: string | number;[key: string]: any }>({
+export function DatasetPage<T extends { id: string | number; [key: string]: any }>({
   title,
   description,
   icon: Icon,
@@ -78,22 +76,15 @@ export function DatasetPage<T extends { id: string | number;[key: string]: any }
   const [deletingItem, setDeletingItem] = useState<T | undefined>(undefined);
   const [selected, setSelected] = useState<Set<string | number>>(new Set());
 
-  const handleOpenAdd = () => {
-    setEditingItem(undefined);
-    setIsSheetOpen(true);
-  };
+  const singularTitle = title.replace(/ies$/, "y").replace(/([^y])s$/, "$1");
 
-  const handleOpenEdit = (item: T) => {
-    setEditingItem(item);
-    setIsSheetOpen(true);
-  };
+  const handleOpenAdd = () => { setEditingItem(undefined); setIsSheetOpen(true); };
+  const handleOpenEdit = (item: T) => { setEditingItem(item); setIsSheetOpen(true); };
 
   const handleSubmit = (formData: any) => {
-    if (editingItem) {
-      onEdit(editingItem.id, formData);
-    } else {
-      onAdd(formData);
-    }
+    if (editingItem) onEdit(editingItem.id, formData);
+    else onAdd(formData);
+    setIsSheetOpen(false);
   };
 
   const toggleSelect = (id: string | number) => {
@@ -105,11 +96,7 @@ export function DatasetPage<T extends { id: string | number;[key: string]: any }
   };
 
   const toggleAll = () => {
-    if (selected.size === data.length) {
-      setSelected(new Set());
-    } else {
-      setSelected(new Set(data.map((d) => d.id)));
-    }
+    setSelected(selected.size === data.length ? new Set() : new Set(data.map((d) => d.id)));
   };
 
   const handleBatchDelete = () => {
@@ -123,184 +110,184 @@ export function DatasetPage<T extends { id: string | number;[key: string]: any }
   const handleExportCsv = () => {
     const headers = columns.map((c) => c.header);
     const rows = data.map((item) =>
-      columns.map((col) => {
-        if (col.accessorKey) return String(item[col.accessorKey] ?? "");
-        return "";
-      })
+      columns.map((col) => (col.accessorKey ? String(item[col.accessorKey] ?? "") : ""))
     );
     exportToCsv(title.toLowerCase().replace(/\s+/g, "-"), headers, rows);
   };
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-500 h-full flex flex-col max-w-6xl mx-auto">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
-        <Home className="w-4 h-4" />
-        {breadcrumbs.map((crumb, index) => (
-          <React.Fragment key={index}>
-            <ChevronRight className="w-4 h-4" />
+    <div className="h-full flex flex-col animate-in fade-in duration-300">
+      <div className="flex items-center gap-1.5 text-xs text-slate-400 px-6 pt-4 pb-2">
+        <Home className="w-3.5 h-3.5" />
+        {breadcrumbs.map((crumb, i) => (
+          <React.Fragment key={i}>
+            <ChevronRight className="w-3 h-3" />
             {crumb.href ? (
-              <Link href={crumb.href} className="hover:text-slate-900 transition-colors">{crumb.label}</Link>
+              <Link href={crumb.href} className="hover:text-slate-700 transition-colors">{crumb.label}</Link>
             ) : (
-              <span className="text-slate-900 font-medium">{crumb.label}</span>
+              <span className="text-slate-600 font-medium">{crumb.label}</span>
             )}
           </React.Fragment>
         ))}
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-            <Icon className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-display font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
-              {title}
-              {!isLoading && (
-                <Badge variant="secondary" className="bg-slate-100 text-slate-600 border-slate-200 text-xs font-normal px-2">
-                  {data.length} records
-                </Badge>
-              )}
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">{description}</p>
-          </div>
+      <div className="flex items-center justify-between px-6 pb-4 shrink-0">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900 tracking-tight">{title}</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{description}</p>
         </div>
-        <Button onClick={handleOpenAdd} size="sm" className="shadow-md shadow-primary/20">
-          <Plus className="w-4 h-4 mr-1.5" /> Add {title.replace(/ies$/, "y").replace(/([^y])s$/, "$1")}
+        <Button onClick={handleOpenAdd} size="sm" className="h-8 text-xs font-medium">
+          <Plus className="w-3.5 h-3.5 mr-1.5" /> Add {singularTitle}
         </Button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col flex-1 min-h-0">
-        <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 shrink-0">
-          <div className="relative max-w-xs w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <div className="mx-6 bg-white rounded-lg border border-slate-200 flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div className="flex items-center gap-3 px-3 py-2 border-b border-slate-100 shrink-0">
+          <div className="relative flex-1 max-w-xs">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <Input
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => onSearchChange?.(e.target.value)}
-              className="pl-9 bg-white h-9 text-sm"
+              className="pl-8 h-7 text-xs bg-slate-50 border-slate-200 focus:bg-white"
             />
           </div>
+          <div className="flex-1" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 bg-white text-slate-600">
-                <Download className="w-4 h-4 mr-1.5" /> Export <ChevronDown className="w-3 h-3 ml-1" />
+              <Button variant="ghost" size="sm" className="h-7 text-xs text-slate-500 hover:text-slate-800">
+                <Download className="w-3.5 h-3.5 mr-1.5" /> Export
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExportCsv}>
-                <Download className="w-4 h-4 mr-2" /> Export CSV
+            <DropdownMenuContent align="end" className="w-36">
+              <DropdownMenuItem onClick={handleExportCsv} className="text-xs">
+                <Download className="w-3.5 h-3.5 mr-2" /> Export CSV
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => window.print()}>
-                <Printer className="w-4 h-4 mr-2" /> Print
+              <DropdownMenuItem onClick={() => window.print()} className="text-xs">
+                <Printer className="w-3.5 h-3.5 mr-2" /> Print
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          <span className="text-[11px] text-slate-400 pl-1 border-l border-slate-200">
+            {isLoading ? "—" : data.length} records
+          </span>
         </div>
 
         <div className="flex-1 overflow-auto">
           <Table>
-            <TableHeader className="bg-slate-50 sticky top-0 shadow-sm z-10">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-10">
+            <TableHeader className="sticky top-0 z-10 bg-slate-50">
+              <TableRow className="hover:bg-transparent border-b border-slate-200">
+                <TableHead className="w-9 py-2">
                   <Checkbox
                     checked={selected.size === data.length && data.length > 0}
                     onCheckedChange={toggleAll}
                   />
                 </TableHead>
                 {columns.map((col, i) => (
-                  <TableHead key={i} className={col.className}>{col.header}</TableHead>
+                  <TableHead
+                    key={i}
+                    className={`text-[10px] font-semibold uppercase tracking-wider text-slate-400 py-2 ${col.className ?? ""}`}
+                  >
+                    {col.header}
+                  </TableHead>
                 ))}
-                <TableHead className="text-right w-[100px]">Actions</TableHead>
+                <TableHead className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 text-right py-2 w-16">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-4" /></TableCell>
+                  <TableRow key={i} className="border-b border-slate-100">
+                    <TableCell className="py-2"><Skeleton className="h-4 w-4" /></TableCell>
                     {columns.map((_, j) => (
-                      <TableCell key={j}><Skeleton className="h-6 w-full" /></TableCell>
+                      <TableCell key={j} className="py-2"><Skeleton className="h-4 w-full" /></TableCell>
                     ))}
-                    <TableCell><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
+                    <TableCell className="py-2"><Skeleton className="h-6 w-6 ml-auto" /></TableCell>
                   </TableRow>
                 ))
               ) : data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length + 2} className="h-48 text-center text-slate-500">
-                    <div className="flex flex-col items-center justify-center">
-                      <Icon className="w-12 h-12 text-slate-200 mb-3" />
-                      <p className="text-slate-900 font-medium">No records found</p>
-                      <p className="text-sm">Try adjusting your search or add a new record.</p>
+                  <TableCell colSpan={columns.length + 2} className="h-48 text-center">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Icon className="w-10 h-10 text-slate-200" />
+                      <p className="text-sm font-medium text-slate-600">No records found</p>
+                      <p className="text-xs text-slate-400">Try adjusting your search or add a new record.</p>
                     </div>
                   </TableCell>
                 </TableRow>
               ) : (
-                <AnimatePresence>
-                  {data.map((item) => (
-                    <motion.tr
-                      key={item.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className={`group bg-white hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-0 ${selected.has(item.id) ? "bg-primary/5" : ""}`}
-                    >
-                      <TableCell>
-                        <Checkbox
-                          checked={selected.has(item.id)}
-                          onCheckedChange={() => toggleSelect(item.id)}
-                        />
+                data.map((item) => (
+                  <TableRow
+                    key={item.id}
+                    className={`group border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors cursor-default ${selected.has(item.id) ? "bg-blue-50/50" : ""}`}
+                  >
+                    <TableCell className="py-2">
+                      <Checkbox
+                        checked={selected.has(item.id)}
+                        onCheckedChange={() => toggleSelect(item.id)}
+                      />
+                    </TableCell>
+                    {columns.map((col, i) => (
+                      <TableCell key={i} className={`text-xs py-2.5 ${col.className ?? ""}`}>
+                        {col.cell ? col.cell(item) : col.accessorKey ? String(item[col.accessorKey] ?? "") : null}
                       </TableCell>
-                      {columns.map((col, i) => (
-                        <TableCell key={i} className={col.className}>
-                          {col.cell ? col.cell(item) : col.accessorKey ? String(item[col.accessorKey] ?? "") : null}
-                        </TableCell>
-                      ))}
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-900">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-40">
-                            <DropdownMenuItem className="cursor-pointer" onClick={() => handleOpenEdit(item)}>
-                              <Edit className="w-4 h-4 mr-2" /> Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive cursor-pointer focus:bg-red-50 focus:text-red-700" onClick={() => setDeletingItem(item)}>
-                              <Trash2 className="w-4 h-4 mr-2" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
+                    ))}
+                    <TableCell className="py-2 text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-6 w-6 text-slate-400 hover:text-slate-700 opacity-0 group-hover:opacity-100">
+                            <MoreHorizontal className="w-3.5 h-3.5" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-36">
+                          <DropdownMenuItem className="text-xs cursor-pointer" onClick={() => handleOpenEdit(item)}>
+                            <Edit className="w-3.5 h-3.5 mr-2" /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="text-xs text-destructive cursor-pointer focus:bg-red-50 focus:text-red-700" onClick={() => setDeletingItem(item)}>
+                            <Trash2 className="w-3.5 h-3.5 mr-2" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
               )}
             </TableBody>
           </Table>
         </div>
+
+        <div className="border-t border-slate-100 px-4 py-1.5 flex items-center justify-between shrink-0 bg-slate-50/50">
+          <span className="text-[11px] text-slate-500">
+            {selected.size > 0 ? `${selected.size} selected · ` : ""}{data.length} records
+          </span>
+          <span className="text-[11px] text-slate-400">
+            Showing all {data.length} records
+          </span>
+        </div>
       </div>
 
       {selected.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white rounded-xl shadow-2xl px-6 py-3 flex items-center gap-4 animate-in slide-in-from-bottom-4 duration-300">
-          <span className="text-sm font-medium">{selected.size} selected</span>
-          <div className="w-px h-5 bg-slate-700" />
-          <Button size="sm" variant="secondary" className="text-xs" onClick={handleExportCsv}>
-            <Download className="w-3.5 h-3.5 mr-1" /> Export CSV
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white rounded-full shadow-2xl px-5 py-2.5 flex items-center gap-3 animate-in slide-in-from-bottom-4 duration-200">
+          <span className="text-xs font-medium">{selected.size} selected</span>
+          <div className="w-px h-4 bg-slate-700" />
+          <Button size="sm" variant="secondary" className="h-6 text-xs px-2.5 rounded-full" onClick={handleExportCsv}>
+            <Download className="w-3 h-3 mr-1" /> Export
           </Button>
-          <Button size="sm" variant="destructive" className="text-xs" onClick={handleBatchDelete}>
-            <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete Selected
+          <Button size="sm" variant="destructive" className="h-6 text-xs px-2.5 rounded-full" onClick={handleBatchDelete}>
+            <Trash2 className="w-3 h-3 mr-1" /> Delete
           </Button>
         </div>
       )}
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent className="w-full sm:max-w-md bg-white border-l border-slate-200 overflow-y-auto">
-          <SheetHeader className="mb-6">
-            <SheetTitle className="font-display text-2xl">
-              {editingItem ? `Edit ${title.replace(/ies$/, "y").replace(/([^y])s$/, "$1")}` : `New ${title.replace(/ies$/, "y").replace(/([^y])s$/, "$1")}`}
+          <SheetHeader className="mb-5">
+            <SheetTitle className="text-lg font-semibold">
+              {editingItem ? `Edit ${singularTitle}` : `New ${singularTitle}`}
             </SheetTitle>
-            <SheetDescription>
+            <SheetDescription className="text-xs">
               {editingItem ? "Update the details below." : "Fill in the details to create a new record."}
             </SheetDescription>
           </SheetHeader>
@@ -316,19 +303,16 @@ export function DatasetPage<T extends { id: string | number;[key: string]: any }
       <AlertDialog open={!!deletingItem} onOpenChange={(open) => !open && setDeletingItem(undefined)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete the record <strong>{deletingItem?.[identifierField as keyof T] as React.ReactNode}</strong>. This action cannot be undone.
+            <AlertDialogTitle>Delete this record?</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm">
+              This will permanently delete <strong>{deletingItem?.[identifierField as keyof T] as React.ReactNode}</strong>. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="text-xs h-8">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
-                if (deletingItem) onDelete(deletingItem);
-                setDeletingItem(undefined);
-              }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (deletingItem) onDelete(deletingItem); setDeletingItem(undefined); }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 text-xs h-8"
             >
               Delete
             </AlertDialogAction>

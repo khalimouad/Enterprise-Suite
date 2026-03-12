@@ -3,7 +3,7 @@ import { useState, useCallback, useEffect } from "react";
 export function usePersistentFilters<T extends Record<string, string>>(
   module: string,
   defaults: T
-): [T, (key: keyof T, value: string) => void] {
+): [T, (key: keyof T, value: string) => void, () => void] {
   const storageKey = `erp-filters-${module}`;
 
   const [filters, setFilters] = useState<T>(() => {
@@ -24,7 +24,12 @@ export function usePersistentFilters<T extends Record<string, string>>(
     setFilters((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  return [filters, setFilter];
+  const clearFilters = useCallback(() => {
+    setFilters(defaults);
+    try { localStorage.removeItem(storageKey); } catch {}
+  }, [storageKey]);
+
+  return [filters, setFilter, clearFilters];
 }
 
 export function useRowDensity(module: string): ["compact" | "comfortable", (d: "compact" | "comfortable") => void] {
