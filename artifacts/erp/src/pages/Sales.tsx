@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts, useListProducts } from "@workspace/api-client-react";
+import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts, useListProducts, useListTaxes } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -229,6 +229,8 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
   const customers = (contactsResponse?.data || []) as any[];
   const { data: productsResponse } = useListProducts({});
   const allProducts = (productsResponse?.data || []) as any[];
+  const { data: taxesResponse } = useListTaxes();
+  const allTaxes = (taxesResponse?.data || []) as any[];
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -259,6 +261,12 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     return m;
   }, [allProducts]);
 
+  const taxesMap = useMemo(() => {
+    const m: Record<number, number> = {};
+    allTaxes.forEach((t: any) => { m[t.id] = t.rate; });
+    return m;
+  }, [allTaxes]);
+
   const addLine = () => setLines([...lines, { productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
   const updateLine = (idx: number, field: string, value: any) => {
@@ -274,6 +282,9 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     if (prod) {
       updated[idx].description = prod.name;
       updated[idx].unitPrice = prod.salePrice;
+      if (prod.taxId && taxesMap[prod.taxId] !== undefined) {
+        updated[idx].taxRate = taxesMap[prod.taxId];
+      }
     }
     setLines(updated);
   };

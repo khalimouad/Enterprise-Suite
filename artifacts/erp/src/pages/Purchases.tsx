@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useListPurchaseOrders, useCreatePurchaseOrder, useDeletePurchaseOrder, useUpdatePurchaseOrderStatus, useListContacts, useListProducts } from "@workspace/api-client-react";
+import { useListPurchaseOrders, useCreatePurchaseOrder, useDeletePurchaseOrder, useUpdatePurchaseOrderStatus, useListContacts, useListProducts, useListTaxes } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -230,6 +230,8 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const suppliers = (contactsResponse?.data || []) as any[];
   const { data: productsResponse } = useListProducts({});
   const allProducts = (productsResponse?.data || []) as any[];
+  const { data: taxesResponse } = useListTaxes();
+  const allTaxes = (taxesResponse?.data || []) as any[];
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
@@ -260,6 +262,12 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
     return m;
   }, [allProducts]);
 
+  const taxesMap = useMemo(() => {
+    const m: Record<number, number> = {};
+    allTaxes.forEach((t: any) => { m[t.id] = t.rate; });
+    return m;
+  }, [allTaxes]);
+
   const addLine = () => setLines([...lines, { productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
   const updateLine = (idx: number, field: string, value: any) => {
@@ -275,6 +283,9 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
     if (prod) {
       updated[idx].description = prod.name;
       updated[idx].unitPrice = prod.purchasePrice;
+      if (prod.taxId && taxesMap[prod.taxId] !== undefined) {
+        updated[idx].taxRate = taxesMap[prod.taxId];
+      }
     }
     setLines(updated);
   };
