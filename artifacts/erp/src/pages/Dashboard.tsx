@@ -124,7 +124,7 @@ export default function Dashboard() {
                     cursor={{fill: '#f8fafc'}}
                     contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                   />
-                  <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                  <Bar dataKey="revenue" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={40} />
                   <Bar dataKey="costs" fill="#94a3b8" radius={[4, 4, 0, 0]} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
@@ -140,7 +140,7 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="flex-1 overflow-auto">
             <div className="space-y-4">
-              {d.recentContacts?.slice(0, 5).map((contact, i) => (
+              {d.recentContacts?.slice(0, 5).map((contact: Record<string, string>, i: number) => (
                 <div key={contact.id || i} className="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-medium">
@@ -179,11 +179,20 @@ export default function Dashboard() {
   );
 }
 
-function Plus(props: any) {
+function Plus(props: React.SVGProps<SVGSVGElement>) {
   return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 }
 
-function KPICard({ title, value, icon: Icon, trend, trendUp, color }: any) {
+interface KPICardProps {
+  title: string;
+  value: string | number;
+  icon: React.ElementType;
+  trend: string;
+  trendUp: boolean;
+  color: string;
+}
+
+function KPICard({ title, value, icon: Icon, trend, trendUp, color }: KPICardProps) {
   return (
     <Card className="shadow-sm border-slate-200 hover:shadow-md transition-shadow">
       <CardContent className="p-6">

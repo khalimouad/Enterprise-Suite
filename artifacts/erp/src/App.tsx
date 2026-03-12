@@ -8,6 +8,7 @@ import { AppLayout } from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Contacts from "./pages/Contacts";
+import DevTemplate from "./pages/DevTemplate";
 
 // Settings Pages
 import CompanySettings from "./pages/settings/CompanySettings";
@@ -55,6 +56,10 @@ function Router() {
         <Route path="/settings/categories" component={CategoriesPage} />
         <Route path="/settings/legal-forms" component={LegalFormsPage} />
         <Route path="/settings/regions" component={RegionsPage} />
+        
+        {import.meta.env.DEV && (
+          <Route path="/dev/template" component={DevTemplate} />
+        )}
         
         <Route component={NotFound} />
       </Switch>

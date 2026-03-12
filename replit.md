@@ -85,11 +85,35 @@ artifacts-monorepo/
 - `GET/POST/PUT/DELETE /api/settings/units`
 - `GET /api/dashboard/stats`
 
+## Shared Design System (`src/components/shared/`)
+
+Reusable components that form the universal page template for all modules:
+
+- **PageHeader**: Breadcrumb row + title + subtitle + action slot
+- **FilterBar**: Debounced search (300ms), filter slot, record count badge, view toggle (List/Grid/Kanban) with localStorage persistence per module
+- **ListView**: Generic table with sortable columns, checkbox selection, row action menus, skeleton loading, empty state
+- **GridView**: Responsive CSS grid (auto-fill, min 260px), render prop for cards, skeleton loading, empty state
+- **KanbanView**: Horizontal scroll lanes with @dnd-kit drag-and-drop, render prop for cards, lane headers with count badges
+- **PageShell**: Composes PageHeader + FilterBar + view components into a single shell; manages view state, search, and view clamping
+- **FormSheet**: Slide-over Sheet with 2-column layout on wide, sticky footer, error alert, loading spinner
+- **ConfirmDialog**: AlertDialog for destructive actions with spinner support
+
+### Design Tokens
+
+- OKLCH-based sidebar: `oklch(18% 0.03 255)` deep navy
+- Semantic colors: `--success`, `--warning`, `--accent-amber` as OKLCH values
+- 8pt spacing scale custom properties
+- Fonts: Plus Jakarta Sans (display) + Inter (body) via Google Fonts
+
+### Dev Route
+
+- `/dev/template` — dev-only route showing all shared components with mock data, toggleable loading/empty states, FormSheet and ConfirmDialog demos
+
 ## Design Language
 
-- **Sidebar**: Dark navy (`#0f172a`) with white text
+- **Sidebar**: Rich navy OKLCH (`oklch(18% 0.03 255)`) with gradient accent on logo area, active item highlight with left border accent
 - **Primary accent**: Blue (`#2563eb`)
-- **Typography**: Inter font
+- **Typography**: Plus Jakarta Sans (headings) + Inter (body/data)
 - **Cards**: White with subtle border and shadow
 - **Status badges**: Green=active, Gray=inactive, Red=blocked
-- **Data tables**: Sortable, hover highlight, action dropdown menus
+- **Data tables**: Sortable, hover highlight, checkbox selection, action dropdown menus

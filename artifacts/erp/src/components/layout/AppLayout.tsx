@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { 
   LayoutDashboard, 
@@ -78,6 +78,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   const isSettingsActive = location.startsWith("/settings");
+  const [settingsOpen, setSettingsOpen] = useState(isSettingsActive);
+
+  useEffect(() => {
+    if (isSettingsActive) {
+      setSettingsOpen(true);
+    }
+  }, [isSettingsActive]);
 
   const style = {
     "--sidebar-width": "17rem",
@@ -87,11 +94,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider style={style}>
       <div className="flex h-screen w-full bg-slate-50/50">
-        <Sidebar variant="sidebar" collapsible="icon">
-          <SidebarHeader className="h-16 flex items-center justify-start px-4 border-b border-sidebar-border relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-sidebar-primary/20 to-transparent pointer-events-none" />
+        <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)]">
+          <SidebarHeader className="h-16 flex items-center justify-start px-4 border-b border-white/10 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[oklch(30%_0.08_255)] to-transparent pointer-events-none" />
             <div className="flex items-center gap-3 font-display font-bold text-lg tracking-tight text-white z-10">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/20">
+              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/30">
                 FE
               </div>
               <span className="group-data-[collapsible=icon]:hidden">FasterP ERP</span>
@@ -108,7 +115,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         asChild 
                         tooltip={item.name}
                         isActive={current}
-                        className="font-medium text-sm transition-all"
+                        className={`font-medium text-sm transition-all ${current ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}
                       >
                         <Link href={item.href}>
                           <item.icon className="w-5 h-5" />
@@ -122,12 +129,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarGroup>
 
             <SidebarGroup className="mt-4">
-              <SidebarGroupLabel className="text-xs uppercase tracking-wider text-sidebar-foreground/50 font-semibold mb-2 px-4 group-data-[collapsible=icon]:hidden">Configuration</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] uppercase tracking-widest text-white/40 font-semibold mb-2 px-4 group-data-[collapsible=icon]:hidden">Configuration</SidebarGroupLabel>
               <SidebarMenu>
-                <Collapsible defaultOpen={isSettingsActive} className="group/collapsible">
+                <Collapsible open={settingsOpen} onOpenChange={setSettingsOpen} className="group/collapsible">
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
-                      <SidebarMenuButton tooltip="Settings" isActive={isSettingsActive}>
+                      <SidebarMenuButton tooltip="Settings" isActive={isSettingsActive} className={`${isSettingsActive ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}>
                         <Settings className="w-5 h-5" />
                         <span>Settings</span>
                         <ChevronDown className="ml-auto w-4 h-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
@@ -137,14 +144,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                       <SidebarMenuSub className="mt-2 space-y-4 pr-0">
                         {settingsGroups.map((group, idx) => (
                           <div key={idx} className="space-y-1">
-                            <div className="text-xs font-semibold text-sidebar-foreground/40 px-2 uppercase tracking-wider">
+                            <div className="text-[11px] font-semibold text-white/30 px-2 uppercase tracking-widest">
                               {group.label}
                             </div>
                             {group.items.map(item => {
                               const active = location === item.href;
                               return (
                                 <SidebarMenuSubItem key={item.name}>
-                                  <SidebarMenuSubButton asChild isActive={active} className="text-sidebar-foreground/80 hover:text-sidebar-foreground">
+                                  <SidebarMenuSubButton asChild isActive={active} className={`text-white/70 hover:text-white ${active ? "!bg-[var(--sidebar-active-bg)] text-white" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}>
                                     <Link href={item.href}>
                                       <item.icon className="w-4 h-4 mr-2 opacity-70" />
                                       {item.name}
@@ -163,15 +170,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </SidebarGroup>
           </SidebarContent>
           
-          <SidebarFooter className="p-4 border-t border-sidebar-border group-data-[collapsible=icon]:hidden relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none" />
+          <SidebarFooter className="p-4 border-t border-white/10 group-data-[collapsible=icon]:hidden relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
             <div className="flex items-center gap-3 z-10 relative">
-              <Avatar className="h-10 w-10 border border-sidebar-border/50 shadow-sm">
+              <Avatar className="h-10 w-10 border border-white/15 shadow-sm">
                 <AvatarFallback className="bg-primary/20 text-primary-foreground font-semibold">AD</AvatarFallback>
               </Avatar>
               <div className="flex flex-col flex-1 overflow-hidden">
-                <span className="text-sm font-medium text-sidebar-foreground truncate">Admin User</span>
-                <span className="text-xs text-sidebar-foreground/50 truncate">admin@fasterp.com</span>
+                <span className="text-sm font-medium text-white truncate">Admin User</span>
+                <span className="text-xs text-white/50 truncate">admin@fasterp.com</span>
               </div>
             </div>
           </SidebarFooter>
