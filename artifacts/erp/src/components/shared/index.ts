@@ -5,7 +5,7 @@ export { FilterBar } from "./FilterBar";
 export type { FilterBarProps, ViewMode } from "./FilterBar";
 
 export { ListView } from "./ListView";
-export type { ListColumn, ListViewProps, SortDirection } from "./ListView";
+export type { ListColumn, ListViewProps, SortDirection, RowAction } from "./ListView";
 
 export { GridView } from "./GridView";
 export type { GridViewProps } from "./GridView";

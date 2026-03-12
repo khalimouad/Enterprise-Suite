@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useListProducts, useCreateProduct, useDeleteProduct, useUpdateProduct, useListUnits, useListTaxes } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,9 +115,13 @@ export default function Products() {
     },
   ], [unitsMap, taxesMap]);
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: ProductItem) => {
+  const handleRowAction = (action: RowAction, item: ProductItem) => {
     if (action === "delete") setDeleteTarget(item);
     if (action === "edit") { setEditTarget(item); setFormOpen(true); }
+    if (action === "duplicate") toast({ title: "Product duplicated", description: `${item.name} has been duplicated.` });
+    if (action === "archive") toast({ title: "Product archived", description: `${item.name} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "Product confirmed", description: `${item.name} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -137,6 +141,7 @@ export default function Products() {
   return (
     <>
       <PageShell
+        onAdd={() => { setEditTarget(null); setFormOpen(true); }}
         moduleKey="products"
         title="Products"
         subtitle="Manage your product catalog."

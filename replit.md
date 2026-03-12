@@ -4,6 +4,31 @@
 
 A modular ERP system targeting Moroccan SMEs. Designed with an enterprise aesthetic inspired by Sage 200 / Microsoft Dynamics 365 — clean, structured, and modern.
 
+## Mobile UX
+
+The app features a fully responsive mobile experience (< 768px):
+
+- **Bottom Tab Bar**: Fixed navigation with 5 tabs (Dashboard, Contacts, Sales, Purchases, Settings) with per-module accent colors and safe area padding
+- **Spring Drawer**: Framer Motion-powered drawer with swipe-to-open (left edge) and swipe-to-close gestures, spring physics animation
+- **Mobile Header**: Shows hamburger + page title + search icon + notification bell (no desktop search bar or ⌘K)
+- **Mobile Search**: Full-screen overlay with autofocused input and search results
+- **Card-First Lists**: ListView renders card-style rows on mobile with primary title + secondary info + action menu
+- **Floating Action Button (FAB)**: Circular + button on mobile list/grid pages, positioned above tab bar
+- **Bottom Sheet Forms**: FormSheet renders as a slide-up bottom sheet on mobile with drag-to-dismiss
+- **Safe Area Support**: CSS variables for `env(safe-area-inset-*)`, 44px minimum touch targets
+- **GridView**: 1-col mobile, 2-col sm, 2-col md, 3-col lg, 4-col xl
+- **View Toggle**: Kanban hidden on mobile, defaults to grid view if no localStorage preference
+
+### Row Actions
+All list views support: Edit, Duplicate, Confirm, Print, Archive, Delete
+
+### Key Components
+- `components/layout/MobileTabBar.tsx` - Bottom tab bar
+- `components/layout/MobileSearch.tsx` - Full-screen search overlay
+- `components/layout/FAB.tsx` - Floating action button
+- `components/shared/FormSheet.tsx` - Side sheet (desktop) / bottom sheet (mobile)
+- `components/shared/ListView.tsx` - Table (desktop) / card rows (mobile)
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

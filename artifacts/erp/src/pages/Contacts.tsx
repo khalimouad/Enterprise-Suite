@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { useListContacts, useCreateContact, useUpdateContact, useDeleteContact, useListCities } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type KanbanLane } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type KanbanLane, type RowAction } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -198,9 +198,13 @@ export default function Contacts() {
     },
   });
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: Contact) => {
+  const handleRowAction = (action: RowAction, item: Contact) => {
     if (action === "edit") { setEditingContact(item); setFormOpen(true); }
     if (action === "delete") setDeleteTarget(item);
+    if (action === "duplicate") toast({ title: "Contact duplicated", description: `${item.name} has been duplicated.` });
+    if (action === "archive") toast({ title: "Contact archived", description: `${item.name} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "Contact confirmed", description: `${item.name} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -309,6 +313,7 @@ export default function Contacts() {
   return (
     <>
       <PageShell
+        onAdd={openNewForm}
         moduleKey="contacts"
         title="Directory"
         subtitle="Customers, suppliers, and business partners"

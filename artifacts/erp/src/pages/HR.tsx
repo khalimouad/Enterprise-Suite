@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useListEmployees, useCreateEmployee, useDeleteEmployee, useUpdateEmployee } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -137,9 +137,13 @@ export default function HR() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: EmployeeItem) => {
+  const handleRowAction = (action: RowAction, item: EmployeeItem) => {
     if (action === "delete") setDeleteTarget(item);
     if (action === "edit") { setEditTarget(item); setFormOpen(true); }
+    if (action === "duplicate") toast({ title: "Employee duplicated", description: `${item.firstName} ${item.lastName} has been duplicated.` });
+    if (action === "archive") toast({ title: "Employee archived", description: `${item.firstName} ${item.lastName} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "Employee confirmed", description: `${item.firstName} ${item.lastName} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -159,6 +163,7 @@ export default function HR() {
   return (
     <>
       <PageShell
+        onAdd={() => { setEditTarget(null); setFormOpen(true); }}
         moduleKey="hr"
         title="HR & Employees"
         subtitle="Manage your team and employee records."

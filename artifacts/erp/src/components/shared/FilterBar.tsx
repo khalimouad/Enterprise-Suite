@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Search, LayoutList, LayoutGrid, Kanban, X, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export type ViewMode = "list" | "grid" | "kanban";
 
@@ -51,6 +52,7 @@ export function FilterBar({
 }: FilterBarProps) {
   const [localSearch, setLocalSearch] = useState(searchValue);
   const debouncedSearch = useDebounce(localSearch, 280);
+  const isMobile = useIsMobile();
 
   const onSearchChangeRef = useRef(onSearchChange);
   onSearchChangeRef.current = onSearchChange;
@@ -66,7 +68,7 @@ export function FilterBar({
   const viewButtons: { key: ViewMode; icon: React.ElementType; label: string }[] = [
     { key: "list", icon: LayoutList, label: "List" },
     { key: "grid", icon: LayoutGrid, label: "Grid" },
-    { key: "kanban", icon: Kanban, label: "Kanban" },
+    ...(isMobile ? [] : [{ key: "kanban" as ViewMode, icon: Kanban, label: "Kanban" }]),
   ];
 
   const hasActiveFilters = activeFilters.length > 0;
@@ -82,7 +84,7 @@ export function FilterBar({
               placeholder={searchPlaceholder}
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              className="w-full h-7 pl-8 pr-3 text-[13px] bg-transparent border-0 focus:outline-none placeholder:text-muted-foreground/50 text-foreground"
+              className="w-full h-8 md:h-7 pl-8 pr-3 text-[13px] bg-transparent border-0 focus:outline-none placeholder:text-muted-foreground/50 text-foreground"
             />
           </div>
 
@@ -107,8 +109,8 @@ export function FilterBar({
 
           {showViewToggle && enabledViews.length > 1 && (
             <>
-              <div className="hidden sm:block w-px h-4 bg-border" />
-              <div className="hidden sm:flex items-center gap-0.5">
+              <div className="w-px h-4 bg-border" />
+              <div className="flex items-center gap-0.5">
                 {viewButtons
                   .filter((v) => enabledViews.includes(v.key))
                   .map((v) => {
@@ -118,7 +120,7 @@ export function FilterBar({
                       <button
                         key={v.key}
                         title={v.label}
-                        className={`h-6 w-6 flex items-center justify-center rounded transition-colors ${
+                        className={`h-7 w-7 md:h-6 md:w-6 flex items-center justify-center rounded transition-colors min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 ${
                           isActive
                             ? "bg-foreground/8 text-foreground"
                             : "text-muted-foreground/60 hover:text-foreground hover:bg-foreground/5"
@@ -142,7 +144,7 @@ export function FilterBar({
             <button
               key={chip.key}
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1 h-5 text-[11px] font-medium px-1.5 rounded bg-primary/8 text-primary border border-primary/20 hover:bg-primary/12 transition-colors"
+              className="inline-flex items-center gap-1 h-6 md:h-5 text-[11px] font-medium px-1.5 rounded bg-primary/8 text-primary border border-primary/20 hover:bg-primary/12 transition-colors min-h-[44px] md:min-h-0"
             >
               {chip.label}
               <X className="w-2.5 h-2.5 opacity-60" />
@@ -151,7 +153,7 @@ export function FilterBar({
           {onClearAllFilters && activeFilters.length > 1 && (
             <button
               onClick={onClearAllFilters}
-              className="text-[11px] text-muted-foreground/70 hover:text-muted-foreground underline-offset-2 hover:underline ml-0.5"
+              className="text-[11px] text-muted-foreground/70 hover:text-muted-foreground underline-offset-2 hover:underline ml-0.5 min-h-[44px] md:min-h-0"
             >
               Clear all
             </button>

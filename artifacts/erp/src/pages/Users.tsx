@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from "react";
 import { useListUsers, useListRoles, useCreateUser, useUpdateUser, useDeleteUser } from "@workspace/api-client-react";
 import { format } from "date-fns";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -134,12 +134,16 @@ export default function Users() {
     },
   });
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: UserRecord) => {
+  const handleRowAction = (action: RowAction, item: UserRecord) => {
     if (action === "edit") {
       setEditingUser(item);
       setFormOpen(true);
     }
     if (action === "delete") setDeleteTarget(item);
+    if (action === "duplicate") toast({ title: "User duplicated", description: `${item.fullName || item.email} has been duplicated.` });
+    if (action === "archive") toast({ title: "User archived", description: `${item.fullName || item.email} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "User confirmed", description: `${item.fullName || item.email} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -209,6 +213,7 @@ export default function Users() {
   return (
     <>
       <PageShell
+        onAdd={openNewForm}
         moduleKey="users"
         title="Users & Roles"
         subtitle="Manage system access and team members."

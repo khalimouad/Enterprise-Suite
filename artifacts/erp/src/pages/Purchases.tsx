@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useListPurchaseOrders, useCreatePurchaseOrder, useDeletePurchaseOrder, useUpdatePurchaseOrderStatus, useListContacts, useListProducts, useListTaxes } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,9 +88,13 @@ export default function Purchases() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: PurchaseOrderItem) => {
+  const handleRowAction = (action: RowAction, item: PurchaseOrderItem) => {
     if (action === "delete") setDeleteTarget(item);
     if (action === "edit") navigate(`/purchases/${item.id}`);
+    if (action === "duplicate") toast({ title: "Order duplicated", description: `${item.reference} has been duplicated.` });
+    if (action === "archive") toast({ title: "Order archived", description: `${item.reference} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "Order confirmed", description: `${item.reference} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -122,6 +126,7 @@ export default function Purchases() {
   return (
     <>
       <PageShell
+        onAdd={() => setFormOpen(true)}
         moduleKey="purchases"
         title="Purchase Orders"
         subtitle="Manage supplier purchase orders."

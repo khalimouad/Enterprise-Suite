@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronUp, ChevronDown, MoreHorizontal, Edit, Copy, Trash2, PackageOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronUp, ChevronDown, MoreHorizontal, MoreVertical, Edit, Copy, Trash2, PackageOpen, ChevronLeft, ChevronRight, Archive, Printer, CheckCircle2 } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -7,8 +7,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export interface ListColumn<T> {
   header: string;
@@ -22,6 +23,8 @@ export interface ListColumn<T> {
 
 export type SortDirection = "asc" | "desc";
 
+export type RowAction = "edit" | "duplicate" | "delete" | "archive" | "print" | "confirm";
+
 export interface ListViewProps<T extends { id: string | number }> {
   columns: ListColumn<T>[];
   data: T[];
@@ -29,7 +32,7 @@ export interface ListViewProps<T extends { id: string | number }> {
   sortField?: string;
   sortDirection?: SortDirection;
   onSort?: (field: string, direction: SortDirection) => void;
-  onRowAction?: (action: "edit" | "duplicate" | "delete", item: T) => void;
+  onRowAction?: (action: RowAction, item: T) => void;
   selectable?: boolean;
   selectedIds?: Set<string | number>;
   onSelectionChange?: (ids: Set<string | number>) => void;
@@ -39,6 +42,47 @@ export interface ListViewProps<T extends { id: string | number }> {
   emptyCta?: React.ReactNode;
   skeletonRows?: number;
   onRowClick?: (item: T) => void;
+}
+
+function RowActionMenu<T extends { id: string | number }>({
+  item,
+  onRowAction,
+  isMobile,
+}: {
+  item: T;
+  onRowAction: (action: RowAction, item: T) => void;
+  isMobile?: boolean;
+}) {
+  const iconSize = "w-3.5 h-3.5";
+  const rowH = isMobile ? "min-h-[44px]" : "h-8";
+
+  return (
+    <DropdownMenuContent align="end" className="w-44 text-[13px]">
+      <DropdownMenuItem className={`text-[13px] cursor-pointer ${rowH}`} onClick={() => onRowAction("edit", item)}>
+        <Edit className={`${iconSize} mr-2 text-muted-foreground`} /> Edit
+      </DropdownMenuItem>
+      <DropdownMenuItem className={`text-[13px] cursor-pointer ${rowH}`} onClick={() => onRowAction("duplicate", item)}>
+        <Copy className={`${iconSize} mr-2 text-muted-foreground`} /> Duplicate
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem className={`text-[13px] cursor-pointer ${rowH}`} onClick={() => onRowAction("confirm", item)}>
+        <CheckCircle2 className={`${iconSize} mr-2 text-muted-foreground`} /> Confirm
+      </DropdownMenuItem>
+      <DropdownMenuItem className={`text-[13px] cursor-pointer ${rowH}`} onClick={() => onRowAction("print", item)}>
+        <Printer className={`${iconSize} mr-2 text-muted-foreground`} /> Print
+      </DropdownMenuItem>
+      <DropdownMenuItem className={`text-[13px] cursor-pointer ${rowH}`} onClick={() => onRowAction("archive", item)}>
+        <Archive className={`${iconSize} mr-2 text-muted-foreground`} /> Archive
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        className={`text-[13px] text-destructive cursor-pointer ${rowH} focus:bg-destructive/5 focus:text-destructive`}
+        onClick={() => onRowAction("delete", item)}
+      >
+        <Trash2 className={`${iconSize} mr-2`} /> Delete
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
 }
 
 export function ListView<T extends { id: string | number }>({
@@ -82,7 +126,77 @@ export function ListView<T extends { id: string | number }>({
     onSelectionChange(next);
   };
 
+  const isMobile = useIsMobile();
   const colSpan = (selectable ? 1 : 0) + columns.length + (onRowAction ? 1 : 0);
+
+  if (loading && isMobile) {
+    return (
+      <div className="flex-1 overflow-auto p-3 space-y-2">
+        {Array.from({ length: skeletonRows }).map((_, i) => (
+          <div key={i} className="bg-card rounded-lg border border-border p-4 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (isMobile && data.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center py-20 px-4">
+        <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center mb-4">
+          <EmptyIcon className="w-7 h-7 text-muted-foreground/40" />
+        </div>
+        <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
+        <p className="text-xs text-muted-foreground mt-1 text-center max-w-sm">{emptyDescription}</p>
+        {emptyCta && <div className="mt-4">{emptyCta}</div>}
+      </div>
+    );
+  }
+
+  if (isMobile) {
+    return (
+      <div className="flex-1 overflow-auto">
+        {data.map((item) => {
+          const primaryCol = columns[0];
+          const secondaryCols = columns.slice(1);
+          const primaryValue = primaryCol?.cell ? primaryCol.cell(item) : primaryCol?.accessorKey ? String(item[primaryCol.accessorKey] ?? "") : "";
+          return (
+            <div
+              key={item.id}
+              className="flex items-center gap-3 px-4 py-3 min-h-[64px] border-b border-border/40 active:bg-muted/50 transition-colors"
+              onClick={() => onRowClick?.(item)}
+            >
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium text-foreground truncate">{primaryValue}</div>
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
+                  {secondaryCols.slice(0, 3).map((col, i) => {
+                    const val = col.cell ? col.cell(item) : col.accessorKey ? String(item[col.accessorKey] ?? "") : "";
+                    return (
+                      <span key={i} className="text-xs text-muted-foreground truncate max-w-[150px]">{val}</span>
+                    );
+                  })}
+                </div>
+              </div>
+              {onRowAction && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-11 w-11 min-h-[44px] min-w-[44px] text-muted-foreground shrink-0">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <RowActionMenu item={item} onRowAction={onRowAction} isMobile />
+                  </DropdownMenu>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -201,20 +315,7 @@ export function ListView<T extends { id: string | number }>({
                         <MoreHorizontal className="w-3.5 h-3.5" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-40 text-[13px]">
-                      <DropdownMenuItem className="text-[13px] cursor-pointer h-8" onClick={() => onRowAction("edit", item)}>
-                        <Edit className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="text-[13px] cursor-pointer h-8" onClick={() => onRowAction("duplicate", item)}>
-                        <Copy className="w-3.5 h-3.5 mr-2 text-muted-foreground" /> Duplicate
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-[13px] text-destructive cursor-pointer h-8 focus:bg-destructive/5 focus:text-destructive"
-                        onClick={() => onRowAction("delete", item)}
-                      >
-                        <Trash2 className="w-3.5 h-3.5 mr-2" /> Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
+                    <RowActionMenu item={item} onRowAction={onRowAction} />
                   </DropdownMenu>
                 </TableCell>
               )}

@@ -1,7 +1,9 @@
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AnimatePresence, motion } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 import NotFound from "@/pages/not-found";
 
 import { AppLayout } from "./components/layout/AppLayout";
@@ -37,43 +39,69 @@ const queryClient = new QueryClient({
   },
 });
 
+function MobilePageTransition({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const isMobile = useIsMobile();
+
+  if (!isMobile) {
+    return <>{children}</>;
+  }
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location}
+        initial={{ x: 20, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: -20, opacity: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        className="h-full"
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 function Router() {
   return (
     <AppLayout>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/users" component={Users} />
-        <Route path="/contacts" component={Contacts} />
-        <Route path="/products" component={Products} />
-        <Route path="/sales" component={Sales} />
-        <Route path="/sales/:id" component={SalesOrder} />
-        <Route path="/purchases" component={Purchases} />
-        <Route path="/purchases/:id" component={PurchaseOrder} />
-        <Route path="/hr" component={HR} />
-        
-        {/* Settings Routes */}
-        <Route path="/settings">
-          <Redirect to="/settings/company" />
-        </Route>
-        <Route path="/settings/company" component={CompanySettings} />
-        <Route path="/settings/users" component={Users} />
-        <Route path="/settings/roles" component={RolesSettingsPage} />
-        <Route path="/settings/modules" component={ModulesPage} />
-        <Route path="/settings/currencies" component={CurrenciesPage} />
-        <Route path="/settings/cities" component={CitiesPage} />
-        <Route path="/settings/taxes" component={TaxesPage} />
-        <Route path="/settings/payment-terms" component={PaymentTermsPage} />
-        <Route path="/settings/units" component={UnitsPage} />
-        <Route path="/settings/categories" component={CategoriesPage} />
-        <Route path="/settings/legal-forms" component={LegalFormsPage} />
-        <Route path="/settings/regions" component={RegionsPage} />
-        
-        {import.meta.env.DEV && (
-          <Route path="/dev/template" component={DevTemplate} />
-        )}
-        
-        <Route component={NotFound} />
-      </Switch>
+      <MobilePageTransition>
+        <Switch>
+          <Route path="/" component={Dashboard} />
+          <Route path="/users" component={Users} />
+          <Route path="/contacts" component={Contacts} />
+          <Route path="/products" component={Products} />
+          <Route path="/sales" component={Sales} />
+          <Route path="/sales/:id" component={SalesOrder} />
+          <Route path="/purchases" component={Purchases} />
+          <Route path="/purchases/:id" component={PurchaseOrder} />
+          <Route path="/hr" component={HR} />
+          
+          {/* Settings Routes */}
+          <Route path="/settings">
+            <Redirect to="/settings/company" />
+          </Route>
+          <Route path="/settings/company" component={CompanySettings} />
+          <Route path="/settings/users" component={Users} />
+          <Route path="/settings/roles" component={RolesSettingsPage} />
+          <Route path="/settings/modules" component={ModulesPage} />
+          <Route path="/settings/currencies" component={CurrenciesPage} />
+          <Route path="/settings/cities" component={CitiesPage} />
+          <Route path="/settings/taxes" component={TaxesPage} />
+          <Route path="/settings/payment-terms" component={PaymentTermsPage} />
+          <Route path="/settings/units" component={UnitsPage} />
+          <Route path="/settings/categories" component={CategoriesPage} />
+          <Route path="/settings/legal-forms" component={LegalFormsPage} />
+          <Route path="/settings/regions" component={RegionsPage} />
+          
+          {import.meta.env.DEV && (
+            <Route path="/dev/template" component={DevTemplate} />
+          )}
+          
+          <Route component={NotFound} />
+        </Switch>
+      </MobilePageTransition>
     </AppLayout>
   );
 }

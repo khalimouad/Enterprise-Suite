@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown,
@@ -20,7 +20,11 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { CommandPalette } from "./CommandPalette";
+import { MobileTabBar } from "./MobileTabBar";
+import { MobileSearch } from "./MobileSearch";
 import { Separator } from "@/components/ui/separator";
+import { motion, AnimatePresence, useDragControls, type PanInfo } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const coreModules = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -67,9 +71,29 @@ const settingsGroups = [
   },
 ];
 
+function getPageTitle(location: string): string {
+  if (location === "/") return "Dashboard";
+  if (location.startsWith("/contacts")) return "Contacts";
+  if (location.startsWith("/users")) return "Users & Roles";
+  if (location.startsWith("/sales")) return "Sales";
+  if (location.startsWith("/purchases")) return "Purchases";
+  if (location.startsWith("/products")) return "Products";
+  if (location.startsWith("/hr")) return "HR & Employees";
+  if (location.startsWith("/settings")) return "Settings";
+  return "FasterP ERP";
+}
+
+const DRAWER_WIDTH = 280;
+const EDGE_ZONE = 20;
+const SNAP_THRESHOLD = 0.4;
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const dragControls = useDragControls();
+  const edgeZoneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -82,6 +106,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
+  }, [mobileOpen]);
+
+  const handleEdgePointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.clientX <= EDGE_ZONE && !mobileOpen) {
+      dragControls.start(e);
+    }
+  }, [mobileOpen, dragControls]);
+
+  const handleDrawerDragEnd = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const shouldClose = info.offset.x < -(DRAWER_WIDTH * SNAP_THRESHOLD) || info.velocity.x < -500;
+    if (mobileOpen && shouldClose) {
+      setMobileOpen(false);
+    } else if (!mobileOpen && (info.offset.x > DRAWER_WIDTH * SNAP_THRESHOLD || info.velocity.x > 500)) {
+      setMobileOpen(true);
+    } else if (mobileOpen) {
+      setMobileOpen(true);
+    } else {
+      setMobileOpen(false);
+    }
   }, [mobileOpen]);
 
   const isCurrent = (href: string) => {
@@ -127,9 +170,34 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     );
   };
 
+  const MobileNavItem = ({ item }: { item: typeof coreModules[0] & { soon?: boolean } }) => {
+    const current = isCurrent(item.href);
+    return (
+      <Link href={item.href}>
+        <span className={`flex items-center gap-3 h-12 px-3 rounded-lg text-[14px] transition-all relative ${
+          current ? "bg-primary/15 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
+        } ${item.soon ? "opacity-50 pointer-events-none" : ""}`}>
+          <item.icon className="w-5 h-5 shrink-0" strokeWidth={current ? 2 : 1.75} />
+          {item.name}
+          {item.soon && <span className="ml-auto text-[9px] font-medium text-white/30 bg-white/8 px-1.5 py-0.5 rounded">SOON</span>}
+        </span>
+      </Link>
+    );
+  };
+
   return (
     <SidebarProvider style={style}>
-      <div className="flex h-screen w-full overflow-hidden bg-muted/20">
+      <div
+        className="flex h-screen w-full overflow-hidden bg-muted/20"
+      >
+        {isMobile && !mobileOpen && (
+          <div
+            ref={edgeZoneRef}
+            className="fixed inset-y-0 left-0 z-30 touch-none"
+            style={{ width: EDGE_ZONE }}
+            onPointerDown={handleEdgePointerDown}
+          />
+        )}
         <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)] border-0 shadow-xl shadow-black/20 hidden md:flex">
           <SidebarHeader className="h-13 flex items-center justify-start px-3.5 border-b border-white/8 shrink-0">
             <div className="flex items-center gap-2.5">
@@ -258,83 +326,95 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
 
-        {mobileOpen && (
-          <div
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
-            onClick={() => setMobileOpen(false)}
-          />
-        )}
-        {mobileOpen && (
-          <div className="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-[var(--sidebar-bg)] shadow-2xl md:hidden flex flex-col animate-in slide-in-from-left duration-200">
-            <div className="h-13 flex items-center justify-between px-3.5 border-b border-white/8 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-sm">
-                  FE
+        <AnimatePresence>
+          {mobileOpen && isMobile && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.5 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 bg-black md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        {isMobile && (
+          <motion.div
+            className="fixed inset-y-0 left-0 z-50 bg-[var(--sidebar-bg)] shadow-2xl md:hidden flex flex-col touch-pan-y"
+            style={{ width: DRAWER_WIDTH }}
+            drag="x"
+            dragControls={dragControls}
+            dragListener={mobileOpen}
+            dragConstraints={{ left: -DRAWER_WIDTH, right: 0 }}
+            dragElastic={0}
+            onDragEnd={handleDrawerDragEnd}
+            animate={{ x: mobileOpen ? 0 : -DRAWER_WIDTH }}
+            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+          >
+            <div className="px-4 pt-5 pb-3 border-b border-white/8 shrink-0">
+              <div className="flex items-center gap-3 mb-1">
+                <Avatar className="h-10 w-10 shrink-0">
+                  <AvatarFallback className="bg-primary/25 text-white text-sm font-semibold">AD</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[14px] font-semibold text-white truncate leading-tight">Admin User</p>
+                  <p className="text-[11px] text-white/40 mt-0.5 truncate">admin@fasterp.com</p>
                 </div>
-                <div>
-                  <p className="text-[13px] font-semibold text-white leading-none tracking-tight">FasterP ERP</p>
-                  <p className="text-[10px] text-white/35 mt-0.5">Enterprise Edition</p>
-                </div>
+                <button onClick={() => setMobileOpen(false)} className="text-white/50 hover:text-white min-h-[44px] min-w-[44px] flex items-center justify-center">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button onClick={() => setMobileOpen(false)} className="text-white/50 hover:text-white p-1">
-                <X className="w-4 h-4" />
-              </button>
             </div>
-            <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-1">
-              {coreModules.map((item) => {
-                const current = isCurrent(item.href);
-                return (
-                  <Link key={item.name} href={item.href}>
-                    <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
-                      current ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
-                    }`}>
-                      {current && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
-                      <item.icon className="w-4 h-4 shrink-0" />
-                      {item.name}
-                    </span>
-                  </Link>
-                );
-              })}
-              <div className="mx-1 my-2 border-t border-white/8" />
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/25 px-2.5 py-1">Business</p>
-              {businessModules.map((item) => {
-                const current = isCurrent(item.href);
-                return (
-                  <Link key={item.name} href={item.href}>
-                    <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
-                      current ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
-                    } ${item.soon ? "opacity-50 pointer-events-none" : ""}`}>
-                      {current && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
-                      <item.icon className="w-4 h-4 shrink-0" />
-                      {item.name}
-                      {item.soon && <span className="ml-auto text-[9px] font-medium text-white/30 bg-white/8 px-1 rounded">SOON</span>}
-                    </span>
-                  </Link>
-                );
-              })}
-              <div className="mx-1 my-2 border-t border-white/8" />
-              <Link href="/settings">
-                <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
-                  isSettingsActive ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
-                }`}>
-                  <Settings className="w-4 h-4 shrink-0" />
-                  Settings
-                </span>
-              </Link>
+
+            <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-1">
+              {coreModules.map((item) => (
+                <MobileNavItem key={item.name} item={item} />
+              ))}
+
+              <div className="mx-1 my-3 border-t border-white/8" />
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/25 px-3 py-1.5">Business</p>
+              {businessModules.map((item) => (
+                <MobileNavItem key={item.name} item={item} />
+              ))}
+
+              <div className="mx-1 my-3 border-t border-white/8" />
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/25 px-3 py-1.5">Settings</p>
+              {settingsGroups.map((group) =>
+                group.items.map((item) => {
+                  const active = location === item.href;
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.name} href={item.href}>
+                      <span className={`flex items-center gap-3 h-12 px-3 pl-6 rounded-lg text-[13px] transition-all ${
+                        active ? "bg-primary/15 text-white font-medium" : "text-white/45 hover:text-white/80 hover:bg-white/6"
+                      }`}>
+                        <Icon className="w-4 h-4 shrink-0 opacity-70" />
+                        {item.name}
+                      </span>
+                    </Link>
+                  );
+                })
+              )}
             </nav>
-          </div>
+          </motion.div>
         )}
 
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           <header className="h-11 bg-background border-b border-border flex items-center justify-between px-3 sm:px-5 z-20 shrink-0">
-            <div className="flex items-center gap-2 flex-1">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
               <button
-                className="md:hidden text-muted-foreground hover:text-foreground h-7 w-7 flex items-center justify-center"
+                className="md:hidden text-muted-foreground hover:text-foreground min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2"
                 onClick={() => setMobileOpen(true)}
               >
-                <Menu className="w-4 h-4" />
+                <Menu className="w-5 h-5" />
               </button>
               <SidebarTrigger className="text-muted-foreground hover:text-foreground h-7 w-7 hidden md:flex" />
+
+              <h1 className="md:hidden text-sm font-semibold text-foreground truncate">
+                {getPageTitle(location)}
+              </h1>
+
               <button
                 onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
                 className="max-w-xs w-full relative hidden sm:flex items-center gap-2 h-7 px-2.5 bg-muted/60 border border-border/70 rounded text-sm text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
@@ -348,14 +428,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground h-7 w-7">
-                <Bell className="w-3.5 h-3.5" />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-destructive" />
+              <button
+                className="md:hidden text-muted-foreground hover:text-foreground min-h-[44px] min-w-[44px] flex items-center justify-center"
+                onClick={() => setMobileSearchOpen(true)}
+              >
+                <Search className="w-4.5 h-4.5" />
+              </button>
+
+              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground h-7 w-7 md:min-h-[44px] md:min-w-0 min-h-[44px] min-w-[44px]">
+                <Bell className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                <span className="absolute top-1 right-1 md:top-1 md:right-1 w-1.5 h-1.5 rounded-full bg-destructive" />
               </Button>
-              <Separator orientation="vertical" className="h-4 mx-1" />
+              <Separator orientation="vertical" className="h-4 mx-1 hidden md:block" />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="gap-1.5 h-7 px-2 text-muted-foreground hover:text-foreground">
+                  <Button variant="ghost" className="gap-1.5 h-7 px-2 text-muted-foreground hover:text-foreground hidden md:flex">
                     <Avatar className="w-5 h-5">
                       <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold">AD</AvatarFallback>
                     </Avatar>
@@ -383,11 +470,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-auto p-4 sm:p-5 lg:p-6 bg-muted/20">
+          <main className="flex-1 overflow-auto p-4 sm:p-5 lg:p-6 bg-muted/20 md:pb-6" style={{ paddingBottom: isMobile ? "calc(3.5rem + var(--sab, 0px) + 1rem)" : undefined }}>
             {children}
           </main>
         </div>
       </div>
+
+      {isMobile && <MobileTabBar />}
+      <MobileSearch open={mobileSearchOpen} onClose={() => setMobileSearchOpen(false)} />
       <CommandPalette />
     </SidebarProvider>
   );

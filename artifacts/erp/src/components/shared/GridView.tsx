@@ -25,7 +25,7 @@ export function GridView<T extends { id: string | number }>({
 }: GridViewProps<T>) {
   if (loading) {
     return (
-      <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
+      <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         {Array.from({ length: skeletonCount }).map((_, i) => (
           <div key={i} className="bg-card rounded-xl border border-border p-5 space-y-4">
             <div className="flex items-center gap-3">
@@ -59,7 +59,7 @@ export function GridView<T extends { id: string | number }>({
   }
 
   return (
-    <div className="p-6 grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
+    <div className="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
       {data.map((item) => (
         <React.Fragment key={item.id}>
           {renderCard(item)}

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { PageHeader, type Breadcrumb } from "./PageHeader";
 import { FilterBar, type ViewMode, type ActiveFilterChip } from "./FilterBar";
-import { ListView, type ListColumn, type SortDirection } from "./ListView";
+import { ListView, type ListColumn, type SortDirection, type RowAction } from "./ListView";
 import { GridView } from "./GridView";
 import { KanbanView, type KanbanLane } from "./KanbanView";
 import { AnimatePresence, motion } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { FAB } from "@/components/layout/FAB";
 
 function getStoredView(moduleKey: string, fallback: ViewMode): ViewMode {
   try {
@@ -42,7 +44,7 @@ export interface PageShellProps<T extends { id: string | number }> {
   sortField?: string;
   sortDirection?: SortDirection;
   onSort?: (field: string, direction: SortDirection) => void;
-  onRowAction?: (action: "edit" | "duplicate" | "delete", item: T) => void;
+  onRowAction?: (action: RowAction, item: T) => void;
   onRowClick?: (item: T) => void;
   selectable?: boolean;
   selectedIds?: Set<string | number>;
@@ -63,6 +65,8 @@ export interface PageShellProps<T extends { id: string | number }> {
 
   onSearchChange?: (value: string) => void;
   searchValue?: string;
+
+  onAdd?: () => void;
 }
 
 export function PageShell<T extends { id: string | number }>({
@@ -100,28 +104,49 @@ export function PageShell<T extends { id: string | number }>({
   enabledViews = ["list", "grid", "kanban"],
   onSearchChange,
   searchValue: controlledSearchValue,
+  onAdd,
 }: PageShellProps<T>) {
+  const isMobile = useIsMobile();
+
+  const mobileEnabledViews = useMemo(() => {
+    if (!isMobile) return enabledViews;
+    return enabledViews.filter((v) => v !== "kanban");
+  }, [enabledViews, isMobile]);
+
+  const mobileDefaultView = useMemo(() => {
+    if (!isMobile) return defaultView;
+    const hasStored = (() => {
+      try {
+        const stored = localStorage.getItem(`view-mode-${moduleKey}`);
+        return stored === "list" || stored === "grid";
+      } catch { return false; }
+    })();
+    if (hasStored) return defaultView;
+    return "grid";
+  }, [isMobile, defaultView, moduleKey]);
+
   const resolvedViews = useMemo(() => {
-    const available = enabledViews.filter((v) => {
+    const views = isMobile ? mobileEnabledViews : enabledViews;
+    const available = views.filter((v) => {
       if (v === "list" && columns) return true;
       if (v === "grid" && renderCard) return true;
       if (v === "kanban" && lanes && renderCard) return true;
       return false;
     });
-    return available.length > 0 ? available : enabledViews;
-  }, [enabledViews, !!columns, !!renderCard, !!lanes]);
+    return available.length > 0 ? available : views;
+  }, [isMobile, mobileEnabledViews, enabledViews, !!columns, !!renderCard, !!lanes]);
 
   const [activeView, setActiveView] = useState<ViewMode>(() => {
-    const stored = getStoredView(moduleKey, defaultView);
-    return resolvedViews.includes(stored) ? stored : resolvedViews[0] || defaultView;
+    const stored = getStoredView(moduleKey, mobileDefaultView);
+    return resolvedViews.includes(stored) ? stored : resolvedViews[0] || mobileDefaultView;
   });
   const [internalSearch, setInternalSearch] = useState("");
 
   useEffect(() => {
     if (!resolvedViews.includes(activeView)) {
-      setActiveView(resolvedViews[0] || defaultView);
+      setActiveView(resolvedViews[0] || mobileDefaultView);
     }
-  }, [resolvedViews, activeView, defaultView]);
+  }, [resolvedViews, activeView, mobileDefaultView]);
 
   const searchValue = controlledSearchValue ?? internalSearch;
   const handleSearchChange = useCallback(
@@ -149,7 +174,7 @@ export function PageShell<T extends { id: string | number }>({
           icon={icon}
         />
         {actions && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 hidden md:flex">
             {actions}
           </div>
         )}
@@ -233,12 +258,18 @@ export function PageShell<T extends { id: string | number }>({
                 : <>{count.toLocaleString()} {count === 1 ? "record" : "records"}</>
               }
             </span>
-            <span className="text-[12px] text-muted-foreground/50">
+            <span className="text-[12px] text-muted-foreground/50 hidden sm:inline">
               Showing all {count.toLocaleString()} records
             </span>
           </div>
         )}
       </div>
+
+      {isMobile && onAdd && (
+        <AnimatePresence>
+          <FAB onClick={onAdd} />
+        </AnimatePresence>
+      )}
     </div>
   );
 }

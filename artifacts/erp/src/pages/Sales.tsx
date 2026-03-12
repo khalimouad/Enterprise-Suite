@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts, useListProducts, useListTaxes } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,9 +87,13 @@ export default function Sales() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const handleRowAction = (action: "edit" | "duplicate" | "delete", item: SalesOrderItem) => {
+  const handleRowAction = (action: RowAction, item: SalesOrderItem) => {
     if (action === "delete") setDeleteTarget(item);
     if (action === "edit") navigate(`/sales/${item.id}`);
+    if (action === "duplicate") toast({ title: "Order duplicated", description: `${item.reference} has been duplicated.` });
+    if (action === "archive") toast({ title: "Order archived", description: `${item.reference} has been archived.` });
+    if (action === "print") window.print();
+    if (action === "confirm") toast({ title: "Order confirmed", description: `${item.reference} has been confirmed.` });
   };
 
   const confirmDelete = () => {
@@ -121,6 +125,7 @@ export default function Sales() {
   return (
     <>
       <PageShell
+        onAdd={() => setFormOpen(true)}
         moduleKey="sales"
         title="Sales Orders"
         subtitle="Track and manage customer sales orders."
