@@ -79,6 +79,26 @@ const employeeColumns: ListColumn<EmployeeItem>[] = [
     cell: (e) => e.department ? <Badge variant="outline" className="font-medium">{e.department}</Badge> : <span className="text-muted-foreground">-</span>,
   },
   {
+    header: "Contact",
+    cell: (e) => (
+      <div className="space-y-0.5">
+        {e.email && (
+          <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground truncate max-w-[180px]">
+            <Mail className="w-3 h-3 shrink-0 opacity-50" />
+            {e.email}
+          </p>
+        )}
+        {e.phone && (
+          <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
+            <Phone className="w-3 h-3 shrink-0 opacity-50" />
+            {e.phone}
+          </p>
+        )}
+        {!e.email && !e.phone && <span className="text-muted-foreground/30 text-[12px]">—</span>}
+      </div>
+    ),
+  },
+  {
     header: "Contract",
     accessorKey: "contractType",
     cell: (e) => (

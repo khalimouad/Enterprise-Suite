@@ -74,8 +74,8 @@ export function FilterBar({
   return (
     <div className="border-b border-border shrink-0">
       <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative w-64 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative w-full sm:w-64 shrink-0">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/70 pointer-events-none" />
             <input
               type="search"
@@ -88,8 +88,8 @@ export function FilterBar({
 
           {filterSlot && (
             <>
-              <div className="w-px h-4 bg-border shrink-0" />
-              <div className="flex items-center gap-1.5">
+              <div className="hidden sm:block w-px h-4 bg-border shrink-0" />
+              <div className="flex items-center gap-1.5 flex-wrap">
                 {filterSlot}
               </div>
             </>
@@ -100,15 +100,15 @@ export function FilterBar({
           {extraActions}
 
           {typeof recordCount === "number" && (
-            <span className="text-[12px] text-muted-foreground/70 tabular-nums whitespace-nowrap">
+            <span className="hidden sm:inline text-[12px] text-muted-foreground/70 tabular-nums whitespace-nowrap">
               {recordCount.toLocaleString()} {recordCount === 1 ? "record" : "records"}
             </span>
           )}
 
           {showViewToggle && enabledViews.length > 1 && (
             <>
-              <div className="w-px h-4 bg-border" />
-              <div className="flex items-center gap-0.5">
+              <div className="hidden sm:block w-px h-4 bg-border" />
+              <div className="hidden sm:flex items-center gap-0.5">
                 {viewButtons
                   .filter((v) => enabledViews.includes(v.key))
                   .map((v) => {

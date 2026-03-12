@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts } from "@workspace/api-client-react";
+import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts, useListProducts } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -215,15 +215,25 @@ function SalesOrderCard({ order: o, onView, onDelete, onStatusChange }: { order:
   );
 }
 
+interface LineItem {
+  productId: string;
+  description: string;
+  qty: number;
+  unitPrice: number;
+  taxRate: number;
+}
+
 function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const createMutation = useCreateSalesOrder();
   const { data: contactsResponse } = useListContacts({ type: "customer" as any });
   const customers = (contactsResponse?.data || []) as any[];
+  const { data: productsResponse } = useListProducts({});
+  const allProducts = (productsResponse?.data || []) as any[];
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [customerId, setCustomerId] = useState("");
-  const [lines, setLines] = useState([{ productId: null as number | null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+  const [lines, setLines] = useState<LineItem[]>([{ productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
 
   const customerOptions = useMemo(() =>
     customers.map((c: any) => ({
@@ -234,11 +244,37 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     [customers]
   );
 
-  const addLine = () => setLines([...lines, { productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+  const productOptions = useMemo(() =>
+    allProducts.filter((p: any) => p.isActive).map((p: any) => ({
+      value: String(p.id),
+      label: p.name,
+      sublabel: `${p.reference} — ${p.salePrice.toLocaleString("fr-MA")} MAD`,
+    })),
+    [allProducts]
+  );
+
+  const productsMap = useMemo(() => {
+    const m: Record<string, any> = {};
+    allProducts.forEach((p: any) => { m[String(p.id)] = p; });
+    return m;
+  }, [allProducts]);
+
+  const addLine = () => setLines([...lines, { productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
   const updateLine = (idx: number, field: string, value: any) => {
     const updated = [...lines];
     (updated[idx] as any)[field] = value;
+    setLines(updated);
+  };
+
+  const selectProduct = (idx: number, productId: string) => {
+    const updated = [...lines];
+    updated[idx].productId = productId;
+    const prod = productsMap[productId];
+    if (prod) {
+      updated[idx].description = prod.name;
+      updated[idx].unitPrice = prod.salePrice;
+    }
     setLines(updated);
   };
 
@@ -257,7 +293,13 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
       dueDate: (fd.get("dueDate") as string) || null,
       customerId: parseInt(customerId),
       notes: (fd.get("notes") as string) || null,
-      lines,
+      lines: lines.map((l) => ({
+        productId: l.productId ? parseInt(l.productId) : null,
+        description: l.description,
+        qty: l.qty,
+        unitPrice: l.unitPrice,
+        taxRate: l.taxRate,
+      })),
     };
 
     createMutation.mutate(
@@ -267,7 +309,7 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           queryClient.invalidateQueries({ queryKey: ["/api/sales-orders"] });
           onOpenChange(false);
           toast({ title: "Sales order created" });
-          setLines([{ productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+          setLines([{ productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
           setCustomerId("");
           if (result?.id) navigate(`/sales/${result.id}`);
         },
@@ -320,35 +362,53 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           <Button type="button" size="sm" variant="outline" onClick={addLine}><Plus className="w-4 h-4 mr-1" />Add Line</Button>
         </div>
 
-        <div className="border rounded-lg overflow-x-auto">
-          <table className="w-full text-sm min-w-[500px]">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="text-left p-2 font-medium">Description</th>
-                <th className="text-right p-2 font-medium w-20">Qty</th>
-                <th className="text-right p-2 font-medium w-28">Unit Price</th>
-                <th className="text-right p-2 font-medium w-20">Tax %</th>
-                <th className="text-right p-2 font-medium w-28">Subtotal</th>
-                <th className="w-10"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.map((line, idx) => (
-                <tr key={idx} className="border-t">
-                  <td className="p-2"><Input value={line.description} onChange={(e) => updateLine(idx, "description", e.target.value)} className="h-8 bg-transparent border-0 shadow-none" placeholder="Item description" /></td>
-                  <td className="p-2"><Input type="number" value={line.qty} onChange={(e) => updateLine(idx, "qty", parseFloat(e.target.value) || 0)} className="h-8 bg-transparent border-0 shadow-none text-right" /></td>
-                  <td className="p-2"><Input type="number" step="0.01" value={line.unitPrice} onChange={(e) => updateLine(idx, "unitPrice", parseFloat(e.target.value) || 0)} className="h-8 bg-transparent border-0 shadow-none text-right" /></td>
-                  <td className="p-2"><Input type="number" value={line.taxRate} onChange={(e) => updateLine(idx, "taxRate", parseFloat(e.target.value) || 0)} className="h-8 bg-transparent border-0 shadow-none text-right" /></td>
-                  <td className="p-2 text-right font-medium">{(line.qty * line.unitPrice).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</td>
-                  <td className="p-2">
-                    {lines.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => removeLine(idx)}><Trash2 className="w-3 h-3" /></Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-3">
+          {lines.map((line, idx) => (
+            <div key={idx} className="border rounded-lg p-3 space-y-3 bg-muted/20">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-medium text-muted-foreground">Line {idx + 1}</span>
+                {lines.length > 1 && (
+                  <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeLine(idx)}><Trash2 className="w-3 h-3" /></Button>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[12px]">Product</Label>
+                <Combobox
+                  options={productOptions}
+                  value={line.productId}
+                  onValueChange={(v) => selectProduct(idx, v)}
+                  placeholder="Select product..."
+                  searchPlaceholder="Search products..."
+                  emptyMessage="No products found."
+                  allowClear
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[12px]">Description</Label>
+                <Input value={line.description} onChange={(e) => updateLine(idx, "description", e.target.value)} className="h-8 text-[13px] bg-muted/50" placeholder="Item description" />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="space-y-1">
+                  <Label className="text-[11px]">Qty</Label>
+                  <Input type="number" value={line.qty} onChange={(e) => updateLine(idx, "qty", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px]">Unit Price</Label>
+                  <Input type="number" step="0.01" value={line.unitPrice} onChange={(e) => updateLine(idx, "unitPrice", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px]">Tax %</Label>
+                  <Input type="number" value={line.taxRate} onChange={(e) => updateLine(idx, "taxRate", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px]">Subtotal</Label>
+                  <div className="h-8 flex items-center text-[13px] font-medium px-3 bg-muted/30 rounded-md border">
+                    {(line.qty * line.unitPrice).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="flex justify-end">

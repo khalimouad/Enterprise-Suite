@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useCallback } from "react";
-import { useListContacts, useCreateContact, useUpdateContact, useDeleteContact } from "@workspace/api-client-react";
+import { useListContacts, useCreateContact, useUpdateContact, useDeleteContact, useListCities } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type KanbanLane } from "@/components/shared";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Building2, Mail, MoreHorizontal, Phone, Trash2, User, Users,
@@ -550,8 +551,26 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
 }) {
   const createMutation = useCreateContact();
   const updateMutation = useUpdateContact();
+  const { data: citiesResponse } = useListCities();
+  const allCities = (citiesResponse?.data || []) as any[];
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [cityValue, setCityValue] = useState(editingContact?.city || "");
+
+  React.useEffect(() => {
+    setCityValue(editingContact?.city || "");
+  }, [editingContact]);
+
+  const cityOptions = useMemo(() =>
+    allCities
+      .filter((c: any) => c.isActive)
+      .map((c: any) => ({
+        value: c.name,
+        label: c.name,
+        sublabel: c.region || undefined,
+      })),
+    [allCities]
+  );
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -565,7 +584,7 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
       email: fd.get("email"),
       phone: fd.get("phone"),
       ice: fd.get("ice"),
-      city: fd.get("city"),
+      city: cityValue || null,
       address: fd.get("address"),
       vatSubject: true,
     };
@@ -595,7 +614,7 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
       isSubmitting={isSubmitting}
       onSubmit={handleSubmit}
     >
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-[12px]">Type</Label>
           <Select name="type" defaultValue={editingContact?.type || "customer"}>
@@ -621,7 +640,7 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
         <Label className="text-[12px]" htmlFor="companyName">Company / Full Name *</Label>
         <Input id="companyName" name="companyName" required className="h-8 text-[13px]" defaultValue={editingContact?.companyName || ""} />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-[12px]" htmlFor="firstName">First Name</Label>
           <Input id="firstName" name="firstName" className="h-8 text-[13px]" defaultValue={editingContact?.firstName || ""} />
@@ -631,7 +650,7 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
           <Input id="lastName" name="lastName" className="h-8 text-[13px]" defaultValue={editingContact?.lastName || ""} />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-[12px]" htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" className="h-8 text-[13px]" defaultValue={editingContact?.email || ""} />
@@ -645,10 +664,18 @@ function ContactFormSheet({ open, onOpenChange, editingContact }: {
         <Label className="text-[12px]" htmlFor="ice">ICE (Identifiant Commun de l'Entreprise)</Label>
         <Input id="ice" name="ice" className="h-8 text-[13px] font-mono" defaultValue={editingContact?.ice || ""} />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label className="text-[12px]" htmlFor="city">City</Label>
-          <Input id="city" name="city" className="h-8 text-[13px]" defaultValue={editingContact?.city || ""} />
+          <Label className="text-[12px]">City</Label>
+          <Combobox
+            options={cityOptions}
+            value={cityValue}
+            onValueChange={setCityValue}
+            placeholder="Select city..."
+            searchPlaceholder="Search cities..."
+            emptyMessage="No cities found."
+            allowClear
+          />
         </div>
         <div className="space-y-1.5">
           <Label className="text-[12px]" htmlFor="address">Address</Label>

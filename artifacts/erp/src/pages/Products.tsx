@@ -1,11 +1,12 @@
-import React, { useState } from "react";
-import { useListProducts, useCreateProduct, useDeleteProduct, useUpdateProduct } from "@workspace/api-client-react";
+import React, { useState, useMemo } from "react";
+import { useListProducts, useCreateProduct, useDeleteProduct, useUpdateProduct, useListUnits, useListTaxes } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Combobox } from "@/components/ui/combobox";
 import { Box, Package } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -25,57 +26,6 @@ interface ProductItem {
   isActive: boolean;
 }
 
-const productColumns: ListColumn<ProductItem>[] = [
-  {
-    header: "Reference",
-    accessorKey: "reference",
-    sortable: true,
-    cell: (p) => <span className="font-mono text-sm font-medium">{p.reference}</span>,
-  },
-  {
-    header: "Name",
-    accessorKey: "name",
-    sortable: true,
-    cell: (p) => (
-      <div>
-        <p className="font-semibold">{p.name}</p>
-        {p.description && <p className="text-xs text-muted-foreground truncate max-w-[200px]">{p.description}</p>}
-      </div>
-    ),
-  },
-  {
-    header: "Sale Price",
-    accessorKey: "salePrice",
-    sortable: true,
-    cell: (p) => <span className="font-semibold">{p.salePrice.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span>,
-  },
-  {
-    header: "Purchase Price",
-    accessorKey: "purchasePrice",
-    cell: (p) => <span className="text-sm text-muted-foreground">{p.purchasePrice.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span>,
-  },
-  {
-    header: "Stock",
-    accessorKey: "stockQty",
-    sortable: true,
-    cell: (p) => (
-      <div className="flex items-center gap-2">
-        <span className={`font-semibold ${p.stockQty <= p.minStock ? "text-destructive" : "text-foreground"}`}>{p.stockQty}</span>
-        {p.stockQty <= p.minStock && <Badge variant="destructive" className="text-[10px] px-1.5">Low</Badge>}
-      </div>
-    ),
-  },
-  {
-    header: "Active",
-    accessorKey: "isActive",
-    cell: (p) => (
-      <Badge className={p.isActive ? "bg-success/10 text-success border border-success/20" : "bg-muted text-muted-foreground border"}>
-        {p.isActive ? "Active" : "Inactive"}
-      </Badge>
-    ),
-  },
-];
-
 export default function Products() {
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
@@ -84,9 +34,86 @@ export default function Products() {
 
   const { data: response, isLoading } = useListProducts({ search });
   const products = (response?.data || []) as ProductItem[];
+  const { data: unitsResponse } = useListUnits();
+  const units = (unitsResponse?.data || []) as any[];
+  const { data: taxesResponse } = useListTaxes();
+  const taxes = (taxesResponse?.data || []) as any[];
   const deleteMutation = useDeleteProduct();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+
+  const unitsMap = useMemo(() => {
+    const m: Record<number, string> = {};
+    units.forEach((u: any) => { m[u.id] = u.abbreviation || u.name; });
+    return m;
+  }, [units]);
+
+  const taxesMap = useMemo(() => {
+    const m: Record<number, string> = {};
+    taxes.forEach((t: any) => { m[t.id] = `${t.name} (${t.rate}%)`; });
+    return m;
+  }, [taxes]);
+
+  const productColumns: ListColumn<ProductItem>[] = useMemo(() => [
+    {
+      header: "Reference",
+      accessorKey: "reference",
+      sortable: true,
+      cell: (p) => <span className="font-mono text-sm font-medium">{p.reference}</span>,
+    },
+    {
+      header: "Name",
+      accessorKey: "name",
+      sortable: true,
+      cell: (p) => (
+        <div>
+          <p className="font-semibold">{p.name}</p>
+          {p.description && <p className="text-xs text-muted-foreground truncate max-w-[200px]">{p.description}</p>}
+        </div>
+      ),
+    },
+    {
+      header: "Unit",
+      accessorKey: "unitId",
+      cell: (p) => <span className="text-[13px] text-muted-foreground">{p.unitId ? unitsMap[p.unitId] || "-" : "-"}</span>,
+    },
+    {
+      header: "Sale Price",
+      accessorKey: "salePrice",
+      sortable: true,
+      cell: (p) => <span className="font-semibold">{p.salePrice.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span>,
+    },
+    {
+      header: "Purchase Price",
+      accessorKey: "purchasePrice",
+      cell: (p) => <span className="text-sm text-muted-foreground">{p.purchasePrice.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span>,
+    },
+    {
+      header: "Tax",
+      accessorKey: "taxId",
+      cell: (p) => <span className="text-[13px] text-muted-foreground">{p.taxId ? taxesMap[p.taxId] || "-" : "-"}</span>,
+    },
+    {
+      header: "Stock",
+      accessorKey: "stockQty",
+      sortable: true,
+      cell: (p) => (
+        <div className="flex items-center gap-2">
+          <span className={`font-semibold ${p.stockQty <= p.minStock ? "text-destructive" : "text-foreground"}`}>{p.stockQty}</span>
+          {p.stockQty <= p.minStock && <Badge variant="destructive" className="text-[10px] px-1.5">Low</Badge>}
+        </div>
+      ),
+    },
+    {
+      header: "Active",
+      accessorKey: "isActive",
+      cell: (p) => (
+        <Badge className={p.isActive ? "bg-success/10 text-success border border-success/20" : "bg-muted text-muted-foreground border"}>
+          {p.isActive ? "Active" : "Inactive"}
+        </Badge>
+      ),
+    },
+  ], [unitsMap, taxesMap]);
 
   const handleRowAction = (action: "edit" | "duplicate" | "delete", item: ProductItem) => {
     if (action === "delete") setDeleteTarget(item);
@@ -128,14 +155,20 @@ export default function Products() {
         columns={productColumns}
         onRowAction={handleRowAction}
         selectable
-        renderCard={(p) => <ProductCard product={p} onDelete={() => setDeleteTarget(p)} onEdit={() => { setEditTarget(p); setFormOpen(true); }} />}
+        renderCard={(p) => <ProductCard product={p} unit={p.unitId ? unitsMap[p.unitId] : undefined} onDelete={() => setDeleteTarget(p)} onEdit={() => { setEditTarget(p); setFormOpen(true); }} />}
         emptyIcon={Package}
         emptyTitle="No products found"
         emptyDescription="Add your first product to get started."
         enabledViews={["list", "grid"]}
       />
 
-      <ProductFormSheet open={formOpen} onOpenChange={(v) => { setFormOpen(v); if (!v) setEditTarget(null); }} editTarget={editTarget} />
+      <ProductFormSheet
+        open={formOpen}
+        onOpenChange={(v) => { setFormOpen(v); if (!v) setEditTarget(null); }}
+        editTarget={editTarget}
+        units={units}
+        taxes={taxes}
+      />
 
       <ConfirmDialog
         open={!!deleteTarget}
@@ -151,7 +184,7 @@ export default function Products() {
   );
 }
 
-function ProductCard({ product: p, onDelete, onEdit }: { product: ProductItem; onDelete: () => void; onEdit: () => void }) {
+function ProductCard({ product: p, unit, onDelete, onEdit }: { product: ProductItem; unit?: string; onDelete: () => void; onEdit: () => void }) {
   return (
     <div className="bg-card rounded-xl border shadow-sm hover:shadow-md transition-shadow p-5 flex flex-col h-full cursor-pointer" onClick={onEdit}>
       <div className="flex justify-between items-start mb-4">
@@ -165,6 +198,7 @@ function ProductCard({ product: p, onDelete, onEdit }: { product: ProductItem; o
       <div className="mb-3 flex-1">
         <h3 className="font-bold text-lg leading-tight truncate">{p.name}</h3>
         <p className="text-xs text-muted-foreground mt-1 font-mono">{p.reference}</p>
+        {unit && <p className="text-xs text-muted-foreground/60 mt-0.5">{unit}</p>}
       </div>
       <div className="flex items-center justify-between pt-3 border-t">
         <span className="text-sm font-bold text-primary">{p.salePrice.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span>
@@ -178,12 +212,43 @@ function ProductCard({ product: p, onDelete, onEdit }: { product: ProductItem; o
   );
 }
 
-function ProductFormSheet({ open, onOpenChange, editTarget }: { open: boolean; onOpenChange: (v: boolean) => void; editTarget: ProductItem | null }) {
+function ProductFormSheet({ open, onOpenChange, editTarget, units, taxes }: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  editTarget: ProductItem | null;
+  units: any[];
+  taxes: any[];
+}) {
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const isEdit = !!editTarget;
+  const [unitId, setUnitId] = useState(editTarget?.unitId ? String(editTarget.unitId) : "");
+  const [taxId, setTaxId] = useState(editTarget?.taxId ? String(editTarget.taxId) : "");
+
+  React.useEffect(() => {
+    setUnitId(editTarget?.unitId ? String(editTarget.unitId) : "");
+    setTaxId(editTarget?.taxId ? String(editTarget.taxId) : "");
+  }, [editTarget]);
+
+  const unitOptions = useMemo(() =>
+    units.filter((u: any) => u.isActive).map((u: any) => ({
+      value: String(u.id),
+      label: u.name,
+      sublabel: u.abbreviation,
+    })),
+    [units]
+  );
+
+  const taxOptions = useMemo(() =>
+    taxes.filter((t: any) => t.isActive).map((t: any) => ({
+      value: String(t.id),
+      label: `${t.name} (${t.rate}%)`,
+      sublabel: t.code,
+    })),
+    [taxes]
+  );
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -196,6 +261,8 @@ function ProductFormSheet({ open, onOpenChange, editTarget }: { open: boolean; o
       purchasePrice: parseFloat(fd.get("purchasePrice") as string) || 0,
       minStock: parseInt(fd.get("minStock") as string) || 0,
       isActive: fd.get("isActive") === "on",
+      unitId: unitId ? parseInt(unitId) : null,
+      taxId: taxId ? parseInt(taxId) : null,
     };
 
     if (isEdit) {
@@ -245,6 +312,18 @@ function ProductFormSheet({ open, onOpenChange, editTarget }: { open: boolean; o
         <Label htmlFor="description">Description</Label>
         <Input id="description" name="description" className="bg-muted/50" defaultValue={editTarget?.description || ""} />
       </div>
+      <div className="space-y-2">
+        <Label>Unit of Measure</Label>
+        <Combobox
+          options={unitOptions}
+          value={unitId}
+          onValueChange={setUnitId}
+          placeholder="Select unit..."
+          searchPlaceholder="Search units..."
+          emptyMessage="No units found."
+          allowClear
+        />
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="salePrice">Sale Price (MAD)</Label>
@@ -254,6 +333,18 @@ function ProductFormSheet({ open, onOpenChange, editTarget }: { open: boolean; o
           <Label htmlFor="purchasePrice">Purchase Price (MAD)</Label>
           <Input id="purchasePrice" name="purchasePrice" type="number" step="0.01" className="bg-muted/50" defaultValue={editTarget?.purchasePrice || 0} />
         </div>
+      </div>
+      <div className="space-y-2">
+        <Label>Tax</Label>
+        <Combobox
+          options={taxOptions}
+          value={taxId}
+          onValueChange={setTaxId}
+          placeholder="Select tax..."
+          searchPlaceholder="Search taxes..."
+          emptyMessage="No taxes found."
+          allowClear
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="minStock">Minimum Stock</Label>
