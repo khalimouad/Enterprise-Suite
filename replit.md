@@ -109,6 +109,25 @@ Reusable components that form the universal page template for all modules:
 
 - `/dev/template` — dev-only route showing all shared components with mock data, toggleable loading/empty states, FormSheet and ConfirmDialog demos
 
+### Additional UX Components
+- **CommandPalette** (`components/layout/CommandPalette.tsx`): Global `Ctrl+K` search using cmdk — searches contacts, users, and navigates to settings pages
+- **DatasetPage** (`components/settings/DatasetPage.tsx`): Shared template for all settings dataset pages with batch selection, export CSV, and CRUD
+- **QuickPreviewPanel**: 400px right-side slide panel for record details
+
+### Hooks
+- `useKeyboardShortcuts`: Global `Ctrl+N` (new record), `Escape` (close sheets)
+- `usePersistentFilters`: localStorage-backed filter state per module
+- `useRowDensity`: localStorage-backed compact/comfortable row toggle
+
+### Enterprise UX Patterns
+- **Batch actions toolbar**: Fixed bottom bar on row selection with Export CSV and Delete Selected
+- **Export**: CSV + print from dropdown in filter bar
+- **Quick preview panel**: Click row to see full details in side panel without leaving the list
+- **Row density toggle**: Compact (36px) / Comfortable (52px) stored in localStorage
+- **Persistent filters**: Search text, type, and city filters saved per module in localStorage
+- **Keyboard shortcuts**: `Ctrl+K` = command palette, `Ctrl+N` = new record, `Escape` = close
+- **Sidebar Module Color-Coding**: Each nav item has a distinct color dot: Dashboard=slate, Contacts=blue, Users=violet, Settings=slate
+
 ## Design Language
 
 - **Sidebar**: Rich navy OKLCH (`oklch(18% 0.03 255)`) with gradient accent on logo area, active item highlight with left border accent
@@ -117,3 +136,4 @@ Reusable components that form the universal page template for all modules:
 - **Cards**: White with subtle border and shadow
 - **Status badges**: Green=active, Gray=inactive, Red=blocked
 - **Data tables**: Sortable, hover highlight, checkbox selection, action dropdown menus
+- **Module colors**: Contacts=blue, Sales=emerald, Purchases=amber, HR=pink, Settings=slate

@@ -1,32 +1,32 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { 
-  LayoutDashboard, 
-  Users, 
-  Building2, 
-  Settings,
-  Bell,
-  Search,
-  ChevronDown,
-  LogOut,
-  Building,
-  Shield,
-  Blocks,
-  Globe,
-  MapPin,
-  Receipt,
-  CreditCard,
-  Scale,
-  Tags,
-  FileText,
-  Map
+import {
+  LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown, LogOut,
+  Building, Shield, Blocks, Globe, MapPin, Receipt, CreditCard, Scale, Tags, FileText, Map,
 } from "lucide-react";
-import { SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarHeader, SidebarFooter, SidebarTrigger, SidebarMenuSub, SidebarMenuSubItem, SidebarMenuSubButton, SidebarGroupLabel } from "@/components/ui/sidebar";
+import {
+  SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem,
+  SidebarMenuButton, SidebarHeader, SidebarFooter, SidebarTrigger, SidebarMenuSub,
+  SidebarMenuSubItem, SidebarMenuSubButton, SidebarGroupLabel,
+} from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { CommandPalette } from "./CommandPalette";
+
+const moduleColors: Record<string, string> = {
+  Dashboard: "bg-slate-500",
+  Contacts: "bg-blue-500",
+  "Users & Roles": "bg-violet-500",
+  Sales: "bg-emerald-500",
+  Purchases: "bg-amber-500",
+  HR: "bg-pink-500",
+  Settings: "bg-slate-400",
+};
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -37,22 +37,18 @@ const navigation = [
 const settingsGroups = [
   {
     label: "General",
-    items: [
-      { name: "Company Info", href: "/settings/company", icon: Building },
-    ]
+    items: [{ name: "Company Info", href: "/settings/company", icon: Building }],
   },
   {
     label: "Users & Security",
     items: [
       { name: "Users", href: "/settings/users", icon: Users },
       { name: "Roles & Permissions", href: "/settings/roles", icon: Shield },
-    ]
+    ],
   },
   {
     label: "Modules",
-    items: [
-      { name: "Modules", href: "/settings/modules", icon: Blocks },
-    ]
+    items: [{ name: "Modules", href: "/settings/modules", icon: Blocks }],
   },
   {
     label: "Datasets",
@@ -65,8 +61,8 @@ const settingsGroups = [
       { name: "Contact Categories", href: "/settings/categories", icon: Tags },
       { name: "Legal Forms", href: "/settings/legal-forms", icon: FileText },
       { name: "Regions", href: "/settings/regions", icon: Map },
-    ]
-  }
+    ],
+  },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -109,21 +105,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenu>
                 {navigation.map((item) => {
                   const current = isCurrent(item.href);
+                  const dotColor = moduleColors[item.name] || "bg-slate-400";
                   return (
                     <SidebarMenuItem key={item.name}>
-                      <SidebarMenuButton 
-                        asChild 
+                      <SidebarMenuButton
+                        asChild
                         tooltip={item.name}
                         isActive={current}
                         className={`font-medium text-sm transition-all ${current ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}
                       >
                         <Link href={item.href}>
-                          <item.icon className="w-5 h-5" />
+                          <div className="relative">
+                            <item.icon className="w-5 h-5" />
+                            <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${dotColor} border border-sidebar-background`} />
+                          </div>
                           <span>{item.name}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  )
+                  );
                 })}
               </SidebarMenu>
             </SidebarGroup>
@@ -135,7 +135,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton tooltip="Settings" isActive={isSettingsActive} className={`${isSettingsActive ? "!bg-[var(--sidebar-active-bg)] border-l-2 border-l-primary" : "hover:!bg-[var(--sidebar-hover-bg)]"}`}>
-                        <Settings className="w-5 h-5" />
+                        <div className="relative">
+                          <Settings className="w-5 h-5" />
+                          <span className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full ${moduleColors.Settings} border border-sidebar-background`} />
+                        </div>
                         <span>Settings</span>
                         <ChevronDown className="ml-auto w-4 h-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                       </SidebarMenuButton>
@@ -147,7 +150,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             <div className="text-[11px] font-semibold text-white/30 px-2 uppercase tracking-widest">
                               {group.label}
                             </div>
-                            {group.items.map(item => {
+                            {group.items.map((item) => {
                               const active = location === item.href;
                               return (
                                 <SidebarMenuSubItem key={item.name}>
@@ -158,7 +161,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                     </Link>
                                   </SidebarMenuSubButton>
                                 </SidebarMenuSubItem>
-                              )
+                              );
                             })}
                           </div>
                         ))}
@@ -169,7 +172,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenu>
             </SidebarGroup>
           </SidebarContent>
-          
+
           <SidebarFooter className="p-4 border-t border-white/10 group-data-[collapsible=icon]:hidden relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
             <div className="flex items-center gap-3 z-10 relative">
@@ -185,27 +188,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </Sidebar>
 
         <div className="flex flex-col flex-1 min-w-0">
-          <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 z-20 shadow-sm shadow-slate-100/50 sticky top-0">
+          <header className="h-14 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 z-20 shadow-sm shadow-slate-100/50 sticky top-0">
             <div className="flex items-center gap-4 flex-1">
               <SidebarTrigger className="text-slate-500 hover:text-slate-900" />
-              <div className="max-w-md w-full relative hidden sm:block">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <Input 
-                  placeholder="Search contacts, users, or settings..." 
-                  className="w-full pl-9 bg-slate-50/50 border-slate-200 focus-visible:ring-primary/20 h-9 hover-elevate transition-all"
-                />
-              </div>
+              <button
+                onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
+                className="max-w-md w-full relative hidden sm:flex items-center gap-2 h-9 px-3 bg-slate-50/50 border border-slate-200 rounded-md text-sm text-slate-400 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                <Search className="w-4 h-4" />
+                <span>Search...</span>
+                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-slate-200 bg-white px-1.5 font-mono text-[10px] font-medium text-slate-500">
+                  Ctrl K
+                </kbd>
+              </button>
             </div>
-            
+
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="relative text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full">
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive border-2 border-white"></span>
+              <Button variant="ghost" size="icon" className="relative text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-full h-9 w-9">
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive border-2 border-white" />
               </Button>
-              
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="pl-2 pr-1 gap-2 border border-slate-200 rounded-full hover:bg-slate-50 h-9 hover-elevate">
+                  <Button variant="ghost" className="pl-2 pr-1 gap-2 border border-slate-200 rounded-full hover:bg-slate-50 h-9">
                     <Avatar className="w-6 h-6">
                       <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">AD</AvatarFallback>
                     </Avatar>
@@ -222,7 +228,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="cursor-pointer">Profile Settings</DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer">Keyboard Shortcuts</DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer">
+                    Keyboard Shortcuts
+                    <kbd className="ml-auto text-[10px] font-mono bg-slate-100 px-1 rounded">Ctrl+K</kbd>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="text-destructive cursor-pointer focus:text-destructive focus:bg-destructive/5">
                     <LogOut className="w-4 h-4 mr-2" />
@@ -232,12 +241,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </DropdownMenu>
             </div>
           </header>
-          
+
           <main className="flex-1 overflow-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
             {children}
           </main>
         </div>
       </div>
+      <CommandPalette />
     </SidebarProvider>
   );
 }
