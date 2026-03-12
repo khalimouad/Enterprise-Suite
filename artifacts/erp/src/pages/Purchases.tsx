@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useListPurchaseOrders, useCreatePurchaseOrder, useDeletePurchaseOrder, useUpdatePurchaseOrderStatus, useListContacts, useListProducts, useListTaxes } from "@workspace/api-client-react";
-import { PageShell, FormSheet, ConfirmDialog, type ListColumn, type RowAction } from "@/components/shared";
+import { PageShell, FormSheet, ConfirmDialog, LineItemDrawer, MobileLineItemCard, type ListColumn, type RowAction, type LineItemData } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { ShoppingCart, MoreHorizontal, Plus, Trash2, Eye } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface PurchaseOrderItem {
   id: number;
@@ -221,15 +222,10 @@ function PurchaseOrderCard({ order: o, onView, onDelete, onStatusChange }: { ord
   );
 }
 
-interface LineItem {
-  productId: string;
-  description: string;
-  qty: number;
-  unitPrice: number;
-  taxRate: number;
-}
+type LineItem = LineItemData;
 
 function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const isMobile = useIsMobile();
   const createMutation = useCreatePurchaseOrder();
   const { data: contactsResponse } = useListContacts({ type: "supplier" as any });
   const suppliers = (contactsResponse?.data || []) as any[];
@@ -242,6 +238,10 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const [, navigate] = useLocation();
   const [supplierId, setSupplierId] = useState("");
   const [lines, setLines] = useState<LineItem[]>([{ productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerLineIndex, setDrawerLineIndex] = useState<number | null>(null);
+  const [drawerIsNew, setDrawerIsNew] = useState(false);
 
   const supplierOptions = useMemo(() =>
     suppliers.map((s: any) => ({
@@ -273,7 +273,16 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
     return m;
   }, [allTaxes]);
 
-  const addLine = () => setLines([...lines, { productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+  const addLine = () => {
+    if (isMobile) {
+      setDrawerLineIndex(null);
+      setDrawerIsNew(true);
+      setDrawerOpen(true);
+    } else {
+      setLines([...lines, { productId: "", description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+    }
+  };
+
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
   const updateLine = (idx: number, field: string, value: any) => {
     const updated = [...lines];
@@ -293,6 +302,22 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
       }
     }
     setLines(updated);
+  };
+
+  const openDrawerForLine = (idx: number) => {
+    setDrawerLineIndex(idx);
+    setDrawerIsNew(false);
+    setDrawerOpen(true);
+  };
+
+  const handleDrawerConfirm = (line: LineItemData, index: number | null) => {
+    if (index !== null) {
+      const updated = [...lines];
+      updated[index] = line;
+      setLines(updated);
+    } else {
+      setLines([...lines, line]);
+    }
   };
 
   const totalHT = lines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
@@ -335,107 +360,136 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
   };
 
   return (
-    <FormSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="New Purchase Order"
-      description="Create a new purchase order with line items."
-      submitLabel="Create Order"
-      isSubmitting={createMutation.isPending}
-      onSubmit={handleSubmit}
-      wide
-    >
-      <div className="space-y-2">
-        <Label htmlFor="supplierId">Supplier</Label>
-        <Combobox
-          options={supplierOptions}
-          value={supplierId}
-          onValueChange={setSupplierId}
-          placeholder="Search and select supplier..."
-          searchPlaceholder="Type to search suppliers..."
-          emptyMessage="No suppliers found."
-          name="supplierId"
-          required
-        />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <>
+      <FormSheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title="New Purchase Order"
+        description="Create a new purchase order with line items."
+        submitLabel="Create Order"
+        isSubmitting={createMutation.isPending}
+        onSubmit={handleSubmit}
+        wide
+      >
         <div className="space-y-2">
-          <Label htmlFor="date">Order Date</Label>
-          <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
+          <Label htmlFor="supplierId">Supplier</Label>
+          <Combobox
+            options={supplierOptions}
+            value={supplierId}
+            onValueChange={setSupplierId}
+            placeholder="Search and select supplier..."
+            searchPlaceholder="Type to search suppliers..."
+            emptyMessage="No suppliers found."
+            name="supplierId"
+            required
+          />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="expectedDeliveryDate">Expected Delivery</Label>
-          <Input id="expectedDeliveryDate" name="expectedDeliveryDate" type="date" className="bg-muted/50" />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
-        <Input id="notes" name="notes" className="bg-muted/50" />
-      </div>
-
-      <div className="col-span-2 space-y-3">
-        <div className="flex items-center justify-between">
-          <Label className="text-base font-semibold">Line Items</Label>
-          <Button type="button" size="sm" variant="outline" onClick={addLine}><Plus className="w-4 h-4 mr-1" />Add Line</Button>
-        </div>
-
-        <div className="space-y-3">
-          {lines.map((line, idx) => (
-            <div key={idx} className="border rounded-lg p-3 space-y-3 bg-muted/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-muted-foreground">Line {idx + 1}</span>
-                {lines.length > 1 && (
-                  <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeLine(idx)}><Trash2 className="w-3 h-3" /></Button>
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[12px]">Product</Label>
-                <Combobox
-                  options={productOptions}
-                  value={line.productId}
-                  onValueChange={(v) => selectProduct(idx, v)}
-                  placeholder="Select product..."
-                  searchPlaceholder="Search products..."
-                  emptyMessage="No products found."
-                  allowClear
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[12px]">Description</Label>
-                <Input value={line.description} onChange={(e) => updateLine(idx, "description", e.target.value)} className="h-8 text-[13px] bg-muted/50" placeholder="Item description" />
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Qty</Label>
-                  <Input type="number" value={line.qty} onChange={(e) => updateLine(idx, "qty", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Unit Price</Label>
-                  <Input type="number" step="0.01" value={line.unitPrice} onChange={(e) => updateLine(idx, "unitPrice", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Tax %</Label>
-                  <Input type="number" value={line.taxRate} onChange={(e) => updateLine(idx, "taxRate", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Subtotal</Label>
-                  <div className="h-8 flex items-center text-[13px] font-medium px-3 bg-muted/30 rounded-md border">
-                    {(line.qty * line.unitPrice).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex justify-end">
-          <div className="w-64 space-y-1 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Subtotal HT</span><span className="font-medium">{totalHT.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium">{totalTax.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
-            <div className="flex justify-between border-t pt-1 font-bold"><span>Total TTC</span><span>{(totalHT + totalTax).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="date">Order Date</Label>
+            <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="expectedDeliveryDate">Expected Delivery</Label>
+            <Input id="expectedDeliveryDate" name="expectedDeliveryDate" type="date" className="bg-muted/50" />
           </div>
         </div>
-      </div>
-    </FormSheet>
+        <div className="space-y-2">
+          <Label htmlFor="notes">Notes</Label>
+          <Input id="notes" name="notes" className="bg-muted/50" />
+        </div>
+
+        <div className="col-span-2 space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-semibold">Line Items</Label>
+            <Button type="button" size="sm" variant="outline" onClick={addLine}><Plus className="w-4 h-4 mr-1" />Add Line</Button>
+          </div>
+
+          <div className="space-y-3">
+            {lines.map((line, idx) => (
+              isMobile ? (
+                <MobileLineItemCard
+                  key={idx}
+                  line={line}
+                  index={idx}
+                  productsMap={productsMap}
+                  onEdit={() => openDrawerForLine(idx)}
+                  onRemove={() => removeLine(idx)}
+                  canRemove={lines.length > 1}
+                />
+              ) : (
+                <div key={idx} className="border rounded-lg p-3 space-y-3 bg-muted/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-medium text-muted-foreground">Line {idx + 1}</span>
+                    {lines.length > 1 && (
+                      <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => removeLine(idx)}><Trash2 className="w-3 h-3" /></Button>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[12px]">Product</Label>
+                    <Combobox
+                      options={productOptions}
+                      value={line.productId}
+                      onValueChange={(v) => selectProduct(idx, v)}
+                      placeholder="Select product..."
+                      searchPlaceholder="Search products..."
+                      emptyMessage="No products found."
+                      allowClear
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[12px]">Description</Label>
+                    <Input value={line.description} onChange={(e) => updateLine(idx, "description", e.target.value)} className="h-8 text-[13px] bg-muted/50" placeholder="Item description" />
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Qty</Label>
+                      <Input type="number" value={line.qty} onChange={(e) => updateLine(idx, "qty", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Unit Price</Label>
+                      <Input type="number" step="0.01" value={line.unitPrice} onChange={(e) => updateLine(idx, "unitPrice", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Tax %</Label>
+                      <Input type="number" value={line.taxRate} onChange={(e) => updateLine(idx, "taxRate", parseFloat(e.target.value) || 0)} className="h-8 text-[13px] bg-muted/50" />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Subtotal</Label>
+                      <div className="h-8 flex items-center text-[13px] font-medium px-3 bg-muted/30 rounded-md border">
+                        {(line.qty * line.unitPrice).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            ))}
+          </div>
+
+          <div className="flex justify-end">
+            <div className="w-64 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal HT</span><span className="font-medium">{totalHT.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span className="font-medium">{totalTax.toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
+              <div className="flex justify-between border-t pt-1 font-bold"><span>Total TTC</span><span>{(totalHT + totalTax).toLocaleString("fr-MA", { style: "currency", currency: "MAD" })}</span></div>
+            </div>
+          </div>
+        </div>
+      </FormSheet>
+
+      {isMobile && (
+        <LineItemDrawer
+          open={drawerOpen}
+          onOpenChange={setDrawerOpen}
+          line={drawerLineIndex !== null ? lines[drawerLineIndex] : null}
+          lineIndex={drawerLineIndex}
+          isNew={drawerIsNew}
+          productOptions={productOptions}
+          productsMap={productsMap}
+          taxesMap={taxesMap}
+          priceField="purchasePrice"
+          onConfirm={handleDrawerConfirm}
+        />
+      )}
+    </>
   );
 }

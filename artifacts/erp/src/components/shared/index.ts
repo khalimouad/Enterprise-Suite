@@ -21,3 +21,6 @@ export type { FormSheetProps } from "./FormSheet";
 
 export { ConfirmDialog } from "./ConfirmDialog";
 export type { ConfirmDialogProps } from "./ConfirmDialog";
+
+export { LineItemDrawer, MobileLineItemCard } from "./LineItemDrawer";
+export type { LineItemData } from "./LineItemDrawer";
