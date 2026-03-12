@@ -1,0 +1,2877 @@
+# FasterP ERP - Complete System Documentation
+## For Recreation in Another Language
+
+**Generated:** 2026-03-11  
+**Version:** 1.0  
+**Purpose:** Complete technical specification for recreating FasterP ERP in any programming language
+
+---
+
+## Table of Contents
+
+1. [System Overview](#1-system-overview)
+2. [Technology Stack](#2-technology-stack)
+3. [Data Models](#3-data-models)
+4. [Modules & Features](#4-modules--features)
+5. [Workflows & Business Logic](#5-workflows--business-logic)
+6. [Validations & Rules](#6-validations--rules)
+7. [Settings & Configuration](#7-settings--configuration)
+8. [Permissions & Security](#8-permissions--security)
+9. [Dependencies](#9-dependencies)
+10. [Pages & Routes](#10-pages--routes)
+
+---
+
+## 1. System Overview
+
+### 1.1 Application Type
+- **Type:** Enterprise Resource Planning (ERP) System
+- **Target Market:** Moroccan businesses (SMEs)
+- **Architecture:** Single Page Application (SPA) with modular design
+- **Deployment:** Web-based, responsive (desktop + mobile)
+
+### 1.2 Core Philosophy
+- **Moroccan-first:** Built for Moroccan business practices, tax laws, and workflows
+- **Document-centric:** BL (Bon de Livraison) is primary, invoices are secondary
+- **Flexible:** Handles both formal (ICE-registered) and informal businesses
+- **Practical:** Allows negative stock, flexible addressing, optional fields
+
+### 1.3 Key Differentiators
+- BL grouping into month-end invoices
+- Check/Traite lifecycle management
+- CGNC (Moroccan chart of accounts) integration
+- VAT withholding (10% for non-residents)
+- Rent withholding tracking
+- ICE/IF/RC optional for B2C customers
+
+---
+
+## 2. Technology Stack
+
+### 2.1 Current Implementation (React/TypeScript)
+```json
+{
+  "frontend": {
+    "framework": "React 18.3.1",
+    "language": "TypeScript 5.5.3",
+    "build_tool": "Vite 5.4.1",
+    "routing": "React Router 6.26.2",
+    "state_management": "TanStack Query 5.56.2"
+  },
+  "ui": {
+    "styling": "Tailwind CSS 3.4.11",
+    "components": "shadcn/ui (Radix UI primitives)",
+    "icons": "Lucide React 0.462.0",
+    "charts": "Recharts 2.15.4",
+    "theme": "next-themes 0.3.0"
+  },
+  "forms": {
+    "library": "React Hook Form 7.53.0",
+    "validation": "Zod 3.23.8",
+    "resolvers": "@hookform/resolvers 3.9.0"
+  },
+  "backend": {
+    "optional": "Supabase 2.51.0",
+    "note": "Can be replaced with any backend"
+  }
+}
+```
+
+### 2.2 Required Features for Any Implementation
+- **Form validation** with schema-based rules
+- **State management** for complex forms and lists
+- **Routing** with nested routes and parameters
+- **Data fetching** with caching and optimistic updates
+- **PDF generation** for invoices, BLs, reports
+- **Excel export** for financial reports
+- **Date handling** with proper timezone support
+- **Number formatting** for currency (MAD), percentages, quantities
+- **Responsive design** for mobile and desktop
+- **Dark/light theme** support
+
+---
+
+## 3. Data Models
+
+### 3.1 Core Entities
+
+#### 3.1.1 Customer (Client)
+```typescript
+interface Customer {
+  // Identity
+  id: string | number
+  code: string  // CLI-001
+  type: 'individual' | 'company'
+  
+  // Sales mode
+  salesMode: 'cash' | 'credit'  // Passager vs En Compte
+  
+  // Individual
+  firstName?: string
+  lastName?: string
+  cin?: string  // National ID
+  
+  // Company (OPTIONAL for B2C)
+  companyName?: string
+  legalForm?: string  // SARL, SA, SNC
+  rcNumber?: string  // NULLABLE - Commerce registry
+  ice?: string  // NULLABLE - 15 chars
+  if?: string  // NULLABLE - Tax ID
+  patente?: string  // NULLABLE - Professional tax
+  
+  // Contact (flexible)
+  email?: string
+  phone?: string
+  mobile?: string
+  address?: string  // Free text
+  city?: string
+  postalCode?: string
+  quartier?: string  // Neighborhood
+  region?: string
+  country: string  // Default: Maroc
+  
+  // Tax
+  vatSubject: boolean
+  vatNumber?: string
+  taxRegime: 'foret' | 'real' | 'simplified'
+  isExport: boolean
+  isSuspended: boolean  // VAT suspension
+  isProvisional: boolean  // No ICE yet
+  
+  // Commercial
+  category?: string
+  priceListId?: string
+  paymentTermId?: string
+  isCreditAllowed: boolean
+  creditLimit?: number  // MAD
+  currentBalance: number  // MAD
+  salesRepresentativeId?: string
+  
+  // Stats
+  totalOrders: number
+  totalPurchases: number
+  lastOrderDate?: Date
+  lastPaymentDate?: Date
+  
+  // Status
+  status: 'active' | 'inactive' | 'blocked'
+  
+  // Customs
+  customsCode?: string
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+
+#### 3.1.2 Supplier (Fournisseur)
+```typescript
+interface Supplier {
+  id: string | number
+  code: string  // FRN-001
+  type: 'individual' | 'company'
+  
+  // Identity
+  companyName: string
+  legalForm?: string
+  rcNumber?: string
+  ice: string  // Required for suppliers
+  if?: string
+  
+  // Contact
+  contactPerson?: string
+  email?: string
+  phone?: string
+  mobile?: string
+  address?: string
+  city?: string
+  postalCode?: string
+  country: string
+  
+  // Tax
+  vatSubject: boolean
+  vatNumber?: string
+  taxRegime: 'foret' | 'real' | 'simplified'
+  isExport: boolean  // Foreign supplier
+  isSuspended: boolean
+  
+  // Commercial
+  category?: string
+  paymentTermId?: string
+  bankAccount?: string
+  bankName?: string
+  swiftCode?: string
+  rib?: string
+  
+  // Stats
+  totalOrders: number
+  totalPurchases: number
+  lastOrderDate?: Date
+  lastPaymentDate?: Date
+  rating?: number  // 1-5
+  
+  // Status
+  status: 'active' | 'inactive' | 'blocked'
+  isApproved: boolean
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+#### 3.1.3 Product (Article)
+```typescript
+interface Product {
+  id: string | number
+  code: string  // ART-001
+  barcode?: string  // EAN13
+  reference: string
+  
+  // Names
+  name: string
+  nameAr?: string
+  description?: string
+  descriptionAr?: string
+  
+  // Classification
+  category: string
+  subCategory?: string
+  family?: string
+  type: 'stockable' | 'service' | 'consumable' | 'fixed_asset'
+  
+  // Tax
+  vatRate: 20 | 14 | 10 | 7 | 0
+  vatCategory: string
+  isDeductible: boolean
+  
+  // Pricing
+  purchasePrice?: number  // HT
+  salePriceHT: number
+  salePriceTTC: number
+  minPrice?: number
+  costPrice?: number
+  
+  // Margins
+  marginPercent?: number
+  markupPercent?: number
+  
+  // Stock
+  unit: string  // Pièce, Kg, L, m
+  currentStock: number
+  minStock: number
+  maxStock?: number
+  reorderLevel: number
+  warehouseLocation?: string
+  
+  // Suppliers
+  preferredSupplierId?: string
+  suppliers: Array<{
+    supplierId: string
+    supplierRef?: string
+    leadTimeDays?: number
+    minOrderQty?: number
+  }>
+  
+  // Dimensions
+  weight?: number  // kg
+  length?: number  // cm
+  width?: number
+  height?: number
+  volume?: number  // m³
+  
+  // Accounting
+  salesAccount?: string  // 7xxx
+  purchaseAccount?: string  // 6xxx
+  inventoryAccount?: string  // 3xxx
+  cessionAccount?: string
+  
+  // Manufacturing
+  isManufactured?: boolean
+  bomId?: string
+  
+  // Status
+  status: 'active' | 'inactive' | 'discontinued'
+  isActive: boolean
+  
+  // Customs
+  customsCode?: string
+  customsDuty?: number  // %
+  
+  notes?: string
+  imageUrl?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+#### 3.1.4 Sales Document (Quotation, Order, Delivery, Invoice)
+```typescript
+interface SalesDocument {
+  id: string | number
+  number: string  // FAC-2025-0001
+  type: 'quotation' | 'order' | 'delivery' | 'invoice' | 'credit_note'
+  
+  // Customer
+  customerId: string | number
+  customerName: string
+  customerICE?: string
+  customerIF?: string
+  customerAddress?: string
+  customerCity?: string
+  
+  // Dates
+  date: Date
+  validUntil?: Date  // Quotations
+  deliveryDate?: Date
+  paymentDueDate?: Date
+  
+  // Amounts
+  amountHT: number
+  amountTVA: number
+  amountTTC: number
+  discountPercent?: number
+  discountAmount?: number
+  
+  // VAT breakdown
+  vatBreakdown: Array<{
+    rate: number
+    baseHT: number
+    amountTVA: number
+  }>
+  
+  // Withholding tax (if applicable)
+  withholdingTax?: {
+    rate: number  // 10% for non-residents
+    amount: number
+  }
+  
+  // Payment
+  paymentMethod?: 'cash' | 'bank_transfer' | 'check' | 'credit' | 'mixed'
+  paymentTermId?: string
+  payments: Array<{
+    id: string
+    amount: number
+    date: Date
+    method: string
+    reference?: string
+  }>
+  paidAmount: number
+  remainingAmount: number
+  
+  // Shipping
+  shippingAddress?: string
+  shippingCity?: string
+  shippingCost?: number
+  shippingVAT?: number
+  
+  // Lines
+  lines: SalesDocumentLine[]
+  
+  // References
+  quotationId?: string
+  orderId?: string
+  deliveryId?: string
+  
+  // Notes
+  notes?: string
+  internalNotes?: string
+  
+  // Status
+  status: 'draft' | 'sent' | 'accepted' | 'rejected' | 'partial' | 'paid' | 'overdue' | 'cancelled'
+  
+  // Validation
+  validatedBy?: string
+  validatedAt?: Date
+  
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface SalesDocumentLine {
+  id: string | number
+  productId?: string | number
+  productCode: string
+  productName: string
+  description?: string
+  
+  quantity: number
+  unit: string
+  
+  priceHT: number
+  vatRate: number
+  amountHT: number
+  amountTVA: number
+  amountTTC: number
+  
+  discountPercent?: number
+  discountAmount?: number
+  
+  // Delivery tracking
+  deliveredQuantity?: number
+  pendingQuantity?: number
+  
+  // Warehouse
+  warehouseId?: string
+  location?: string
+  
+  // Manufacturing
+  bomId?: string
+  productionOrderId?: string
+}
+```
+
+#### 3.1.5 Bon de Livraison (BL) - PRIMARY DOCUMENT
+```typescript
+interface BonDeLivraison {
+  id: string | number
+  number: string  // BL-2025-0001
+  
+  // Customer
+  customerId: string | number
+  customerName: string
+  customerICE?: string  // Optional for B2C
+  
+  // Dates
+  date: Date
+  deliveryDate: Date
+  
+  // References
+  quotationId?: string
+  orderId?: string
+  invoiceIds?: string[]  // Multiple invoices can reference this BL
+  isInvoiced: boolean
+  
+  // Delivery
+  shippingAddress?: string
+  shippingCity?: string
+  deliveredBy?: string  // Driver
+  receivedBy?: string  // Recipient
+  deliveryNotes?: string
+  
+  // Amounts (informational, not invoiced yet)
+  amountHT: number
+  vatBreakdown: Array<{
+    rate: number
+    baseHT: number
+    amountTVA: number
+  }>
+  amountTTC: number
+  
+  // Lines
+  lines: BonDeLivraisonLine[]
+  
+  // Notes
+  notes?: string
+  internalNotes?: string
+  
+  // Status
+  status: 'draft' | 'validated' | 'delivered' | 'invoiced' | 'cancelled'
+  
+  // Validation
+  validatedBy?: string
+  validatedAt?: Date
+  
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface BonDeLivraisonLine {
+  id: string | number
+  productId?: string | number
+  productCode: string
+  productName: string
+  description?: string
+  
+  quantity: number
+  unit: string
+  
+  // Reference price (no VAT on BL)
+  priceHT: number
+  amountHT: number
+  
+  // Stock
+  warehouseId?: string
+  location?: string
+  
+  // Manufacturing
+  bomId?: string
+  productionOrderId?: string
+}
+
+// BL Grouping for month-end invoicing
+interface BLGrouping {
+  id: string | number
+  invoiceId: string | number
+  blIds: string[]
+  customerId: string | number
+  
+  totalAmountHT: number
+  totalVAT: number
+  totalTTC: number
+  
+  createdAt: Date
+}
+```
+
+
+#### 3.1.6 Payment & Checks/Traites
+```typescript
+type PaymentMethod = 'cash' | 'check' | 'traite' | 'lcn' | 'bank_transfer' | 'credit'
+
+type CheckStatus =
+  | 'en_portefeuille'  // In safe
+  | 'remis_escompte'  // Discounted at bank
+  | 'remis_encaissement'  // Sent for clearing
+  | 'encaisse'  // Cleared
+  | 'impaye'  // Bounced
+
+type TraiteStatus =
+  | 'acceptee'  // Accepted
+  | 'endossee'  // Endorsed
+  | 'remise_encaissement'  // Sent for collection
+  | 'encaissee'  // Collected
+  | 'impayee'  // Not paid
+
+interface Payment {
+  id: string | number
+  number: string  // PAI-2025-0001
+  
+  // Party
+  customerId?: string | number
+  supplierId?: string | number
+  customerSupplierName: string
+  
+  // Type
+  type: 'receipt' | 'payment'  // Encaissement or Décaissement
+  method: PaymentMethod
+  amount: number
+  currency: string  // MAD
+  
+  // References
+  invoiceId?: string | number
+  blId?: string  // Payment on BL before invoice
+  advanceAccountId?: string
+  
+  // Payment details
+  checkNumber?: string
+  checkBank?: string
+  checkDate?: Date
+  traiteNumber?: string
+  traiteDueDate?: Date
+  lcnNumber?: string
+  
+  // Status (for checks/traites)
+  checkStatus?: CheckStatus
+  traiteStatus?: TraiteStatus
+  
+  // Bounced check handling
+  isImpaye?: boolean
+  impayeReason?: string
+  impayeFees?: number
+  reversingEntryId?: string  // Accounting entry
+  
+  // Dates
+  date: Date
+  dueDate?: Date
+  
+  // Accounting
+  accountId?: string  // Bank/cash account
+  journalEntryId?: string
+  
+  notes?: string
+  status: 'draft' | 'registered' | 'cleared' | 'cancelled'
+  
+  createdBy?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface CustomerAdvance {
+  id: string | number
+  customerId: string | number
+  amount: number
+  date: Date
+  
+  paymentId: string
+  appliedToInvoiceIds?: string[]
+  remainingAmount: number
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+#### 3.1.7 Inventory & Stock
+```typescript
+interface Warehouse {
+  id: string | number
+  code: string
+  name: string
+  nameAr?: string
+  type: 'main' | 'secondary' | 'consignment' | 'transit'
+  
+  address?: string
+  city?: string
+  managerId?: string
+  
+  status: 'active' | 'inactive'
+  createdAt: Date
+}
+
+interface StockMovement {
+  id: string | number
+  number: string  // MV-2025-0001
+  date: Date
+  
+  type: 'in' | 'out' | 'transfer' | 'adjustment'
+  reason: string  // Purchase, Sale, Transfer, Inventory, Loss
+  
+  productId: string | number
+  productName: string
+  warehouseId: string | number
+  warehouseId2?: string | number  // For transfers
+  
+  quantity: number
+  unit: string
+  unitCost?: number
+  totalCost?: number
+  
+  referenceType?: 'purchase' | 'sale' | 'transfer' | 'production' | 'adjustment'
+  referenceId?: string
+  
+  notes?: string
+  createdBy?: string
+  createdAt: Date
+}
+
+interface InventorySettings {
+  allowNegativeStock: boolean  // TRUE for Moroccan reality
+  costingMethod: 'cump' | 'fifo' | 'lifo'  // CUMP = weighted average (standard)
+  autoReorder: boolean
+  multipleWarehouses: boolean
+}
+```
+
+#### 3.1.8 Accounting
+```typescript
+interface JournalEntry {
+  id: string | number
+  number: string  // ECJ-2025-0001
+  date: Date
+  
+  journalType: 'ACH' | 'VTE' | 'TRE' | 'BNQ' | 'OD' | 'IMM'
+  // Achats, Ventes, Trésorerie, Banque, Opérations Diverses, Immobilisations
+  
+  label: string
+  reference?: string
+  
+  lines: JournalEntryLine[]
+  
+  totalDebit: number
+  totalCredit: number
+  
+  // Lettrage (matching)
+  letter?: string
+  isLettered: boolean
+  
+  // Validation
+  isDraft: boolean
+  isValidated: boolean
+  validatedBy?: string
+  validatedAt?: Date
+  
+  // Period
+  period: string  // MM-YYYY
+  fiscalYear: number
+  
+  attachment?: string
+  notes?: string
+  
+  createdBy?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface JournalEntryLine {
+  id: string | number
+  entryId: string | number
+  
+  account: string  // Account number
+  accountLabel: string
+  
+  debit: number
+  credit: number
+  
+  reference?: string
+  description?: string
+  
+  // Lettrage
+  letter?: string
+  isLettered: boolean
+  
+  // Analytical
+  analyticalSection?: string
+}
+
+interface BankAccount {
+  id: string | number
+  code: string
+  name: string
+  bankName: string
+  accountNumber: string  // RIB
+  swiftCode?: string
+  iban?: string
+  
+  currency: string
+  type: 'checking' | 'savings' | 'cash'
+  
+  balance: number
+  lastReconciliationDate?: Date
+  
+  status: 'active' | 'inactive' | 'closed'
+  createdAt: Date
+}
+```
+
+#### 3.1.9 Manufacturing
+```typescript
+interface BillOfMaterials {
+  id: string | number
+  code: string
+  name: string
+  version: string
+  
+  productId: string | number  // Finished product
+  productName: string
+  quantity: number  // Output quantity
+  unit: string
+  
+  // Components
+  items: BOMItem[]
+  
+  // By-products
+  outputs: BOMOutput[]
+  
+  // Costing
+  materialCost: number
+  laborCost: number
+  overheadCost: number
+  totalCost: number
+  
+  // Operations
+  operations: Array<{
+    id: string
+    sequence: number
+    name: string
+    workCenterId?: string
+    duration: number  // minutes
+    laborCost: number
+  }>
+  
+  status: 'draft' | 'validated' | 'archived'
+  isActive: boolean
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface BOMItem {
+  id: string | number
+  productId: string | number
+  productName: string
+  quantity: number
+  unit: string
+  unitCost: number
+  totalCost: number
+}
+
+interface BOMOutput {
+  id: string | number
+  productId: string | number
+  productName: string
+  quantity: number
+  unit: string
+}
+
+interface ProductionOrder {
+  id: string | number
+  number: string  // PO-2025-0001
+  date: Date
+  
+  bomId: string | number
+  bomName: string
+  
+  productId: string | number
+  productName: string
+  quantityPlanned: number
+  quantityProduced: number
+  unit: string
+  
+  startDate: Date
+  endDate?: Date
+  
+  warehouseId: string | number
+  
+  status: 'draft' | 'confirmed' | 'in_progress' | 'done' | 'cancelled'
+  
+  // Costing
+  plannedCost: number
+  actualCost: number
+  
+  notes?: string
+  createdBy?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+#### 3.1.10 HR & Payroll
+```typescript
+interface Employee {
+  id: string | number
+  code: string  // EMP-001
+  
+  // Identity
+  firstName: string
+  lastName: string
+  cin: string
+  cnss?: string  // Social security number
+  
+  // Contact
+  email?: string
+  phone?: string
+  mobile?: string
+  address?: string
+  city?: string
+  
+  // Employment
+  departmentId?: string
+  position: string
+  hireDate: Date
+  contractType: 'cdi' | 'cdd' | 'stage' | 'freelance'
+  
+  // Salary
+  baseSalary: number
+  currency: string  // MAD
+  
+  // Bank
+  bankAccount?: string
+  bankName?: string
+  rib?: string
+  
+  // Status
+  status: 'active' | 'inactive' | 'on_leave' | 'terminated'
+  terminationDate?: Date
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface PayrollEntry {
+  id: string | number
+  employeeId: string | number
+  employeeName: string
+  
+  period: string  // MM-YYYY
+  paymentDate: Date
+  
+  // Earnings
+  baseSalary: number
+  allowances: Array<{
+    type: string
+    amount: number
+  }>
+  bonuses: number
+  overtime: number
+  grossSalary: number
+  
+  // Deductions
+  cnss: number  // Social security
+  cimr?: number  // Pension
+  amo: number  // Health insurance
+  ir: number  // Income tax
+  otherDeductions: number
+  totalDeductions: number
+  
+  // Net
+  netSalary: number
+  
+  // Payment
+  paymentMethod: 'bank_transfer' | 'check' | 'cash'
+  paymentReference?: string
+  
+  status: 'draft' | 'validated' | 'paid'
+  
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+```
+
+
+---
+
+## 4. Modules & Features
+
+### 4.1 Core Modules (Always Enabled)
+
+#### 4.1.1 Sales Module
+**Routes:** `/sales/*`
+
+**Features:**
+- Quotations (Devis)
+- Sales Orders (Commandes)
+- Bon de Livraison (BL) - PRIMARY
+- Invoices (Factures)
+- Credit Notes (Avoirs)
+- Customer Returns
+- Customer Management
+- Price Lists
+- Payment Terms
+
+**Key Pages:**
+- `/sales` - Dashboard
+- `/sales/quotations` - List
+- `/sales/quotations/new` - Form
+- `/sales/orders` - List
+- `/sales/orders/new` - Form
+- `/sales/orders/:id` - View/Edit
+- `/sales/deliveries` - BL List
+- `/sales/deliveries/new` - BL Form
+- `/sales/invoices` - List
+- `/sales/invoices/new` - Form
+- `/sales/customers` - List
+- `/sales/customers/new` - Form
+- `/sales/returns` - Returns List
+- `/sales/config` - Module Settings
+
+**Workflows:**
+1. Quotation → Order → BL → Invoice
+2. Order → Multiple BLs → Grouped Invoice
+3. Direct BL → Invoice
+4. BL → Multiple Invoices (partial billing)
+
+#### 4.1.2 Purchases Module
+**Routes:** `/purchases/*`
+
+**Features:**
+- Purchase Requests (Demandes d'achat)
+- Purchase Orders (Commandes fournisseur)
+- Receptions (Bons de réception)
+- Supplier Invoices (Factures fournisseur)
+- Supplier Returns
+- Supplier Management
+
+**Key Pages:**
+- `/purchases` - Dashboard
+- `/purchases/requests` - List
+- `/purchases/requests/new` - Form
+- `/purchases/orders` - List
+- `/purchases/orders/new` - Form
+- `/purchases/orders/:id` - View
+- `/purchases/receptions` - List
+- `/purchases/receptions/new` - Form
+- `/purchases/invoices` - List
+- `/purchases/invoices/new` - Form
+- `/purchases/suppliers` - List (embedded in form)
+- `/purchases/suppliers/new` - Form
+- `/purchases/config` - Module Settings
+
+**Workflows:**
+1. Request → Order → Reception → Invoice
+2. Direct Order → Reception → Invoice
+3. Reception → Multiple Invoices
+
+#### 4.1.3 Inventory Module
+**Routes:** `/inventory/*`
+
+**Features:**
+- Product Catalog
+- Stock Management
+- Warehouses
+- Stock Movements
+- Stock Transfers
+- Stock Adjustments
+- Stock Valuation (CUMP)
+- Stock Alerts (min/max)
+- Categories
+
+**Key Pages:**
+- `/inventory` - Dashboard
+- `/inventory/products` - List
+- `/inventory/products/new` - Form
+- `/inventory/categories` - List
+- `/inventory/warehouses` - List
+- `/inventory/movements` - List
+- `/inventory/movements/new` - Form
+- `/inventory/transfers` - List
+- `/inventory/transfers/new` - Form
+- `/inventory/valuation` - Report
+- `/inventory/alerts` - Low stock alerts
+- `/inventory/config` - Module Settings
+
+**Stock Costing:**
+- CUMP (Coût Unitaire Moyen Pondéré) - Default
+- FIFO (First In First Out)
+- LIFO (Last In First Out)
+
+#### 4.1.4 Accounting Module
+**Routes:** `/accounting/*`
+
+**Features:**
+- Chart of Accounts (CGNC)
+- Journal Entries
+- Journals (ACH, VTE, TRE, BNQ, OD, IMM)
+- Third Parties (Tiers)
+- Bank Accounts
+- Bank Reconciliation
+- Fiscal Years
+- Aged Receivables
+- Aged Payables
+- VAT Withholdings
+- Rent Withholdings
+
+**Key Pages:**
+- `/accounting` - Dashboard
+- `/accounting/entries` - List
+- `/accounting/entries/new` - Form
+- `/accounting/accounts` - Chart of Accounts
+- `/accounting/accounts/new` - Form
+- `/accounting/journals` - List
+- `/accounting/journals/new` - Form
+- `/accounting/third-parties` - List
+- `/accounting/third-parties/new` - Form
+- `/accounting/bank-accounts` - List
+- `/accounting/bank-accounts/new` - Form
+- `/accounting/fiscal-years` - List
+- `/accounting/fiscal-years/new` - Form
+- `/accounting/aged-receivables` - Report
+- `/accounting/aged-payables` - Report
+- `/accounting/vat-withholdings` - Report
+- `/accounting/rent-withholdings` - Report
+- `/accounting/fiduciaire-export` - Export for accountant
+- `/accounting/config` - Module Settings
+
+**CGNC Integration:**
+- Full Moroccan chart of accounts
+- Automatic account suggestions
+- VAT accounts (4455, 3456)
+- Withholding accounts
+
+#### 4.1.5 Invoicing Module
+**Routes:** `/invoicing/*`
+
+**Features:**
+- Customer Invoices
+- Credit Notes
+- Payments Received
+- Payment Reminders
+- Overdue Tracking
+- BL Grouping
+
+**Key Pages:**
+- `/invoicing` - Dashboard
+- `/invoicing/invoices` - List
+- `/invoicing/invoices/new` - Form
+- `/invoicing/credit-notes` - List
+- `/invoicing/credit-notes/new` - Form
+- `/invoicing/payments` - Payments Received
+- `/invoicing/reminders` - Payment Reminders
+- `/invoicing/config` - Module Settings
+
+**BL Grouping Workflow:**
+1. Select customer
+2. Select date range
+3. System finds all uninvoiced BLs
+4. Group by customer
+5. Generate single invoice per customer
+6. Link invoice to all BLs
+
+#### 4.1.6 HR Module
+**Routes:** `/hr/*`
+
+**Features:**
+- Employee Management
+- Contracts
+- Attendance
+- Leaves
+- Payroll
+- Evaluations
+
+**Key Pages:**
+- `/hr` - Dashboard
+- `/hr/employees` - List
+- `/hr/employees/new` - Form
+- `/hr/contracts` - List
+- `/hr/attendance` - List
+- `/hr/leaves` - List
+- `/hr/payroll` - List
+- `/hr/evaluations` - List
+- `/hr/config` - Module Settings
+
+**Payroll Calculations:**
+- CNSS (Social Security): 4.48% employee, 16.01% employer
+- AMO (Health): 2.26% employee, 4.11% employer
+- IR (Income Tax): Progressive rates
+- CIMR (Pension): Optional
+
+#### 4.1.7 Reports Module
+**Routes:** `/reports/*`
+
+**Features:**
+- Trial Balance (Balance de vérification)
+- Balance Sheet (Bilan)
+- P&L Statement (CPC)
+- VAT Declaration
+- General Ledger
+- General Journal
+
+**Key Pages:**
+- `/reports` - Dashboard
+- `/reports/trial-balance` - Report
+- `/reports/balance-sheet` - Report
+- `/reports/pl-statement` - Report
+- `/reports/vat-declaration` - Report
+- `/reports/general-ledger` - Report
+- `/reports/general-journal` - Report
+
+#### 4.1.8 Settings Module
+**Routes:** `/settings/*`
+
+**Features:**
+- Company Information
+- Users & Roles
+- Departments
+- Modules Configuration
+- Numbering Sequences
+- Tax Settings
+- Payment Terms
+- Customers Settings
+- Suppliers Settings
+- Warehouses Settings
+- Notifications
+- Backups
+- General Settings
+
+**Key Pages:**
+- `/settings` - Dashboard
+- `/settings/company` - Company Form
+- `/settings/users` - Users List
+- `/settings/roles` - Roles List
+- `/settings/departments` - Departments List
+- `/settings/modules` - Enable/Disable Modules
+- `/settings/numbering` - Numbering Sequences
+- `/settings/tax` - Tax Rates
+- `/settings/payment-terms` - Payment Terms
+- `/settings/customers` - Customer Settings
+- `/settings/suppliers` - Supplier Settings
+- `/settings/warehouses` - Warehouse Settings
+- `/settings/notifications` - Notification Settings
+- `/settings/backup` - Backup Settings
+- `/settings/general` - General Settings
+- `/settings/permissions` - User Permissions
+
+### 4.2 Optional Modules (Can be Enabled/Disabled)
+
+#### 4.2.1 Manufacturing Module
+**Routes:** `/manufacturing/*`
+**Default:** Disabled
+
+**Features:**
+- Bill of Materials (BOM)
+- Production Orders
+- Work Centers
+- Production Workflow
+- Production Reports
+- Production Costing
+
+**Key Pages:**
+- `/manufacturing` - Dashboard
+- `/manufacturing/bom` - BOM List
+- `/manufacturing/bom/new` - BOM Form
+- `/manufacturing/orders` - Production Orders List
+- `/manufacturing/orders/new` - Form
+- `/manufacturing/workflow` - Workflow View
+- `/manufacturing/reports` - Production Reports
+- `/manufacturing/config` - Module Settings
+
+**Workflows:**
+1. Create BOM
+2. Create Production Order
+3. Reserve Materials
+4. Start Production
+5. Report Progress
+6. Complete Production
+7. Update Stock
+
+#### 4.2.2 POS Module
+**Routes:** `/pos/*`
+**Default:** Disabled
+
+**Features:**
+- Point of Sale Interface
+- Cash Register
+- Quick Sales
+- Receipt Printing
+- Session Management
+- Cash Counting
+
+**Key Pages:**
+- `/pos` - POS Interface
+- `/pos/sessions` - Sessions List
+- `/pos/transactions` - Transactions List
+
+#### 4.2.3 Expenses Module
+**Routes:** `/expenses/*`
+**Default:** Disabled
+
+**Features:**
+- Expense Reports
+- Expense Categories
+- Approval Workflow
+- Reimbursements
+
+**Key Pages:**
+- `/expenses` - Dashboard
+- `/expenses/list` - Expenses List
+- `/expenses/new` - Expense Form
+
+---
+
+## 5. Workflows & Business Logic
+
+### 5.1 Document Inheritance Workflow
+
+**Quotation → Order → BL → Invoice**
+
+```
+Quotation (draft)
+  ↓ [Send to customer]
+Quotation (sent)
+  ↓ [Customer accepts]
+Order (confirmed)
+  ↓ [Prepare goods]
+BL (validated)
+  ↓ [Deliver goods]
+BL (delivered)
+  ↓ [Month-end billing]
+Invoice (validated)
+  ↓ [Send to customer]
+Invoice (sent)
+  ↓ [Receive payment]
+Invoice (paid)
+```
+
+**Rules:**
+- Each document inherits lines from parent
+- Quantities can be split across multiple children
+- Parent cannot be deleted if children exist
+- Parent cannot be edited if children exist (must cancel children first)
+- Status changes are one-way (cannot revert without cancellation)
+
+
+### 5.2 BL Grouping Workflow (Moroccan Practice)
+
+**Scenario:** Deliver goods all month on BLs, invoice at month-end
+
+```
+Week 1: BL-001 (Customer A, 1000 MAD)
+Week 2: BL-002 (Customer A, 1500 MAD)
+Week 3: BL-003 (Customer B, 2000 MAD)
+Week 4: BL-004 (Customer A, 800 MAD)
+
+Month-end:
+  → Invoice-001 (Customer A): BL-001 + BL-002 + BL-004 = 3300 MAD
+  → Invoice-002 (Customer B): BL-003 = 2000 MAD
+```
+
+**Implementation:**
+1. Filter BLs: `status = 'delivered' AND isInvoiced = false`
+2. Group by `customerId`
+3. Sum amounts per customer
+4. Create one invoice per customer
+5. Link invoice to all BLs: `bl.invoiceIds.push(invoiceId)`
+6. Mark BLs as invoiced: `bl.isInvoiced = true`
+7. Create `BLGrouping` record for traceability
+
+### 5.3 Payment Lifecycle (Checks & Traites)
+
+**Check Lifecycle:**
+```
+Received from customer
+  ↓
+En portefeuille (in safe)
+  ↓ [Option 1: Discount at bank]
+Remis à l'escompte
+  ↓
+Encaissé (cleared)
+
+  ↓ [Option 2: Send for clearing]
+Remis à l'encaissement
+  ↓
+Encaissé (cleared)
+
+  ↓ [Option 3: Bounced]
+Impayé (bounced)
+  ↓ [Create reversing entry]
+  ↓ [Charge fees to customer]
+  ↓ [Update customer balance]
+```
+
+**Accounting Entries:**
+
+**Check received:**
+```
+Debit: 5141 - Banques (chèques à encaisser)
+Credit: 3421 - Clients
+```
+
+**Check cleared:**
+```
+Debit: 5141 - Banques
+Credit: 5141 - Banques (chèques à encaisser)
+```
+
+**Check bounced:**
+```
+Debit: 3421 - Clients (original amount + fees)
+Credit: 5141 - Banques (chèques à encaisser)
+Credit: 7381 - Frais bancaires récupérés (fees)
+```
+
+### 5.4 Stock Movement Workflow
+
+**Purchase Reception:**
+```
+1. Create Reception document
+2. Validate reception
+3. Create stock movement: type='in', reason='purchase'
+4. Update product.currentStock += quantity
+5. Update product.costPrice (CUMP calculation)
+6. Create accounting entry (if auto-accounting enabled)
+```
+
+**Sales Delivery:**
+```
+1. Create BL
+2. Validate BL
+3. Create stock movement: type='out', reason='sale'
+4. Update product.currentStock -= quantity
+5. Check if stock < minStock → trigger alert
+6. Reserve stock for this BL
+```
+
+**Stock Transfer:**
+```
+1. Create Transfer document
+2. Validate transfer
+3. Create stock movement OUT: warehouseId=source, type='out'
+4. Create stock movement IN: warehouseId=destination, type='in'
+5. Update stock in both warehouses
+```
+
+**CUMP Calculation:**
+```
+New CUMP = (Old Stock Value + New Purchase Value) / (Old Stock + New Stock)
+
+Example:
+- Current stock: 100 units @ 10 MAD = 1000 MAD
+- New purchase: 50 units @ 12 MAD = 600 MAD
+- New CUMP = (1000 + 600) / (100 + 50) = 1600 / 150 = 10.67 MAD
+```
+
+### 5.5 Credit Limit Workflow
+
+**Check before creating order/invoice:**
+```typescript
+function checkCreditLimit(customer: Customer, newAmount: number): {
+  allowed: boolean
+  reason?: string
+  currentBalance: number
+  creditLimit: number
+  available: number
+} {
+  if (!customer.isCreditAllowed) {
+    return { allowed: false, reason: 'Credit not allowed for this customer' }
+  }
+  
+  const available = customer.creditLimit - customer.currentBalance
+  
+  if (newAmount > available) {
+    return {
+      allowed: false,
+      reason: `Credit limit exceeded. Available: ${available} MAD`,
+      currentBalance: customer.currentBalance,
+      creditLimit: customer.creditLimit,
+      available
+    }
+  }
+  
+  return { allowed: true, available }
+}
+```
+
+**Display warning:**
+- Show warning dialog if credit limit exceeded
+- Allow override with manager approval
+- Log override in audit trail
+
+### 5.6 Production Workflow
+
+**BOM → Production Order → Stock Update:**
+```
+1. Create BOM with components and operations
+2. Validate BOM
+3. Create Production Order from BOM
+4. Reserve materials (create stock reservations)
+5. Start production (status = 'in_progress')
+6. Report progress (update quantityProduced)
+7. Complete production (status = 'done')
+8. Create stock movements:
+   - OUT: components (from BOM items)
+   - IN: finished product
+9. Update stock levels
+10. Calculate actual cost vs planned cost
+```
+
+### 5.7 VAT Calculation
+
+**Standard VAT Calculation:**
+```typescript
+function calculateVAT(amountHT: number, vatRate: number): {
+  amountHT: number
+  amountTVA: number
+  amountTTC: number
+} {
+  const amountTVA = amountHT * (vatRate / 100)
+  const amountTTC = amountHT + amountTVA
+  
+  return {
+    amountHT: round(amountHT, 2),
+    amountTVA: round(amountTVA, 2),
+    amountTTC: round(amountTTC, 2)
+  }
+}
+```
+
+**VAT Breakdown (for invoices with multiple rates):**
+```typescript
+function calculateVATBreakdown(lines: DocumentLine[]): VATBreakdown[] {
+  const breakdown = new Map<number, { baseHT: number, amountTVA: number }>()
+  
+  for (const line of lines) {
+    const rate = line.vatRate
+    const existing = breakdown.get(rate) || { baseHT: 0, amountTVA: 0 }
+    
+    existing.baseHT += line.amountHT
+    existing.amountTVA += line.amountTVA
+    
+    breakdown.set(rate, existing)
+  }
+  
+  return Array.from(breakdown.entries()).map(([rate, amounts]) => ({
+    rate,
+    baseHT: round(amounts.baseHT, 2),
+    amountTVA: round(amounts.amountTVA, 2)
+  }))
+}
+```
+
+**VAT Withholding (10% for non-residents):**
+```typescript
+function calculateWithholdingTax(
+  amountTVA: number,
+  isNonResident: boolean
+): { rate: number, amount: number } | undefined {
+  if (!isNonResident) return undefined
+  
+  const rate = 10
+  const amount = amountTVA * (rate / 100)
+  
+  return { rate, amount: round(amount, 2) }
+}
+```
+
+---
+
+## 6. Validations & Rules
+
+### 6.1 Customer Validations
+
+```typescript
+const customerValidationSchema = {
+  // Required fields
+  code: { required: true, pattern: /^CLI-\d{3,}$/ },
+  type: { required: true, enum: ['individual', 'company'] },
+  salesMode: { required: true, enum: ['cash', 'credit'] },
+  country: { required: true, default: 'Maroc' },
+  
+  // Conditional: Individual
+  firstName: { requiredIf: type === 'individual' },
+  lastName: { requiredIf: type === 'individual' },
+  
+  // Conditional: Company (but OPTIONAL for B2C)
+  companyName: { requiredIf: type === 'company' },
+  ice: { 
+    optional: true,  // NULLABLE for B2C
+    length: 15,
+    pattern: /^\d{15}$/
+  },
+  
+  // Tax
+  vatSubject: { required: true, type: 'boolean' },
+  taxRegime: { required: true, enum: ['foret', 'real', 'simplified'] },
+  
+  // Credit
+  isCreditAllowed: { required: true, type: 'boolean' },
+  creditLimit: { 
+    requiredIf: isCreditAllowed === true,
+    min: 0,
+    type: 'number'
+  },
+  
+  // Contact (all optional)
+  email: { optional: true, format: 'email' },
+  phone: { optional: true, pattern: /^[0-9\s\-\+\(\)]+$/ },
+  
+  // Status
+  status: { required: true, enum: ['active', 'inactive', 'blocked'] }
+}
+```
+
+### 6.2 Product Validations
+
+```typescript
+const productValidationSchema = {
+  // Required
+  code: { required: true, unique: true },
+  reference: { required: true },
+  name: { required: true, minLength: 2 },
+  category: { required: true },
+  type: { required: true, enum: ['stockable', 'service', 'consumable', 'fixed_asset'] },
+  
+  // Pricing
+  salePriceHT: { required: true, min: 0 },
+  salePriceTTC: { required: true, min: 0 },
+  vatRate: { required: true, enum: [0, 7, 10, 14, 20] },
+  
+  // Stock (required for stockable products)
+  unit: { required: true },
+  currentStock: { 
+    requiredIf: type === 'stockable',
+    type: 'number'
+  },
+  minStock: {
+    requiredIf: type === 'stockable',
+    min: 0
+  },
+  reorderLevel: {
+    requiredIf: type === 'stockable',
+    min: 0
+  },
+  
+  // Status
+  status: { required: true, enum: ['active', 'inactive', 'discontinued'] },
+  isActive: { required: true, type: 'boolean' }
+}
+```
+
+### 6.3 Document Validations
+
+```typescript
+const salesDocumentValidationSchema = {
+  // Required
+  number: { required: true, unique: true },
+  type: { required: true, enum: ['quotation', 'order', 'delivery', 'invoice', 'credit_note'] },
+  customerId: { required: true, exists: 'customers' },
+  date: { required: true, type: 'date' },
+  
+  // Lines
+  lines: {
+    required: true,
+    minLength: 1,
+    items: {
+      productId: { required: true, exists: 'products' },
+      quantity: { required: true, min: 0.01 },
+      priceHT: { required: true, min: 0 },
+      vatRate: { required: true, enum: [0, 7, 10, 14, 20] }
+    }
+  },
+  
+  // Amounts (calculated, must match)
+  amountHT: { required: true, min: 0 },
+  amountTVA: { required: true, min: 0 },
+  amountTTC: { required: true, min: 0 },
+  
+  // Validation: amountTTC = amountHT + amountTVA
+  _customValidation: (doc) => {
+    const calculated = doc.amountHT + doc.amountTVA
+    if (Math.abs(calculated - doc.amountTTC) > 0.01) {
+      return 'Amount TTC must equal HT + TVA'
+    }
+  },
+  
+  // Status
+  status: { required: true, enum: ['draft', 'sent', 'accepted', 'rejected', 'partial', 'paid', 'overdue', 'cancelled'] }
+}
+```
+
+### 6.4 Business Rules
+
+**Rule 1: Cannot delete document with children**
+```typescript
+function canDeleteDocument(doc: Document): { allowed: boolean, reason?: string } {
+  if (doc.childDocuments && doc.childDocuments.length > 0) {
+    return {
+      allowed: false,
+      reason: `Cannot delete. This document has ${doc.childDocuments.length} child document(s). Cancel them first.`
+    }
+  }
+  return { allowed: true }
+}
+```
+
+**Rule 2: Cannot edit validated document**
+```typescript
+function canEditDocument(doc: Document): { allowed: boolean, reason?: string } {
+  if (doc.status !== 'draft') {
+    return {
+      allowed: false,
+      reason: 'Only draft documents can be edited. Cancel and create a new one.'
+    }
+  }
+  return { allowed: true }
+}
+```
+
+**Rule 3: Stock cannot go negative (unless allowed in settings)**
+```typescript
+function canDeliverQuantity(
+  product: Product,
+  quantity: number,
+  settings: InventorySettings
+): { allowed: boolean, reason?: string } {
+  const newStock = product.currentStock - quantity
+  
+  if (newStock < 0 && !settings.allowNegativeStock) {
+    return {
+      allowed: false,
+      reason: `Insufficient stock. Available: ${product.currentStock} ${product.unit}`
+    }
+  }
+  
+  return { allowed: true }
+}
+```
+
+**Rule 4: Credit limit check**
+```typescript
+function canCreateOrder(
+  customer: Customer,
+  orderAmount: number
+): { allowed: boolean, reason?: string, warning?: string } {
+  if (!customer.isCreditAllowed && customer.salesMode === 'credit') {
+    return {
+      allowed: false,
+      reason: 'Credit sales not allowed for this customer'
+    }
+  }
+  
+  const newBalance = customer.currentBalance + orderAmount
+  
+  if (newBalance > customer.creditLimit) {
+    return {
+      allowed: true,  // Allow with warning
+      warning: `Credit limit will be exceeded. Limit: ${customer.creditLimit} MAD, New balance: ${newBalance} MAD`
+    }
+  }
+  
+  return { allowed: true }
+}
+```
+
+**Rule 5: VAT subject validation**
+```typescript
+function validateVATApplication(
+  customer: Customer,
+  lines: DocumentLine[]
+): { valid: boolean, errors: string[] } {
+  const errors: string[] = []
+  
+  if (!customer.vatSubject) {
+    // Customer not subject to VAT
+    const hasVAT = lines.some(line => line.vatRate > 0)
+    if (hasVAT) {
+      errors.push('Customer is not subject to VAT. All lines must have 0% VAT.')
+    }
+  }
+  
+  return {
+    valid: errors.length === 0,
+    errors
+  }
+}
+```
+
+
+---
+
+## 7. Settings & Configuration
+
+### 7.1 Company Settings
+
+```typescript
+interface CompanySettings {
+  // Identity
+  name: string
+  legalForm: string  // SARL, SA, SNC
+  rcNumber: string
+  ice: string  // 15 digits
+  if: string  // Tax ID
+  patente: string
+  cnss: string  // Social security
+  
+  // Contact
+  address: string
+  city: string
+  postalCode: string
+  country: string
+  phone: string
+  email: string
+  website?: string
+  
+  // Tax
+  vatSubject: boolean
+  vatNumber: string
+  taxRegime: 'foret' | 'real' | 'simplified'
+  fiscalYearStart: string  // MM-DD
+  
+  // Banking
+  bankAccounts: Array<{
+    bankName: string
+    accountNumber: string
+    rib: string
+    swiftCode?: string
+    iban?: string
+  }>
+  
+  // Logo
+  logoUrl?: string
+  
+  // Defaults
+  defaultCurrency: string  // MAD
+  defaultVATRate: number  // 20
+  defaultPaymentTerm: string
+}
+```
+
+### 7.2 Numbering Sequences
+
+```typescript
+interface NumberingSequence {
+  module: string  // 'sales', 'purchases', 'inventory', etc.
+  documentType: string  // 'quotation', 'order', 'invoice', etc.
+  prefix: string  // 'FAC-', 'BL-', 'CMD-'
+  nextNumber: number
+  padding: number  // Number of digits (e.g., 4 → 0001)
+  includeYear: boolean  // FAC-2025-0001
+  includeMonth: boolean  // FAC-2025-03-0001
+  separator: string  // '-'
+  
+  // Example formats:
+  // FAC-0001
+  // FAC-2025-0001
+  // FAC-2025-03-0001
+  // INV-2025-0001
+}
+
+// Default sequences
+const DEFAULT_SEQUENCES: NumberingSequence[] = [
+  { module: 'sales', documentType: 'quotation', prefix: 'DEV-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'sales', documentType: 'order', prefix: 'CMD-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'sales', documentType: 'delivery', prefix: 'BL-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'sales', documentType: 'invoice', prefix: 'FAC-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'purchases', documentType: 'order', prefix: 'BC-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'purchases', documentType: 'reception', prefix: 'BR-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'inventory', documentType: 'movement', prefix: 'MV-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+  { module: 'accounting', documentType: 'entry', prefix: 'ECJ-', nextNumber: 1, padding: 4, includeYear: true, includeMonth: false, separator: '-' },
+]
+```
+
+### 7.3 Tax Settings
+
+```typescript
+interface TaxRate {
+  id: string
+  name: string
+  rate: number  // Percentage
+  type: 'vat' | 'withholding' | 'other'
+  isDefault: boolean
+  isActive: boolean
+  
+  // Accounting
+  accountNumber?: string  // For automatic entries
+  
+  // Applicability
+  applicableToSales: boolean
+  applicableToPurchases: boolean
+}
+
+// Default Moroccan VAT rates
+const DEFAULT_VAT_RATES: TaxRate[] = [
+  { id: '1', name: 'TVA 20%', rate: 20, type: 'vat', isDefault: true, isActive: true, applicableToSales: true, applicableToPurchases: true },
+  { id: '2', name: 'TVA 14%', rate: 14, type: 'vat', isDefault: false, isActive: true, applicableToSales: true, applicableToPurchases: true },
+  { id: '3', name: 'TVA 10%', rate: 10, type: 'vat', isDefault: false, isActive: true, applicableToSales: true, applicableToPurchases: true },
+  { id: '4', name: 'TVA 7%', rate: 7, type: 'vat', isDefault: false, isActive: true, applicableToSales: true, applicableToPurchases: true },
+  { id: '5', name: 'Exonéré', rate: 0, type: 'vat', isDefault: false, isActive: true, applicableToSales: true, applicableToPurchases: true },
+]
+```
+
+### 7.4 Payment Terms
+
+```typescript
+interface PaymentTerm {
+  id: string
+  code: string  // NET30, NET60, etc.
+  name: string
+  nameFr: string
+  nameAr?: string
+  
+  // Terms
+  daysUntilDue: number  // 0 = immediate, 30 = net 30 days
+  discountPercent?: number  // Early payment discount
+  discountDays?: number  // Days to get discount
+  
+  // Installments
+  isInstallment: boolean
+  installments?: Array<{
+    percent: number  // % of total
+    daysFromInvoice: number
+  }>
+  
+  isDefault: boolean
+  isActive: boolean
+}
+
+// Default payment terms
+const DEFAULT_PAYMENT_TERMS: PaymentTerm[] = [
+  { id: '1', code: 'IMMEDIATE', name: 'Immediate', nameFr: 'Comptant', daysUntilDue: 0, isInstallment: false, isDefault: true, isActive: true },
+  { id: '2', code: 'NET30', name: 'Net 30 days', nameFr: 'Net 30 jours', daysUntilDue: 30, isInstallment: false, isDefault: false, isActive: true },
+  { id: '3', code: 'NET60', name: 'Net 60 days', nameFr: 'Net 60 jours', daysUntilDue: 60, isInstallment: false, isDefault: false, isActive: true },
+  { id: '4', code: 'NET90', name: 'Net 90 days', nameFr: 'Net 90 jours', daysUntilDue: 90, isInstallment: false, isDefault: false, isActive: true },
+  { id: '5', code: '30_60_90', name: '30/60/90 days', nameFr: '30/60/90 jours', daysUntilDue: 90, isInstallment: true, 
+    installments: [
+      { percent: 33.33, daysFromInvoice: 30 },
+      { percent: 33.33, daysFromInvoice: 60 },
+      { percent: 33.34, daysFromInvoice: 90 }
+    ], isDefault: false, isActive: true },
+]
+```
+
+### 7.5 Module Configuration
+
+```typescript
+interface ModuleConfig {
+  // Core modules (always enabled)
+  sales: { enabled: true }
+  purchases: { enabled: true }
+  inventory: { enabled: true }
+  accounting: { enabled: true }
+  invoicing: { enabled: true }
+  hr: { enabled: true }
+  reports: { enabled: true }
+  settings: { enabled: true }
+  
+  // Optional modules
+  manufacturing: {
+    enabled: boolean
+    features: {
+      bom: boolean
+      productionOrders: boolean
+      workCenters: boolean
+      costing: boolean
+    }
+  }
+  
+  pos: {
+    enabled: boolean
+    features: {
+      quickSale: boolean
+      cashRegister: boolean
+      receiptPrinting: boolean
+    }
+  }
+  
+  expenses: {
+    enabled: boolean
+    features: {
+      expenseReports: boolean
+      approvalWorkflow: boolean
+      reimbursements: boolean
+    }
+  }
+}
+
+// Storage: localStorage or database
+const MODULE_STORAGE_KEY = 'fasterp_modules'
+```
+
+### 7.6 Inventory Settings
+
+```typescript
+interface InventorySettings {
+  // Stock management
+  allowNegativeStock: boolean  // Default: true (Moroccan reality)
+  costingMethod: 'cump' | 'fifo' | 'lifo'  // Default: 'cump'
+  autoReorder: boolean  // Default: false
+  multipleWarehouses: boolean  // Default: true
+  
+  // Alerts
+  lowStockAlerts: boolean  // Default: true
+  alertThreshold: 'minStock' | 'reorderLevel'  // Default: 'reorderLevel'
+  
+  // Valuation
+  includeVATInCost: boolean  // Default: false
+  includeShippingInCost: boolean  // Default: true
+  
+  // Movements
+  requireApprovalForAdjustments: boolean  // Default: true
+  requireApprovalForTransfers: boolean  // Default: false
+}
+```
+
+### 7.7 Sales Settings
+
+```typescript
+interface SalesSettings {
+  // Pricing
+  allowPriceOverride: boolean  // Default: true
+  requireApprovalForDiscount: boolean  // Default: false
+  maxDiscountPercent: number  // Default: 100
+  
+  // Credit
+  enforceCreditLimit: boolean  // Default: false (warning only)
+  blockOrdersIfOverdue: boolean  // Default: false
+  
+  // BL Grouping
+  enableBLGrouping: boolean  // Default: true
+  defaultGroupingPeriod: 'week' | 'month'  // Default: 'month'
+  
+  // Workflow
+  requireQuotationApproval: boolean  // Default: false
+  requireOrderApproval: boolean  // Default: false
+  autoCreateBLFromOrder: boolean  // Default: false
+  autoCreateInvoiceFromBL: boolean  // Default: false
+}
+```
+
+### 7.8 Accounting Settings
+
+```typescript
+interface AccountingSettings {
+  // Chart of accounts
+  chartOfAccounts: 'cgnc' | 'custom'  // Default: 'cgnc'
+  
+  // Automatic entries
+  autoGenerateEntries: boolean  // Default: true
+  autoGenerateFromSales: boolean  // Default: true
+  autoGenerateFromPurchases: boolean  // Default: true
+  autoGenerateFromPayments: boolean  // Default: true
+  
+  // Validation
+  requireEntryApproval: boolean  // Default: true
+  allowEditAfterValidation: boolean  // Default: false
+  
+  // Lettrage (matching)
+  autoLetterEntries: boolean  // Default: false
+  
+  // Fiscal year
+  fiscalYearStart: string  // MM-DD, Default: '01-01'
+  lockPreviousPeriods: boolean  // Default: true
+}
+```
+
+---
+
+## 8. Permissions & Security
+
+### 8.1 User Roles
+
+```typescript
+type UserRole = 'viewer' | 'editor' | 'manager' | 'admin'
+
+const ROLE_HIERARCHY: Record<UserRole, number> = {
+  viewer: 1,
+  editor: 2,
+  manager: 3,
+  admin: 4
+}
+
+// Higher roles inherit lower role permissions
+```
+
+### 8.2 Permissions
+
+```typescript
+type Permission = 
+  | 'view'
+  | 'create'
+  | 'edit'
+  | 'delete'
+  | 'validate'
+  | 'reject'
+  | 'cancel'
+  | 'export'
+  | 'settings'
+
+const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
+  viewer: ['view', 'export'],
+  editor: ['view', 'create', 'edit', 'export'],
+  manager: ['view', 'create', 'edit', 'delete', 'validate', 'reject', 'cancel', 'export'],
+  admin: ['view', 'create', 'edit', 'delete', 'validate', 'reject', 'cancel', 'export', 'settings']
+}
+```
+
+### 8.3 Module Permissions
+
+```typescript
+interface UserPermissions {
+  id: string
+  userId: string
+  userName: string
+  role: UserRole
+  
+  // Module-level permissions
+  modulePermissions: Partial<Record<Module, Permission[]>>
+  
+  // Page-level permissions (override module permissions)
+  pagePermissions: PagePermission[]
+  
+  createdAt: Date
+  updatedAt: Date
+}
+
+interface PagePermission {
+  module: Module
+  page: string
+  roles: Partial<Record<UserRole, Permission[]>>
+}
+
+// Example: Sales module permissions
+const salesPermissions: PagePermission[] = [
+  {
+    module: 'sales',
+    page: 'quotations',
+    roles: {
+      viewer: ['view', 'export'],
+      editor: ['view', 'create', 'edit', 'export'],
+      manager: ['view', 'create', 'edit', 'delete', 'validate', 'cancel', 'export'],
+      admin: ['view', 'create', 'edit', 'delete', 'validate', 'cancel', 'export', 'settings']
+    }
+  },
+  {
+    module: 'sales',
+    page: 'invoices',
+    roles: {
+      viewer: ['view', 'export'],
+      editor: ['view', 'export'],  // Cannot create/edit invoices
+      manager: ['view', 'create', 'edit', 'validate', 'cancel', 'export'],
+      admin: ['view', 'create', 'edit', 'delete', 'validate', 'cancel', 'export', 'settings']
+    }
+  }
+]
+```
+
+### 8.4 Document Status Permissions
+
+```typescript
+interface StatusTransitionPermission {
+  from: DocumentStatus
+  to: DocumentStatus
+  requiredPermission: Permission
+  requiredRole?: UserRole
+}
+
+// Example: Invoice status transitions
+const invoiceStatusTransitions: StatusTransitionPermission[] = [
+  { from: 'draft', to: 'sent', requiredPermission: 'validate', requiredRole: 'manager' },
+  { from: 'sent', to: 'paid', requiredPermission: 'validate', requiredRole: 'editor' },
+  { from: 'sent', to: 'cancelled', requiredPermission: 'cancel', requiredRole: 'manager' },
+  { from: 'paid', to: 'cancelled', requiredPermission: 'cancel', requiredRole: 'admin' }
+]
+```
+
+### 8.5 Permission Checking
+
+```typescript
+function hasPermission(
+  user: User,
+  module: Module,
+  page: string,
+  permission: Permission
+): boolean {
+  // Admin has all permissions
+  if (user.role === 'admin') return true
+  
+  // Check page-specific permissions
+  const pagePerms = user.pagePermissions.find(
+    p => p.module === module && p.page === page
+  )
+  
+  if (pagePerms) {
+    const rolePerms = pagePerms.roles[user.role]
+    return rolePerms?.includes(permission) || false
+  }
+  
+  // Check module-level permissions
+  const modulePerms = user.modulePermissions[module]
+  return modulePerms?.includes(permission) || false
+}
+
+function canTransitionStatus(
+  user: User,
+  document: Document,
+  newStatus: DocumentStatus
+): { allowed: boolean, reason?: string } {
+  const transition = statusTransitions.find(
+    t => t.from === document.status && t.to === newStatus
+  )
+  
+  if (!transition) {
+    return { allowed: false, reason: 'Invalid status transition' }
+  }
+  
+  if (transition.requiredRole && ROLE_HIERARCHY[user.role] < ROLE_HIERARCHY[transition.requiredRole]) {
+    return { allowed: false, reason: `Requires ${transition.requiredRole} role or higher` }
+  }
+  
+  if (!hasPermission(user, document.module, document.type, transition.requiredPermission)) {
+    return { allowed: false, reason: `Missing ${transition.requiredPermission} permission` }
+  }
+  
+  return { allowed: true }
+}
+```
+
+
+---
+
+## 9. Dependencies
+
+### 9.1 Core Dependencies (Required)
+
+**Frontend Framework:**
+- React 18+ or equivalent (Vue, Angular, Svelte)
+- TypeScript or strong typing system
+- Component-based architecture
+
+**Routing:**
+- Client-side routing with nested routes
+- Route parameters and query strings
+- Protected routes (authentication)
+
+**State Management:**
+- Form state management
+- Global state for user, settings, modules
+- Caching for API responses
+- Optimistic updates
+
+**UI Components:**
+- Form inputs (text, number, date, select, checkbox, radio)
+- Tables with sorting, filtering, pagination
+- Modals/dialogs
+- Dropdowns/popovers
+- Tabs
+- Accordions
+- Alerts/toasts
+- Loading indicators
+- Badges
+- Buttons with variants
+- Cards
+- Sidebars/navigation
+
+**Form Validation:**
+- Schema-based validation (Zod, Yup, Joi, etc.)
+- Field-level validation
+- Cross-field validation
+- Async validation (e.g., unique checks)
+- Custom validation rules
+
+**Data Fetching:**
+- HTTP client (Axios, Fetch)
+- Request/response interceptors
+- Error handling
+- Retry logic
+- Caching strategy
+
+**Date/Time:**
+- Date parsing and formatting
+- Timezone handling
+- Date arithmetic
+- Locale support (French, Arabic)
+
+**Number Formatting:**
+- Currency formatting (MAD)
+- Percentage formatting
+- Decimal precision
+- Thousands separators
+
+**PDF Generation:**
+- Invoice templates
+- BL templates
+- Report templates
+- Multi-page support
+- Headers/footers
+- Tables
+- Images/logos
+
+**Excel Export:**
+- XLSX generation
+- Multiple sheets
+- Formatting (bold, colors, borders)
+- Formulas
+- Column widths
+
+**Icons:**
+- Comprehensive icon set (500+ icons)
+- Consistent style
+
+**Charts:**
+- Line charts
+- Bar charts
+- Pie charts
+- Area charts
+- Responsive
+- Tooltips
+- Legends
+
+### 9.2 Optional Dependencies
+
+**Backend (if not using Supabase):**
+- REST API or GraphQL
+- Authentication (JWT, OAuth)
+- File upload
+- Real-time updates (WebSockets)
+
+**Database:**
+- PostgreSQL (recommended)
+- MySQL
+- MongoDB
+- SQLite (for small deployments)
+
+**Storage:**
+- File storage for images, PDFs, attachments
+- S3-compatible storage
+
+**Email:**
+- SMTP for sending invoices, reminders
+- Email templates
+
+**Printing:**
+- Thermal printer support (for POS)
+- Label printing (for products)
+
+**Barcode:**
+- Barcode generation (EAN13)
+- Barcode scanning
+
+**Localization:**
+- i18n library
+- French translations
+- Arabic translations (RTL support)
+
+### 9.3 Development Dependencies
+
+**Build Tools:**
+- Bundler (Vite, Webpack, Rollup)
+- TypeScript compiler
+- CSS preprocessor (PostCSS, Sass)
+
+**Code Quality:**
+- Linter (ESLint)
+- Formatter (Prettier)
+- Type checker
+
+**Testing:**
+- Unit tests (Jest, Vitest)
+- Integration tests
+- E2E tests (Playwright, Cypress)
+
+---
+
+## 10. Pages & Routes
+
+### 10.1 Route Structure
+
+```
+/                           → Dashboard
+/sales                      → Sales Dashboard
+/sales/quotations           → Quotations List
+/sales/quotations/new       → New Quotation
+/sales/quotations/:id       → Edit Quotation
+/sales/orders               → Orders List
+/sales/orders/new           → New Order
+/sales/orders/:id           → View/Edit Order
+/sales/deliveries           → BL List
+/sales/deliveries/new       → New BL
+/sales/deliveries/:id       → Edit BL
+/sales/invoices             → Invoices List
+/sales/invoices/new         → New Invoice
+/sales/invoices/:id         → Edit Invoice
+/sales/customers            → Customers List
+/sales/customers/new        → New Customer
+/sales/customers/:id        → Edit Customer
+/sales/returns              → Returns List
+/sales/returns/new          → New Return
+/sales/config               → Sales Settings
+
+/purchases                  → Purchases Dashboard
+/purchases/requests         → Purchase Requests List
+/purchases/requests/new     → New Request
+/purchases/orders           → Purchase Orders List
+/purchases/orders/new       → New Order
+/purchases/orders/:id       → View Order
+/purchases/receptions       → Receptions List
+/purchases/receptions/new   → New Reception
+/purchases/invoices         → Supplier Invoices List
+/purchases/invoices/new     → New Invoice
+/purchases/suppliers/new    → New Supplier (modal)
+/purchases/config           → Purchases Settings
+
+/inventory                  → Inventory Dashboard
+/inventory/products         → Products List
+/inventory/products/new     → New Product
+/inventory/products/:id     → Edit Product
+/inventory/categories       → Categories List
+/inventory/warehouses       → Warehouses List
+/inventory/movements        → Movements List
+/inventory/movements/new    → New Movement
+/inventory/transfers        → Transfers List
+/inventory/transfers/new    → New Transfer
+/inventory/valuation        → Stock Valuation Report
+/inventory/alerts           → Low Stock Alerts
+/inventory/config           → Inventory Settings
+
+/manufacturing              → Manufacturing Dashboard (optional)
+/manufacturing/bom          → BOM List
+/manufacturing/bom/new      → New BOM
+/manufacturing/bom/:id      → Edit BOM
+/manufacturing/orders       → Production Orders List
+/manufacturing/orders/new   → New Production Order
+/manufacturing/workflow     → Production Workflow View
+/manufacturing/reports      → Production Reports
+/manufacturing/config       → Manufacturing Settings
+
+/accounting                 → Accounting Dashboard
+/accounting/entries         → Journal Entries List
+/accounting/entries/new     → New Entry
+/accounting/accounts        → Chart of Accounts
+/accounting/accounts/new    → New Account
+/accounting/journals        → Journals List
+/accounting/journals/new    → New Journal
+/accounting/third-parties   → Third Parties List
+/accounting/third-parties/new → New Third Party
+/accounting/bank-accounts   → Bank Accounts List
+/accounting/bank-accounts/new → New Bank Account
+/accounting/fiscal-years    → Fiscal Years List
+/accounting/fiscal-years/new → New Fiscal Year
+/accounting/aged-receivables → Aged Receivables Report
+/accounting/aged-payables   → Aged Payables Report
+/accounting/vat-withholdings → VAT Withholdings Report
+/accounting/rent-withholdings → Rent Withholdings Report
+/accounting/fiduciaire-export → Fiduciaire Export
+/accounting/config          → Accounting Settings
+
+/invoicing                  → Invoicing Dashboard
+/invoicing/invoices         → Invoices List
+/invoicing/invoices/new     → New Invoice
+/invoicing/credit-notes     → Credit Notes List
+/invoicing/credit-notes/new → New Credit Note
+/invoicing/payments         → Payments Received
+/invoicing/reminders        → Payment Reminders
+/invoicing/config           → Invoicing Settings
+
+/hr                         → HR Dashboard
+/hr/employees               → Employees List
+/hr/employees/new           → New Employee
+/hr/employees/:id           → Edit Employee
+/hr/contracts               → Contracts List
+/hr/attendance              → Attendance List
+/hr/leaves                  → Leaves List
+/hr/payroll                 → Payroll List
+/hr/evaluations             → Evaluations List
+/hr/config                  → HR Settings
+
+/pos                        → POS Interface (optional)
+/pos/sessions               → Sessions List
+/pos/transactions           → Transactions List
+
+/expenses                   → Expenses Dashboard (optional)
+/expenses/list              → Expenses List
+/expenses/new               → New Expense
+
+/reports                    → Reports Dashboard
+/reports/trial-balance      → Trial Balance
+/reports/balance-sheet      → Balance Sheet
+/reports/pl-statement       → P&L Statement
+/reports/vat-declaration    → VAT Declaration
+/reports/general-ledger     → General Ledger
+/reports/general-journal    → General Journal
+
+/settings                   → Settings Dashboard
+/settings/company           → Company Information
+/settings/users             → Users List
+/settings/roles             → Roles List
+/settings/departments       → Departments List
+/settings/modules           → Modules Configuration
+/settings/numbering         → Numbering Sequences
+/settings/tax               → Tax Settings
+/settings/payment-terms     → Payment Terms
+/settings/customers         → Customer Settings
+/settings/suppliers         → Supplier Settings
+/settings/warehouses        → Warehouse Settings
+/settings/notifications     → Notification Settings
+/settings/backup            → Backup Settings
+/settings/general           → General Settings
+/settings/permissions       → User Permissions
+```
+
+### 10.2 Page Components Structure
+
+**List Pages:**
+- Header with title and "New" button
+- Search/filter bar
+- Table with sortable columns
+- Pagination
+- Actions column (view, edit, delete)
+- Bulk actions (optional)
+- Export button
+
+**Form Pages:**
+- Header with title and save/cancel buttons
+- Form sections (collapsible)
+- Field validation with error messages
+- Auto-save (optional)
+- Audit trail (created/updated info)
+
+**View Pages:**
+- Header with title and action buttons
+- Read-only fields
+- Related documents section
+- Activity log
+- Print/export buttons
+
+**Dashboard Pages:**
+- KPI cards
+- Charts
+- Recent activity
+- Quick actions
+- Alerts/notifications
+
+---
+
+## 11. Key Algorithms & Calculations
+
+### 11.1 CUMP (Weighted Average Cost)
+
+```typescript
+function calculateCUMP(
+  currentStock: number,
+  currentCost: number,
+  newQuantity: number,
+  newCost: number
+): number {
+  if (currentStock + newQuantity === 0) return 0
+  
+  const currentValue = currentStock * currentCost
+  const newValue = newQuantity * newCost
+  const totalValue = currentValue + newValue
+  const totalQuantity = currentStock + newQuantity
+  
+  return totalValue / totalQuantity
+}
+
+// Example:
+// Current: 100 units @ 10 MAD = 1000 MAD
+// New: 50 units @ 12 MAD = 600 MAD
+// CUMP = (1000 + 600) / (100 + 50) = 10.67 MAD
+```
+
+### 11.2 Payroll Calculations (Morocco)
+
+```typescript
+interface PayrollCalculation {
+  baseSalary: number
+  allowances: number
+  bonuses: number
+  overtime: number
+  grossSalary: number
+  cnss: number
+  amo: number
+  cimr: number
+  ir: number
+  totalDeductions: number
+  netSalary: number
+}
+
+function calculatePayroll(
+  baseSalary: number,
+  allowances: number = 0,
+  bonuses: number = 0,
+  overtime: number = 0,
+  cimrRate: number = 0  // Optional pension
+): PayrollCalculation {
+  // Gross salary
+  const grossSalary = baseSalary + allowances + bonuses + overtime
+  
+  // CNSS (Social Security) - 4.48% employee
+  const cnss = grossSalary * 0.0448
+  
+  // AMO (Health Insurance) - 2.26% employee
+  const amo = grossSalary * 0.0226
+  
+  // CIMR (Pension) - Optional, typically 3-6%
+  const cimr = grossSalary * cimrRate
+  
+  // Taxable income
+  const taxableIncome = grossSalary - cnss - amo - cimr
+  
+  // IR (Income Tax) - Progressive rates
+  const ir = calculateIR(taxableIncome)
+  
+  // Total deductions
+  const totalDeductions = cnss + amo + cimr + ir
+  
+  // Net salary
+  const netSalary = grossSalary - totalDeductions
+  
+  return {
+    baseSalary,
+    allowances,
+    bonuses,
+    overtime,
+    grossSalary,
+    cnss,
+    amo,
+    cimr,
+    ir,
+    totalDeductions,
+    netSalary
+  }
+}
+
+function calculateIR(taxableIncome: number): number {
+  // Moroccan IR brackets (2024)
+  if (taxableIncome <= 30000) return 0
+  if (taxableIncome <= 50000) return (taxableIncome - 30000) * 0.10
+  if (taxableIncome <= 60000) return 2000 + (taxableIncome - 50000) * 0.20
+  if (taxableIncome <= 80000) return 4000 + (taxableIncome - 60000) * 0.30
+  if (taxableIncome <= 180000) return 10000 + (taxableIncome - 80000) * 0.34
+  return 44000 + (taxableIncome - 180000) * 0.38
+}
+```
+
+### 11.3 VAT Declaration Calculation
+
+```typescript
+interface VATDeclaration {
+  period: string  // MM-YYYY
+  
+  // Sales VAT (collected)
+  salesVAT20: number
+  salesVAT14: number
+  salesVAT10: number
+  salesVAT7: number
+  salesVATTotal: number
+  
+  // Purchases VAT (deductible)
+  purchasesVAT20: number
+  purchasesVAT14: number
+  purchasesVAT10: number
+  purchasesVAT7: number
+  purchasesVATTotal: number
+  
+  // Net VAT
+  netVAT: number  // Positive = to pay, Negative = credit
+  
+  // Previous credit
+  previousCredit: number
+  
+  // Final amount
+  amountToPay: number
+  creditToCarryForward: number
+}
+
+function calculateVATDeclaration(
+  period: string,
+  salesInvoices: Invoice[],
+  purchaseInvoices: Invoice[],
+  previousCredit: number = 0
+): VATDeclaration {
+  // Calculate sales VAT by rate
+  const salesVAT = calculateVATByRate(salesInvoices)
+  
+  // Calculate purchases VAT by rate (only deductible)
+  const purchasesVAT = calculateVATByRate(
+    purchaseInvoices.filter(inv => inv.vatDeductible)
+  )
+  
+  // Net VAT
+  const netVAT = salesVAT.total - purchasesVAT.total
+  
+  // Apply previous credit
+  const amountAfterCredit = netVAT - previousCredit
+  
+  return {
+    period,
+    salesVAT20: salesVAT.vat20,
+    salesVAT14: salesVAT.vat14,
+    salesVAT10: salesVAT.vat10,
+    salesVAT7: salesVAT.vat7,
+    salesVATTotal: salesVAT.total,
+    purchasesVAT20: purchasesVAT.vat20,
+    purchasesVAT14: purchasesVAT.vat14,
+    purchasesVAT10: purchasesVAT.vat10,
+    purchasesVAT7: purchasesVAT.vat7,
+    purchasesVATTotal: purchasesVAT.total,
+    netVAT,
+    previousCredit,
+    amountToPay: amountAfterCredit > 0 ? amountAfterCredit : 0,
+    creditToCarryForward: amountAfterCredit < 0 ? Math.abs(amountAfterCredit) : 0
+  }
+}
+```
+
+### 11.4 Credit Limit Check
+
+```typescript
+function checkCreditLimit(
+  customer: Customer,
+  newOrderAmount: number
+): {
+  allowed: boolean
+  warning?: string
+  currentBalance: number
+  creditLimit: number
+  available: number
+  newBalance: number
+} {
+  const newBalance = customer.currentBalance + newOrderAmount
+  const available = customer.creditLimit - customer.currentBalance
+  
+  if (!customer.isCreditAllowed) {
+    return {
+      allowed: false,
+      warning: 'Credit not allowed for this customer',
+      currentBalance: customer.currentBalance,
+      creditLimit: customer.creditLimit,
+      available: 0,
+      newBalance
+    }
+  }
+  
+  if (newBalance > customer.creditLimit) {
+    return {
+      allowed: true,  // Allow with warning
+      warning: `Credit limit will be exceeded by ${newBalance - customer.creditLimit} MAD`,
+      currentBalance: customer.currentBalance,
+      creditLimit: customer.creditLimit,
+      available,
+      newBalance
+    }
+  }
+  
+  return {
+    allowed: true,
+    currentBalance: customer.currentBalance,
+    creditLimit: customer.creditLimit,
+    available,
+    newBalance
+  }
+}
+```
+
+---
+
+## 12. Constants & Enums
+
+### 12.1 VAT Rates
+```typescript
+const VAT_RATES = [0, 7, 10, 14, 20] as const
+```
+
+### 12.2 Product Types
+```typescript
+const PRODUCT_TYPES = ['stockable', 'service', 'consumable', 'fixed_asset'] as const
+```
+
+### 12.3 Payment Methods
+```typescript
+const PAYMENT_METHODS = ['cash', 'check', 'traite', 'lcn', 'bank_transfer', 'credit'] as const
+```
+
+### 12.4 Document Statuses
+```typescript
+const DOCUMENT_STATUSES = [
+  'draft',
+  'sent',
+  'accepted',
+  'rejected',
+  'confirmed',
+  'partial',
+  'delivered',
+  'invoiced',
+  'paid',
+  'overdue',
+  'cancelled'
+] as const
+```
+
+### 12.5 Moroccan Cities
+```typescript
+const MOROCCAN_CITIES = [
+  'Casablanca', 'Rabat', 'Fès', 'Marrakech', 'Tanger', 'Agadir',
+  'Meknès', 'Oujda', 'Kénitra', 'Tétouan', 'Salé', 'Témara',
+  'Mohammedia', 'El Jadida', 'Béni Mellal', 'Nador', 'Safi',
+  'Khouribga', 'Laâyoune'
+]
+```
+
+### 12.6 Moroccan Banks
+```typescript
+const MOROCCAN_BANKS = [
+  'Attijariwafa Bank',
+  'BMCE Bank',
+  'CIH Bank',
+  'BMCI',
+  'Société Générale',
+  'Banque Populaire',
+  'CDG Capital',
+  'Crédit du Maroc',
+  'Al Barid Bank',
+  'Autre'
+]
+```
+
+### 12.7 Measurement Units
+```typescript
+const MEASUREMENT_UNITS = [
+  'pièce', 'kg', 'g', 'L', 'mL', 'mètre', 'lot', 'litre', 'feuille'
+]
+```
+
+---
+
+## 13. Implementation Checklist
+
+### Phase 1: Core Setup
+- [ ] Project structure
+- [ ] Routing system
+- [ ] Authentication
+- [ ] Layout components (sidebar, header, footer)
+- [ ] Theme system (dark/light)
+- [ ] Responsive design
+
+### Phase 2: Data Models
+- [ ] Customer model
+- [ ] Supplier model
+- [ ] Product model
+- [ ] Sales document models
+- [ ] Purchase document models
+- [ ] Payment model
+- [ ] Stock movement model
+- [ ] Accounting models
+
+### Phase 3: Core Modules
+- [ ] Sales module
+- [ ] Purchases module
+- [ ] Inventory module
+- [ ] Accounting module
+- [ ] Invoicing module
+- [ ] HR module
+- [ ] Reports module
+- [ ] Settings module
+
+### Phase 4: Workflows
+- [ ] Document inheritance (Quotation → Order → BL → Invoice)
+- [ ] BL grouping
+- [ ] Payment lifecycle
+- [ ] Stock movements
+- [ ] Credit limit checks
+- [ ] Production workflow (if manufacturing enabled)
+
+### Phase 5: Calculations
+- [ ] VAT calculations
+- [ ] CUMP costing
+- [ ] Payroll calculations
+- [ ] Financial statements
+- [ ] VAT declaration
+
+### Phase 6: Permissions
+- [ ] User roles
+- [ ] Module permissions
+- [ ] Page permissions
+- [ ] Document status permissions
+
+### Phase 7: Reports & Exports
+- [ ] PDF generation (invoices, BLs)
+- [ ] Excel exports
+- [ ] Financial reports
+- [ ] VAT declaration
+- [ ] Fiduciaire export
+
+### Phase 8: Optional Modules
+- [ ] Manufacturing
+- [ ] POS
+- [ ] Expenses
+
+### Phase 9: Testing
+- [ ] Unit tests
+- [ ] Integration tests
+- [ ] E2E tests
+- [ ] User acceptance testing
+
+### Phase 10: Deployment
+- [ ] Production build
+- [ ] Database setup
+- [ ] Environment configuration
+- [ ] Backup strategy
+- [ ] Monitoring
+
+---
+
+## 14. Additional Resources
+
+### 14.1 Moroccan Regulations
+- CGNC (Code Général de Normalisation Comptable)
+- VAT Law (Loi sur la TVA)
+- Labor Code (Code du Travail)
+- Commercial Code (Code de Commerce)
+
+### 14.2 Accounting References
+- Chart of Accounts (Plan Comptable)
+- Journal types (ACH, VTE, TRE, BNQ, OD, IMM)
+- Lettrage (Account matching)
+- Fiscal year management
+
+### 14.3 Tax References
+- VAT rates and exemptions
+- Withholding tax rules
+- Corporate tax (IS)
+- Income tax (IR)
+- Professional tax (Patente)
+
+---
+
+**End of Documentation**
+
+This document provides a complete specification for recreating the FasterP ERP system in any programming language. All data models, workflows, validations, settings, and business logic are documented.
+
+For questions or clarifications, refer to the source code in `/root/fasterp/src/`.
+

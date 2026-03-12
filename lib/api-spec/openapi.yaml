@@ -1,22 +1,27 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: FasterP ERP API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User management
+  - name: contacts
+    description: Contacts (customers & suppliers)
+  - name: settings
+    description: System settings and configuration
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,704 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── USERS ──────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: role
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /roles:
+    get:
+      operationId: listRoles
+      tags: [users]
+      summary: List roles
+      responses:
+        "200":
+          description: List of roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Role"
+    post:
+      operationId: createRole
+      tags: [users]
+      summary: Create role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleRequest"
+      responses:
+        "201":
+          description: Created role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+
+  /roles/{id}:
+    put:
+      operationId: updateRole
+      tags: [users]
+      summary: Update role
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleRequest"
+      responses:
+        "200":
+          description: Updated role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Role"
+    delete:
+      operationId: deleteRole
+      tags: [users]
+      summary: Delete role
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── CONTACTS ───────────────────────────────────────────────────────────
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List contacts
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [customer, supplier, all]
+            default: all
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactListResponse"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactRequest"
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    get:
+      operationId: getContact
+      tags: [contacts]
+      summary: Get contact by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    put:
+      operationId: updateContact
+      tags: [contacts]
+      summary: Update contact
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContactRequest"
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete contact
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── SETTINGS ───────────────────────────────────────────────────────────
+  /settings/company:
+    get:
+      operationId: getCompanySettings
+      tags: [settings]
+      summary: Get company settings
+      responses:
+        "200":
+          description: Company settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanySettings"
+    put:
+      operationId: updateCompanySettings
+      tags: [settings]
+      summary: Update company settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompanySettingsRequest"
+      responses:
+        "200":
+          description: Updated company settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanySettings"
+
+  /settings/currencies:
+    get:
+      operationId: listCurrencies
+      tags: [settings]
+      summary: List currencies
+      responses:
+        "200":
+          description: List of currencies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Currency"
+    post:
+      operationId: createCurrency
+      tags: [settings]
+      summary: Create currency
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCurrencyRequest"
+      responses:
+        "201":
+          description: Created currency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Currency"
+
+  /settings/currencies/{id}:
+    put:
+      operationId: updateCurrency
+      tags: [settings]
+      summary: Update currency
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCurrencyRequest"
+      responses:
+        "200":
+          description: Updated currency
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Currency"
+    delete:
+      operationId: deleteCurrency
+      tags: [settings]
+      summary: Delete currency
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings/cities:
+    get:
+      operationId: listCities
+      tags: [settings]
+      summary: List cities
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: region
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/City"
+    post:
+      operationId: createCity
+      tags: [settings]
+      summary: Create city
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCityRequest"
+      responses:
+        "201":
+          description: Created city
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/City"
+
+  /settings/cities/{id}:
+    put:
+      operationId: updateCity
+      tags: [settings]
+      summary: Update city
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCityRequest"
+      responses:
+        "200":
+          description: Updated city
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/City"
+    delete:
+      operationId: deleteCity
+      tags: [settings]
+      summary: Delete city
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings/taxes:
+    get:
+      operationId: listTaxes
+      tags: [settings]
+      summary: List taxes
+      responses:
+        "200":
+          description: List of taxes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tax"
+    post:
+      operationId: createTax
+      tags: [settings]
+      summary: Create tax
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaxRequest"
+      responses:
+        "201":
+          description: Created tax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tax"
+
+  /settings/taxes/{id}:
+    put:
+      operationId: updateTax
+      tags: [settings]
+      summary: Update tax
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaxRequest"
+      responses:
+        "200":
+          description: Updated tax
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tax"
+    delete:
+      operationId: deleteTax
+      tags: [settings]
+      summary: Delete tax
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings/payment-terms:
+    get:
+      operationId: listPaymentTerms
+      tags: [settings]
+      summary: List payment terms
+      responses:
+        "200":
+          description: List of payment terms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentTerm"
+    post:
+      operationId: createPaymentTerm
+      tags: [settings]
+      summary: Create payment term
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentTermRequest"
+      responses:
+        "201":
+          description: Created payment term
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentTerm"
+
+  /settings/payment-terms/{id}:
+    put:
+      operationId: updatePaymentTerm
+      tags: [settings]
+      summary: Update payment term
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentTermRequest"
+      responses:
+        "200":
+          description: Updated payment term
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentTerm"
+    delete:
+      operationId: deletePaymentTerm
+      tags: [settings]
+      summary: Delete payment term
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings/units:
+    get:
+      operationId: listUnits
+      tags: [settings]
+      summary: List units of measure
+      responses:
+        "200":
+          description: List of units
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Unit"
+    post:
+      operationId: createUnit
+      tags: [settings]
+      summary: Create unit of measure
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUnitRequest"
+      responses:
+        "201":
+          description: Created unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unit"
+
+  /settings/units/{id}:
+    put:
+      operationId: updateUnit
+      tags: [settings]
+      summary: Update unit
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUnitRequest"
+      responses:
+        "200":
+          description: Updated unit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Unit"
+    delete:
+      operationId: deleteUnit
+      tags: [settings]
+      summary: Delete unit
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [settings]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +737,873 @@ components:
       required:
         - status
 
+    # ── USERS ──────────────────────────────────────────────────────────
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        roleId:
+          type: integer
+          nullable: true
+        roleName:
+          type: string
+          nullable: true
+        departmentId:
+          type: integer
+          nullable: true
+        departmentName:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        lastLogin:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - username
+        - fullName
+        - email
+        - isActive
+        - createdAt
+        - updatedAt
+
+    UserListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        password:
+          type: string
+        roleId:
+          type: integer
+          nullable: true
+        departmentId:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - username
+        - fullName
+        - email
+        - password
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+          nullable: true
+        roleId:
+          type: integer
+          nullable: true
+        departmentId:
+          type: integer
+          nullable: true
+        isActive:
+          type: boolean
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        permissions:
+          type: array
+          items:
+            type: string
+        userCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - permissions
+        - userCount
+        - createdAt
+
+    CreateRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - permissions
+
+    # ── CONTACTS ───────────────────────────────────────────────────────
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        type:
+          type: string
+          enum: [customer, supplier]
+        entityType:
+          type: string
+          enum: [individual, company]
+        companyName:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        legalForm:
+          type: string
+          nullable: true
+        ice:
+          type: string
+          nullable: true
+        if_number:
+          type: string
+          nullable: true
+        rc:
+          type: string
+          nullable: true
+        patente:
+          type: string
+          nullable: true
+        cin:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: "Maroc"
+        vatSubject:
+          type: boolean
+        taxRegime:
+          type: string
+          enum: [foret, real, simplified]
+          nullable: true
+        salesMode:
+          type: string
+          enum: [cash, credit]
+          nullable: true
+        creditLimit:
+          type: number
+          nullable: true
+        currentBalance:
+          type: number
+        category:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        paymentTermName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive, blocked]
+        notes:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - code
+        - type
+        - entityType
+        - vatSubject
+        - currentBalance
+        - status
+        - tags
+        - country
+        - createdAt
+        - updatedAt
+
+    ContactListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contact"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - page
+        - limit
+
+    CreateContactRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [customer, supplier]
+        entityType:
+          type: string
+          enum: [individual, company]
+        companyName:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        legalForm:
+          type: string
+          nullable: true
+        ice:
+          type: string
+          nullable: true
+        if_number:
+          type: string
+          nullable: true
+        rc:
+          type: string
+          nullable: true
+        patente:
+          type: string
+          nullable: true
+        cin:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: "Maroc"
+        vatSubject:
+          type: boolean
+          default: true
+        taxRegime:
+          type: string
+          enum: [foret, real, simplified]
+          nullable: true
+        salesMode:
+          type: string
+          enum: [cash, credit]
+          nullable: true
+        creditLimit:
+          type: number
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive, blocked]
+          default: active
+        notes:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - type
+        - entityType
+        - vatSubject
+
+    UpdateContactRequest:
+      type: object
+      properties:
+        companyName:
+          type: string
+          nullable: true
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        legalForm:
+          type: string
+          nullable: true
+        ice:
+          type: string
+          nullable: true
+        if_number:
+          type: string
+          nullable: true
+        rc:
+          type: string
+          nullable: true
+        patente:
+          type: string
+          nullable: true
+        cin:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        mobile:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        vatSubject:
+          type: boolean
+          nullable: true
+        taxRegime:
+          type: string
+          enum: [foret, real, simplified]
+          nullable: true
+        salesMode:
+          type: string
+          enum: [cash, credit]
+          nullable: true
+        creditLimit:
+          type: number
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        paymentTermId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [active, inactive, blocked]
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+
+    # ── SETTINGS ───────────────────────────────────────────────────────
+    CompanySettings:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        legalForm:
+          type: string
+          nullable: true
+        ice:
+          type: string
+          nullable: true
+        if_number:
+          type: string
+          nullable: true
+        rc:
+          type: string
+          nullable: true
+        cnss:
+          type: string
+          nullable: true
+        patente:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: "Maroc"
+        phone:
+          type: string
+          nullable: true
+        fax:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        logo:
+          type: string
+          nullable: true
+        defaultCurrencyId:
+          type: integer
+          nullable: true
+        defaultCurrencyCode:
+          type: string
+          nullable: true
+        fiscalYearStart:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - country
+        - updatedAt
+
+    UpdateCompanySettingsRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        legalForm:
+          type: string
+          nullable: true
+        ice:
+          type: string
+          nullable: true
+        if_number:
+          type: string
+          nullable: true
+        rc:
+          type: string
+          nullable: true
+        cnss:
+          type: string
+          nullable: true
+        patente:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        region:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        fax:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        website:
+          type: string
+          nullable: true
+        defaultCurrencyId:
+          type: integer
+          nullable: true
+        fiscalYearStart:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+
+    Currency:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        exchangeRate:
+          type: number
+        isDefault:
+          type: boolean
+        isActive:
+          type: boolean
+        decimalPlaces:
+          type: integer
+        updatedAt:
+          type: string
+      required:
+        - id
+        - code
+        - name
+        - symbol
+        - exchangeRate
+        - isDefault
+        - isActive
+        - decimalPlaces
+        - updatedAt
+
+    CreateCurrencyRequest:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        symbol:
+          type: string
+        exchangeRate:
+          type: number
+          default: 1
+        isDefault:
+          type: boolean
+          default: false
+        isActive:
+          type: boolean
+          default: true
+        decimalPlaces:
+          type: integer
+          default: 2
+      required:
+        - code
+        - name
+        - symbol
+
+    City:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        region:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: "Maroc"
+        isActive:
+          type: boolean
+      required:
+        - id
+        - name
+        - country
+        - isActive
+
+    CreateCityRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        region:
+          type: string
+          nullable: true
+        postalCode:
+          type: string
+          nullable: true
+        country:
+          type: string
+          default: "Maroc"
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - name
+
+    Tax:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        rate:
+          type: number
+        type:
+          type: string
+          enum: [vat, withholding, other]
+        isActive:
+          type: boolean
+        description:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - code
+        - rate
+        - type
+        - isActive
+
+    CreateTaxRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        rate:
+          type: number
+        type:
+          type: string
+          enum: [vat, withholding, other]
+        isActive:
+          type: boolean
+          default: true
+        description:
+          type: string
+          nullable: true
+      required:
+        - name
+        - code
+        - rate
+        - type
+
+    PaymentTerm:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        daysNet:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+      required:
+        - id
+        - name
+        - daysNet
+        - isActive
+
+    CreatePaymentTermRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        daysNet:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - name
+        - daysNet
+
+    Unit:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        abbreviation:
+          type: string
+        type:
+          type: string
+          enum: [mass, length, volume, quantity, time, other]
+        isActive:
+          type: boolean
+      required:
+        - id
+        - name
+        - abbreviation
+        - type
+        - isActive
+
+    CreateUnitRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        abbreviation:
+          type: string
+        type:
+          type: string
+          enum: [mass, length, volume, quantity, time, other]
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - name
+        - abbreviation
+        - type
+
+    DashboardStats:
+      type: object
+      properties:
+        totalContacts:
+          type: integer
+        totalCustomers:
+          type: integer
+        totalSuppliers:
+          type: integer
+        totalUsers:
+          type: integer
+        activeUsers:
+          type: integer
+        recentContacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contact"
+      required:
+        - totalContacts
+        - totalCustomers
+        - totalSuppliers
+        - totalUsers
+        - activeUsers
+        - recentContacts

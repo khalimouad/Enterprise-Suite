@@ -1,0 +1,15 @@
+packages:
+  "recharts": "For dashboard KPI charts and graphs"
+  "date-fns": "For formatting dates in data tables"
+  "framer-motion": "For smooth transitions in kanban and grid views"
+  "react-hook-form": "For form state management"
+
+images:
+  - path: "artifacts/erp/public/images/erp-hero.png"
+    description: "Abstract geometric enterprise background in deep navy and bright blue with subtle grid lines"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated API hooks from @workspace/api-client-react
+  - Implementing full layout with Sidebar from shadcn
+  - Contacts view supports List, Grid, and Kanban modes
