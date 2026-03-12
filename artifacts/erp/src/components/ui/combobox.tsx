@@ -29,6 +29,8 @@ interface ComboboxProps {
   isLoading?: boolean;
 }
 
+export { Combobox as AsyncCombobox };
+
 export function Combobox({
   options,
   value,
