@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,7 +8,19 @@ import { AppLayout } from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Contacts from "./pages/Contacts";
-import Settings from "./pages/Settings";
+
+// Settings Pages
+import CompanySettings from "./pages/settings/CompanySettings";
+import RolesSettingsPage from "./pages/settings/RolesSettingsPage";
+import ModulesPage from "./pages/settings/ModulesPage";
+import CurrenciesPage from "./pages/settings/CurrenciesPage";
+import CitiesPage from "./pages/settings/CitiesPage";
+import TaxesPage from "./pages/settings/TaxesPage";
+import PaymentTermsPage from "./pages/settings/PaymentTermsPage";
+import UnitsPage from "./pages/settings/UnitsPage";
+import CategoriesPage from "./pages/settings/CategoriesPage";
+import LegalFormsPage from "./pages/settings/LegalFormsPage";
+import RegionsPage from "./pages/settings/RegionsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,25 +39,22 @@ function Router() {
         <Route path="/users" component={Users} />
         <Route path="/contacts" component={Contacts} />
         
-        {/* Settings nested routing via props parsing for simple layout sharing */}
+        {/* Settings Routes */}
         <Route path="/settings">
-          <Settings activeTab="company" />
+          <Redirect to="/settings/company" />
         </Route>
-        <Route path="/settings/currencies">
-          <Settings activeTab="currencies" />
-        </Route>
-        <Route path="/settings/cities">
-          <Settings activeTab="cities" />
-        </Route>
-        <Route path="/settings/taxes">
-          <Settings activeTab="taxes" />
-        </Route>
-        <Route path="/settings/payment-terms">
-          <Settings activeTab="payment-terms" />
-        </Route>
-        <Route path="/settings/units">
-          <Settings activeTab="units" />
-        </Route>
+        <Route path="/settings/company" component={CompanySettings} />
+        <Route path="/settings/users" component={Users} />
+        <Route path="/settings/roles" component={RolesSettingsPage} />
+        <Route path="/settings/modules" component={ModulesPage} />
+        <Route path="/settings/currencies" component={CurrenciesPage} />
+        <Route path="/settings/cities" component={CitiesPage} />
+        <Route path="/settings/taxes" component={TaxesPage} />
+        <Route path="/settings/payment-terms" component={PaymentTermsPage} />
+        <Route path="/settings/units" component={UnitsPage} />
+        <Route path="/settings/categories" component={CategoriesPage} />
+        <Route path="/settings/legal-forms" component={LegalFormsPage} />
+        <Route path="/settings/regions" component={RegionsPage} />
         
         <Route component={NotFound} />
       </Switch>
