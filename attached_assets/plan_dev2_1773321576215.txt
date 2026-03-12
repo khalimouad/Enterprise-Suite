@@ -1,0 +1,3191 @@
+erDiagram
+    COMPANY {
+        int company_id PK
+        string company_name
+        string tax_id "ICE Number"
+        string rc_number "Trade Register"
+        string cnss_number "Social Security"
+        string address
+        string city
+        string region
+        string postal_code
+        string phone
+        string email
+        date creation_date
+        string legal_form "SARL, SA, etc."
+    }
+
+    USER {
+        int user_id PK
+        int company_id FK
+        int department_id FK
+        string username
+        string password
+        string full_name
+        string email
+        string phone
+        int role_id FK
+        bool is_active
+        timestamp last_login
+    }
+
+    ROLE {
+        int role_id PK
+        string role_name
+        string description
+        json permissions
+    }
+
+    DEPARTMENT {
+        int department_id PK
+        int company_id FK
+        string department_name
+        string manager_id FK
+        string description
+        bool is_active
+    }
+
+    CUSTOMER {
+        int customer_id PK
+        int company_id FK
+        string customer_name
+        string ice_number "Tax ID"
+        string contact_person
+        string email
+        string phone
+        string address
+        string city
+        string payment_terms
+        decimal credit_limit
+        string customer_category
+        bool is_active
+    }
+
+    VENDOR {
+        int vendor_id PK
+        int company_id FK
+        string vendor_name
+        string ice_number "Tax ID"
+        string contact_person
+        string email
+        string phone
+        string address
+        string city
+        string payment_terms
+        string vendor_category
+        bool is_active
+    }
+
+    PRODUCT {
+        int product_id PK
+        int company_id FK
+        string product_code
+        string product_name
+        string description
+        int category_id FK
+        int uom_id FK
+        decimal selling_price
+        decimal purchase_price
+        decimal vat_rate "Standard 20%, 14%, 10%, 7%"
+        decimal stock_quantity
+        string barcode
+        bool is_active
+        bool is_service
+    }
+
+    PRODUCT_CATEGORY {
+        int category_id PK
+        int company_id FK
+        string category_name
+        string description
+        int parent_category_id FK
+    }
+
+    UOM {
+        int uom_id PK
+        string uom_name "kg, unit, meter, etc."
+        string abbreviation
+    }
+
+    SALES_ORDER {
+        int order_id PK
+        int company_id FK
+        int customer_id FK
+        int user_id FK
+        string order_number
+        date order_date
+        date delivery_date
+        string status "Draft, Confirmed, Delivered, Invoiced"
+        decimal total_amount
+        decimal vat_amount
+        decimal discount
+        decimal net_amount
+        string payment_method
+        string shipping_address
+        string notes
+    }
+
+    SALES_ORDER_LINE {
+        int line_id PK
+        int order_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal vat_rate
+        decimal discount
+        decimal line_total
+        string notes
+    }
+
+    PURCHASE_ORDER {
+        int po_id PK
+        int company_id FK
+        int vendor_id FK
+        int user_id FK
+        string po_number
+        date po_date
+        date expected_date
+        string status "Draft, Confirmed, Received, Invoiced"
+        decimal total_amount
+        decimal vat_amount
+        decimal discount
+        decimal net_amount
+        string payment_terms
+        string notes
+    }
+
+    PURCHASE_ORDER_LINE {
+        int line_id PK
+        int po_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal vat_rate
+        decimal discount
+        decimal line_total
+        string notes
+    }
+
+    INVENTORY_TRANSACTION {
+        int transaction_id PK
+        int company_id FK
+        int product_id FK
+        string transaction_type "Purchase, Sale, Adjustment"
+        decimal quantity
+        date transaction_date
+        int reference_id "PO/SO ID"
+        string reference_type "PO/SO"
+        string notes
+        int warehouse_id FK
+    }
+
+    WAREHOUSE {
+        int warehouse_id PK
+        int company_id FK
+        string warehouse_name
+        string address
+        string city
+        string manager_id FK
+        bool is_active
+    }
+
+    INVOICE {
+        int invoice_id PK
+        int company_id FK
+        string invoice_number
+        date invoice_date
+        date due_date
+        string invoice_type "Customer, Vendor"
+        int reference_id "Customer/Vendor ID"
+        decimal total_amount
+        decimal vat_amount
+        decimal discount
+        decimal net_amount
+        string status "Draft, Confirmed, Paid"
+        int order_id FK "SO/PO ID"
+        string payment_terms
+        string notes
+    }
+
+    INVOICE_LINE {
+        int line_id PK
+        int invoice_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal vat_rate
+        decimal discount
+        decimal line_total
+        string description
+    }
+
+    PAYMENT {
+        int payment_id PK
+        int company_id FK
+        string payment_number
+        date payment_date
+        string payment_type "Customer Receipt, Vendor Payment"
+        int reference_id "Customer/Vendor ID"
+        int invoice_id FK
+        decimal amount
+        string payment_method "Check, Transfer, Cash"
+        string reference_number "Check No, Transfer ID"
+        string bank_account
+        string status "Draft, Validated"
+        string notes
+    }
+
+    ACCOUNTING_ENTRY {
+        int entry_id PK
+        int company_id FK
+        string entry_number
+        date entry_date
+        string entry_type "Invoice, Payment, Manual"
+        int reference_id "Invoice ID, Payment ID"
+        string description
+        bool is_posted
+    }
+
+    ACCOUNT {
+        int account_id PK
+        int company_id FK
+        string account_code "Based on Moroccan Chart of Accounts"
+        string account_name
+        string account_type "Asset, Liability, Equity, Revenue, Expense"
+        int parent_account_id FK
+        bool is_active
+    }
+
+    LEDGER_ENTRY {
+        int ledger_id PK
+        int entry_id FK
+        int account_id FK
+        decimal debit_amount
+        decimal credit_amount
+        string description
+    }
+
+    TAX_DECLARATION {
+        int declaration_id PK
+        int company_id FK
+        string declaration_type "VAT, Corporate Tax, IS"
+        string period "Q1, Q2, Q3, Q4, Annual"
+        int year
+        date submission_date
+        decimal tax_amount
+        string status "Draft, Submitted, Paid"
+        string reference_number
+        string notes
+    }
+
+    EMPLOYEE {
+        int employee_id PK
+        int company_id FK
+        int department_id FK
+        string first_name
+        string last_name
+        string cin "National ID"
+        string cnss_number "Social Security"
+        string cimr_number "Retirement Fund"
+        date birth_date
+        string gender
+        date hire_date
+        string job_title
+        decimal basic_salary
+        string bank_account
+        string address
+        string phone
+        string email
+        bool is_active
+    }
+
+    PAYROLL {
+        int payroll_id PK
+        int company_id FK
+        int employee_id FK
+        string payroll_period "Month-Year"
+        date payment_date
+        decimal gross_salary
+        decimal ir_tax "Income Tax"
+        decimal cnss_employee "Employee CNSS Contribution"
+        decimal cnss_employer "Employer CNSS Contribution"
+        decimal amo_contribution "Health Insurance"
+        decimal cimr_employee "Employee Retirement Contribution"
+        decimal cimr_employer "Employer Retirement Contribution"
+        decimal net_salary
+        string status "Draft, Validated, Paid"
+    }
+    
+    FISCAL_YEAR {
+        int fiscal_year_id PK
+        int company_id FK
+        date start_date
+        date end_date
+        bool is_closed
+        string status "Open, Closed"
+    }
+
+    AUDIT_LOG {
+        int log_id PK
+        int company_id FK
+        int user_id FK
+        timestamp log_time
+        string action_type "Create, Update, Delete"
+        string module "Sales, Purchase, Inventory, etc."
+        int record_id
+        json old_values
+        json new_values
+        string ip_address
+    }
+
+    COMPANY ||--o{ USER : employs
+    COMPANY ||--o{ DEPARTMENT : has
+    COMPANY ||--o{ CUSTOMER : serves
+    COMPANY ||--o{ VENDOR : buys_from
+    COMPANY ||--o{ PRODUCT : offers
+    COMPANY ||--o{ SALES_ORDER : generates
+    COMPANY ||--o{ PURCHASE_ORDER : issues
+    COMPANY ||--o{ INVOICE : creates
+    COMPANY ||--o{ PAYMENT : processes
+    COMPANY ||--o{ ACCOUNTING_ENTRY : records
+    COMPANY ||--o{ ACCOUNT : maintains
+    COMPANY ||--o{ TAX_DECLARATION : submits
+    COMPANY ||--o{ EMPLOYEE : employs
+    COMPANY ||--o{ PAYROLL : processes
+    COMPANY ||--o{ FISCAL_YEAR : defines
+    COMPANY ||--o{ AUDIT_LOG : tracks
+    COMPANY ||--o{ WAREHOUSE : operates
+    COMPANY ||--o{ INVENTORY_TRANSACTION : records
+
+    USER }o--|| ROLE : has
+    USER }o--|| DEPARTMENT : belongs_to
+    
+    DEPARTMENT }o--|| USER : managed_by
+
+    PRODUCT_CATEGORY ||--o{ PRODUCT : categorizes
+    PRODUCT_CATEGORY }o--o{ PRODUCT_CATEGORY : has_subcategories
+    
+    UOM ||--o{ PRODUCT : measures
+    
+    CUSTOMER ||--o{ SALES_ORDER : places
+    USER ||--o{ SALES_ORDER : creates
+    SALES_ORDER ||--o{ SALES_ORDER_LINE : contains
+    PRODUCT ||--o{ SALES_ORDER_LINE : included_in
+    
+    VENDOR ||--o{ PURCHASE_ORDER : receives
+    USER ||--o{ PURCHASE_ORDER : creates
+    PURCHASE_ORDER ||--o{ PURCHASE_ORDER_LINE : contains
+    PRODUCT ||--o{ PURCHASE_ORDER_LINE : included_in
+    
+    PRODUCT ||--o{ INVENTORY_TRANSACTION : involved_in
+    WAREHOUSE ||--o{ INVENTORY_TRANSACTION : occurs_in
+    
+    SALES_ORDER ||--o{ INVOICE : generates
+    PURCHASE_ORDER ||--o{ INVOICE : generates
+    INVOICE ||--o{ INVOICE_LINE : contains
+    PRODUCT ||--o{ INVOICE_LINE : included_in
+    
+    INVOICE ||--o{ PAYMENT : settles
+    
+    ACCOUNTING_ENTRY ||--o{ LEDGER_ENTRY : contains
+    ACCOUNT ||--o{ LEDGER_ENTRY : posted_to
+    
+    DEPARTMENT ||--o{ EMPLOYEE : employs
+    EMPLOYEE ||--o{ PAYROLL : receives
+    
+    WAREHOUSE }o--|| USER : managed_by
+
+erDiagram
+    VAT_TRACKING {
+        int tracking_id PK
+        int company_id FK
+        int invoice_id FK
+        date invoice_date
+        string invoice_type "Sales/Purchase"
+        int invoice_line_id FK
+        decimal base_amount "Pre-tax amount"
+        decimal vat_rate
+        int vat_category_id FK
+        decimal vat_amount
+        string vat_status "Collected/Deductible"
+        bool is_reported
+        int declaration_id FK "Once reported"
+        string declaration_period "Month-Year"
+        bool is_deductible "For purchase VAT"
+        string non_deduction_reason "If applicable"
+    }
+    
+    VAT_ADJUSTMENT {
+        int adjustment_id PK
+        int company_id FK
+        date adjustment_date
+        string adjustment_type "Credit Note, Additional Tax, Other"
+        int original_invoice_id FK
+        decimal adjustment_amount
+        string reason
+        bool is_reported
+        int declaration_id FK
+        string notes
+    }
+    
+    VAT_CREDIT {
+        int credit_id PK
+        int company_id FK
+        date credit_date
+        decimal credit_amount
+        string origin "Prior period, Refund request"
+        string credit_status "Pending, Approved, Refunded, Applied"
+        int applied_to_declaration_id FK
+        date refund_request_date
+        date refund_approval_date
+        string refund_reference
+        string notes
+    }
+    
+    VAT_PAYMENT {
+        int payment_id PK
+        int company_id FK
+        int declaration_id FK
+        date payment_date
+        decimal payment_amount
+        string payment_method "Bank Transfer, Online"
+        string payment_reference
+        string bank_account
+        bool is_confirmed
+        string notes
+    }
+    
+    VAT_DECLARATION_LINE {
+        int line_id PK
+        int declaration_id FK
+        string line_type "Sales 20%, Purchases 14%, etc."
+        decimal base_amount
+        decimal vat_amount
+        int vat_category_id FK
+        string notes
+    }
+
+    COMPANY ||--o{ VAT_TRACKING : records
+    COMPANY ||--o{ VAT_ADJUSTMENT : processes
+    COMPANY ||--o{ VAT_CREDIT : maintains
+    COMPANY ||--o{ VAT_PAYMENT : makes
+    
+    INVOICE ||--o{ VAT_TRACKING : generates
+    INVOICE_LINE ||--o{ VAT_TRACKING : detailed_in
+    VAT_CATEGORY ||--o{ VAT_TRACKING : classifies
+    
+    TAX_DECLARATION ||--o{ VAT_DECLARATION_LINE : includes
+    TAX_DECLARATION ||--o{ VAT_TRACKING : reports
+    TAX_DECLARATION ||--o{ VAT_ADJUSTMENT : includes
+    TAX_DECLARATION ||--o{ VAT_PAYMENT : settled_by
+    TAX_DECLARATION ||--o{ VAT_CREDIT : applies
+    
+    VAT_CATEGORY ||--o{ VAT_DECLARATION_LINE : categorizes
+
+erDiagram
+    COMPANY_TAX_PROFILE {
+        int profile_id PK
+        int company_id FK
+        string fiscal_identifier "ICE"
+        string tax_regime "Normal, Simplified"
+        string company_type "SA, SARL, SARL AU, etc."
+        bool is_exporter
+        bool is_in_free_zone
+        string free_zone_name
+        bool has_investment_agreement
+        date agreement_date
+        string agreement_ref
+        bool has_tax_exemptions
+        bool has_cfc_status "Casablanca Finance City"
+        string region_code "For regional incentives"
+        date incorporation_date
+        date fiscal_year_start
+        bool is_subject_to_is "Corporate Tax"
+        bool is_subject_to_ir "Income Tax for individuals"
+        bool is_subject_to_tva "VAT"
+        bool is_subject_to_tp "Professional Tax"
+        string tax_correspondence_address
+    }
+    
+    CORPORATE_TAX {
+        int tax_id PK
+        int company_id FK
+        int fiscal_year_id FK
+        string tax_type "IS - Corporate Tax"
+        decimal standard_rate "31% standard"
+        decimal applied_rate "Actual rate after incentives"
+        decimal progressive_rate_bracket "For progressive application"
+        decimal minimum_contribution "Cotisation minimale"
+        decimal taxable_profit
+        decimal tax_due
+        decimal paid_installments
+        decimal remaining_balance
+        bool is_exempt
+        string exemption_reason
+        decimal export_portion "% of export business"
+        bool is_accelerated_depreciation
+        bool has_tax_loss_carryforward
+        decimal loss_carryforward_amount
+        int carryforward_years_remaining
+    }
+    
+    TAX_INCENTIVE {
+        int incentive_id PK
+        int company_id FK
+        string incentive_type "Export, Industrial, Agricultural, etc."
+        string incentive_description
+        decimal rate_reduction "% reduction"
+        date start_date
+        date end_date
+        string legal_reference
+        string region "If regional"
+        bool is_active
+        string application_status
+        string documentation_reference
+    }
+    
+    LOCAL_TAX {
+        int local_tax_id PK
+        int company_id FK
+        string tax_type "Professional Tax, Urban Tax, etc."
+        int fiscal_year
+        decimal tax_base
+        decimal tax_rate
+        decimal tax_amount
+        date payment_deadline
+        date payment_date
+        string payment_reference
+        string status "Pending, Paid, Disputed"
+        string municipality
+        string notes
+    }
+    
+    WITHHOLDING_TAX {
+        int withholding_id PK
+        int company_id FK
+        string tax_type "Dividend, Interest, Service"
+        date withholding_date
+        int payment_id FK
+        int vendor_id FK "For services"
+        decimal gross_amount
+        decimal withholding_rate
+        decimal withheld_amount
+        date remittance_date
+        string remittance_reference
+        bool is_treaty_rate "For international"
+        string country_of_recipient "For international"
+        string treaty_reference "For international"
+    }
+    
+    EXPORT_INCENTIVE {
+        int export_inc_id PK
+        int company_id FK
+        string incentive_type "IS Reduction, VAT Exemption"
+        decimal export_turnover
+        decimal total_turnover
+        decimal export_percentage
+        decimal tax_benefit_amount
+        int fiscal_year_id FK
+        string qualification_status
+        string notes
+    }
+    
+    FREE_ZONE_BENEFIT {
+        int benefit_id PK
+        int company_id FK
+        string free_zone_name
+        string benefit_type "IS Exemption, VAT Exemption, etc."
+        date start_date
+        date transition_date "End of exemption period"
+        string current_phase "Full exemption, Reduced rate, etc."
+        decimal applicable_rate
+        string status
+    }
+    
+    INVESTMENT_AGREEMENT {
+        int agreement_id PK
+        int company_id FK
+        string agreement_reference
+        date signature_date
+        decimal investment_amount
+        string investment_sector
+        string investment_region
+        int jobs_created_commitment
+        int jobs_created_actual
+        string benefits_list "JSON array of benefits"
+        date start_date
+        date end_date
+        string status "Active, Completed, Cancelled"
+        string monitoring_notes
+    }
+    
+    VAT_REFUND {
+        int refund_id PK
+        int company_id FK
+        string refund_type "Investment, Export, Offset"
+        decimal refund_amount
+        date application_date
+        date approval_date
+        string status "Pending, Approved, Rejected, Paid"
+        string application_reference
+        date payment_date
+        string payment_reference
+        string rejection_reason
+        string notes
+    }
+    
+    STAMP_DUTY {
+        int duty_id PK
+        int company_id FK
+        string document_type "Legal Act, Registration"
+        date document_date
+        string document_reference
+        decimal document_value "For ad valorem duties"
+        decimal duty_amount
+        date payment_date
+        string payment_reference
+        string notes
+    }
+
+    COMPANY ||--o{ COMPANY_TAX_PROFILE : maintains
+    COMPANY ||--o{ CORPORATE_TAX : pays
+    COMPANY ||--o{ TAX_INCENTIVE : benefits_from
+    COMPANY ||--o{ LOCAL_TAX : subject_to
+    COMPANY ||--o{ WITHHOLDING_TAX : withholds
+    COMPANY ||--o{ EXPORT_INCENTIVE : qualifies_for
+    COMPANY ||--o{ FREE_ZONE_BENEFIT : entitled_to
+    COMPANY ||--o{ INVESTMENT_AGREEMENT : enters_into
+    COMPANY ||--o{ VAT_REFUND : claims
+    COMPANY ||--o{ STAMP_DUTY : pays
+
+erDiagram
+    CORPORATE_TAX_SETTINGS {
+        int settings_id PK
+        int company_id FK
+        int fiscal_year_id FK
+        bool use_progressive_rates "True for 2025 law"
+        decimal high_bracket_threshold "1,000,000 MAD in 2025"
+        decimal high_bracket_rate "35% in 2025"
+        decimal standard_rate "30% in 2025"
+        decimal informal_integration_rate "Based on integration year"
+        decimal iaz_rate "Industrial Acceleration Zone - 15%"
+        decimal minimum_contribution_rate "0.50% in 2025"
+        decimal minimum_contribution_floor "3,000 MAD in 2025"
+        json special_rates "Other industry-specific rates"
+        bool green_investment_incentives "Enabled/disabled"
+        int loss_carryover_years "Standard or extended for green"
+        bool is_insurance_operation "For standardized tax treatment"
+    }
+    
+    ELECTRONIC_INVOICE {
+        int invoice_id PK
+        int original_invoice_id FK "Link to regular invoice"
+        string e_invoice_uuid "Unique identifier"
+        string e_invoice_status "Draft, Submitted, Accepted, Rejected"
+        datetime submission_timestamp
+        datetime acceptance_timestamp
+        string submission_reference
+        string digital_signature
+        json validation_results
+        bool complies_with_schema
+        datetime created_at
+        datetime last_updated
+        string error_messages
+        string correction_reference "If replacing a rejected invoice"
+    }
+    
+    VAT_RATE_HISTORY {
+        int history_id PK
+        int vat_category_id FK
+        decimal rate_value
+        date effective_from
+        date effective_to
+        string legal_reference "Finance law article"
+        string rate_type "Standard, Reduced, Special"
+        string notes
+    }
+    
+    GREEN_INVESTMENT {
+        int investment_id PK
+        int company_id FK
+        string investment_type "Solar, EV, Green Hydrogen, etc."
+        decimal investment_amount
+        date investment_date
+        string asset_description
+        int asset_id FK
+        decimal tax_incentive_value
+        string incentive_type "Accelerated Depreciation, VAT Exemption"
+        decimal carbon_reduction_estimate "For reporting"
+        bool validated_by_authority
+        string validation_reference
+        date validation_date
+    }
+    
+    DIGITAL_PAYMENT {
+        int payment_id PK
+        int base_payment_id FK "Link to regular payment"
+        string payment_method "Bank Transfer, Mobile Payment, etc."
+        string digital_reference
+        datetime transaction_timestamp
+        string provider "Bank, Payment Institution"
+        bool complies_with_digital_requirements
+        string compliance_status
+        string non_compliance_reason
+    }
+    
+    TAX_DECLARATION_2025 {
+        int declaration_id PK
+        int company_id FK
+        string declaration_type "IS, IR, VAT, TP"
+        string period_type "Monthly, Quarterly, Annual"
+        string specific_period
+        int year "2025"
+        datetime submission_timestamp
+        string simpl_reference
+        string declaration_status "Draft, Submitted, Validated, Rejected"
+        bool is_pre_filled "From tax authority data"
+        json pre_filled_data_source
+        decimal total_tax_due
+        decimal penalties_and_surcharges
+        decimal total_payable
+        string payment_status
+        string electronic_receipt_reference
+    }
+    
+    STOCK_OPTION_PLAN {
+        int plan_id PK
+        int company_id FK
+        string plan_name
+        date issue_date
+        int employee_id FK
+        int number_of_options
+        decimal strike_price
+        date exercise_date
+        date sale_date
+        decimal gain_amount
+        decimal taxable_amount "50% reduction for 5+ years"
+        string taxation_status
+        decimal tax_withheld
+        bool is_reported
+        int tax_declaration_id FK
+    }
+    
+    CARBON_FOOTPRINT {
+        int footprint_id PK
+        int company_id FK
+        int fiscal_year_id FK
+        decimal total_emissions_tons "CO2 equivalent"
+        decimal emissions_by_source_json "JSON breakdown"
+        decimal carbon_tax_liability
+        decimal carbon_credits
+        decimal net_tax_liability
+        string calculation_methodology
+        bool third_party_verified
+        string verification_reference
+        decimal reduction_target_percent
+        string reduction_initiatives "JSON list"
+    }
+    
+    COMPANY ||--o{ CORPORATE_TAX_SETTINGS : configures
+    INVOICE ||--o{ ELECTRONIC_INVOICE : has_electronic_version
+    VAT_CATEGORY ||--o{ VAT_RATE_HISTORY : tracks_changes
+    COMPANY ||--o{ GREEN_INVESTMENT : makes
+    PAYMENT ||--o{ DIGITAL_PAYMENT : has_digital_confirmation
+    COMPANY ||--o{ TAX_DECLARATION_2025 : files
+    COMPANY ||--o{ STOCK_OPTION_PLAN : offers
+    EMPLOYEE ||--o{ STOCK_OPTION_PLAN : receives
+    COMPANY ||--o{ CARBON_FOOTPRINT : measures
+
+classDiagram
+    class Company {
+        +int company_id
+        +string company_name
+        +string tax_id
+        +string rc_number
+        +string cnss_number
+        +bool is_sme
+        +bool has_r_and_d
+        +bool is_in_free_zone
+        +bool is_exporter
+        +bool has_foreign_assets
+        +bool is_agricultural
+        +date fiscal_year_start
+        +string regionCode
+        +configureTaxSettings()
+        +calculateTaxObligations()
+    }
+
+    class FinanceLawSettings {
+        +int settings_id
+        +int fiscal_year
+        +string law_reference
+        +date effective_from
+        +date effective_to
+        +bool is_active
+        +json rate_structure
+        +updateRates()
+        +applyToCompany()
+    }
+
+    class TaxDeclaration {
+        +int declaration_id
+        +int company_id
+        +string declaration_type
+        +string period
+        +int year
+        +date submission_deadline
+        +date submission_date
+        +string status
+        +decimal total_amount
+        +string simpl_reference
+        +bool is_electronic
+        +generateDeclaration()
+        +submitDeclaration()
+        +trackStatus()
+    }
+
+    class Invoice {
+        +int invoice_id
+        +int company_id
+        +string invoice_number
+        +date invoice_date
+        +string type
+        +decimal total_amount
+        +decimal vat_amount
+        +bool has_electronic_version
+        +string e_invoice_reference
+        +generateElectronicVersion()
+        +validateCompliance()
+    }
+
+    class ElectronicInvoice {
+        +int e_invoice_id
+        +int invoice_id
+        +string uuid
+        +string status
+        +datetime submission_timestamp
+        +string digital_signature
+        +bool is_validated
+        +validateStructure()
+        +submitToAuthority()
+        +trackStatus()
+    }
+
+    class VATTracking {
+        +int tracking_id
+        +int company_id
+        +int invoice_id
+        +string vat_type
+        +decimal base_amount
+        +decimal vat_rate
+        +decimal vat_amount
+        +bool is_deductible
+        +int declaration_id
+        +calculateVAT()
+        +assignToDeclaration()
+    }
+
+    class ForeignAssetDeclaration {
+        +int declaration_id
+        +int company_id
+        +string asset_type
+        +string location
+        +decimal asset_value
+        +decimal fcr_contribution
+        +date declaration_date
+        +string status
+        +string certification_reference
+        +calculateContribution()
+        +generateDocumentation()
+    }
+
+    class RDExpense {
+        +int expense_id
+        +int company_id
+        +string project_name
+        +string expense_type
+        +decimal amount
+        +date expense_date
+        +bool is_certified
+        +string certification_reference
+        +decimal tax_credit_value
+        +calculateTaxCredit()
+        +trackCertification()
+    }
+
+    class DigitalService {
+        +int service_id
+        +int company_id
+        +string service_type
+        +decimal revenue
+        +bool is_subject_to_dst
+        +decimal dst_rate
+        +decimal dst_amount
+        +date reporting_period
+        +calculateDST()
+        +includeInDeclaration()
+    }
+
+    class SocialContribution {
+        +int contribution_id
+        +int company_id
+        +int employee_id
+        +string contribution_type
+        +date period
+        +decimal base_salary
+        +decimal employee_amount
+        +decimal employer_amount
+        +bool is_reported
+        +int declaration_id
+        +calculateContributions()
+        +generateDeclaration()
+    }
+
+    class PropertyTransaction {
+        +int transaction_id
+        +int company_id
+        +string property_type
+        +date transaction_date
+        +decimal property_value
+        +decimal transfer_tax
+        +decimal registration_fee
+        +bool is_exempt
+        +string exemption_reason
+        +calculateTaxes()
+        +generateDocumentation()
+    }
+
+    class AgriculturalIncome {
+        +int income_id
+        +int company_id
+        +decimal turnover
+        +string activity_type
+        +bool is_exempt
+        +decimal taxable_percentage
+        +decimal tax_due
+        +int tax_year
+        +calculateTaxDue()
+        +applyExemptions()
+    }
+
+    class CorporateTax {
+        +int tax_id
+        +int company_id
+        +int fiscal_year
+        +decimal profit
+        +bool use_progressive_rate
+        +decimal standard_rate_amount
+        +decimal higher_rate_amount
+        +decimal total_due
+        +decimal minimum_contribution
+        +decimal installments_paid
+        +decimal final_payment
+        +applyProgressiveRates()
+        +calculateMinimumContribution()
+    }
+
+    class TaxIncentive {
+        +int incentive_id
+        +int company_id
+        +string incentive_type
+        +decimal benefit_value
+        +date start_date
+        +date end_date
+        +string qualifying_criteria
+        +bool is_approved
+        +string approval_reference
+        +calculateBenefit()
+        +validateEligibility()
+    }
+
+    class DigitalPayment {
+        +int payment_id
+        +int base_payment_id
+        +string method
+        +datetime timestamp
+        +string reference
+        +bool is_compliant
+        +validateCompliance()
+        +generateReceipt()
+    }
+
+    class StockOptionPlan {
+        +int plan_id
+        +int company_id
+        +int employee_id
+        +date grant_date
+        +date exercise_date
+        +date sale_date
+        +decimal strike_price
+        +decimal market_value
+        +decimal taxable_gain
+        +calculateTaxableGain()
+        +applyTaxTreatment()
+    }
+
+    Company "1" -- "*" FinanceLawSettings : applies
+    Company "1" -- "*" TaxDeclaration : submits
+    Company "1" -- "*" Invoice : issues
+    Invoice "1" -- "0..1" ElectronicInvoice : has
+    Company "1" -- "*" VATTracking : tracks
+    Company "1" -- "*" ForeignAssetDeclaration : declares
+    Company "1" -- "*" RDExpense : reports
+    Company "1" -- "*" DigitalService : offers
+    Company "1" -- "*" SocialContribution : pays
+    Company "1" -- "*" PropertyTransaction : executes
+    Company "1" -- "*" AgriculturalIncome : reports
+    Company "1" -- "*" CorporateTax : calculates
+    Company "1" -- "*" TaxIncentive : benefits_from
+    Invoice "1" -- "*" DigitalPayment : settled_by
+    Company "1" -- "*" StockOptionPlan : offers
+
+graph TB
+    subgraph CGNC["Moroccan Chart of Accounts (CGNC)"]
+        direction TB
+        
+        class1["Class 1: Financing Accounts<br>(Comptes de Financement)"]
+        class2["Class 2: Fixed Assets Accounts<br>(Comptes d'Actif Immobilisé)"]
+        class3["Class 3: Inventory Accounts<br>(Comptes de Stocks)"]
+        class4["Class 4: Current Asset/Liability Accounts<br>(Comptes de Tiers)"]
+        class5["Class 5: Financial Accounts<br>(Comptes Financiers)"]
+        class6["Class 6: Expense Accounts<br>(Comptes de Charges)"]
+        class7["Class 7: Revenue Accounts<br>(Comptes de Produits)"]
+        class8["Class 8: Special Accounts<br>(Comptes de Résultats)"]
+        class9["Class 9: Analytical Accounts<br>(Comptabilité Analytique)"]
+        
+        subgraph Class1Detail["Class 1 Breakdown"]
+            direction TB
+            c11["11: Equity<br>(Capital Propre)"]
+            c13["13: Financing Loans<br>(Dettes de Financement)"]
+            c14["14: Regulatory Provisions<br>(Provisions Réglementées)"]
+            c15["15: Long-term Provisions<br>(Provisions Durables pour Risques et Charges)"]
+        end
+        
+        subgraph Class2Detail["Class 2 Breakdown"]
+            direction TB
+            c21["21: Intangible Assets<br>(Immobilisations en Non-valeurs)"]
+            c22["22: Intangible Fixed Assets<br>(Immobilisations Incorporelles)"]
+            c23["23: Tangible Fixed Assets<br>(Immobilisations Corporelles)"]
+            c24-25["24/25: Long-term Investments<br>(Immobilisations Financières)"]
+            c27["27: Depreciation<br>(Amortissements)"]
+            c28["28: Fixed Asset Provisions<br>(Provisions pour Dépréciation)"]
+            c29["29: Impairment Losses<br>(Provisions pour Dépréciation)"]
+        end
+        
+        subgraph Class3Detail["Class 3 Breakdown"]
+            direction TB
+            c31["31: Raw Materials<br>(Matières et Fournitures)"]
+            c32["32: Consumables<br>(Matières et Fournitures Consommables)"]
+            c33["33: Products in Process<br>(Produits en Cours)"]
+            c34["34: Services in Process<br>(Services en Cours)"]
+            c35["35: Finished Products<br>(Produits Finis)"]
+            c37["37: Inventory in Transit<br>(Stocks en Cours de Route)"]
+            c38["38: Purchased Goods<br>(Achats)"]
+            c39["39: Inventory Provisions<br>(Provisions pour Dépréciation des Stocks)"]
+        end
+        
+        subgraph Class4Detail["Class 4 Breakdown"]
+            direction TB
+            c41["41: Accounts Receivable<br>(Créances)"]
+            c44["44: Accounts Payable<br>(Dettes)"]
+            c45["45: Provisions for Current Liabilities<br>(Provisions pour Risques et Charges)"]
+            c47["47: Accrued/Deferred Income and Expenses<br>(Comptes de Régularisation)"]
+            c48["48: Provisions for Current Assets<br>(Provisions pour Dépréciation)"]
+        end
+        
+        subgraph Class5Detail["Class 5 Breakdown"]
+            direction TB
+            c51["51: Cash & Equivalents<br>(Trésorerie - Actif)"]
+            c55["55: Short-term Financing<br>(Trésorerie - Passif)"]
+            c59["59: Provisions<br>(Provisions pour Dépréciation)"]
+        end
+        
+        subgraph Class6Detail["Class 6 Breakdown"]
+            direction TB
+            c61["61: Operating Expenses<br>(Charges d'Exploitation)"]
+            c63["63: Taxes<br>(Impôts, Taxes et Charges Assimilées)"]
+            c65["65: Personnel Expenses<br>(Charges de Personnel)"]
+            c66["66: Other Operating Expenses<br>(Autres Charges d'Exploitation)"]
+            c67["67: Financial Expenses<br>(Charges Financières)"]
+            c68["68: Non-current Expenses<br>(Charges Non Courantes)"]
+            c69["69: Income Tax<br>(Impôts sur les Résultats)"]
+        end
+        
+        subgraph Class7Detail["Class 7 Breakdown"]
+            direction TB
+            c71["71: Sales of Goods and Services<br>(Produits d'Exploitation)"]
+            c73["73: Operating Revenues<br>(Produits d'Exploitation)"]
+            c75["75: Other Operating Revenues<br>(Autres Produits d'Exploitation)"]
+            c77["77: Financial Income<br>(Produits Financiers)"]
+            c78["78: Non-current Income<br>(Produits Non Courants)"]
+        end
+        
+        subgraph Class8Detail["Class 8 Breakdown"]
+            direction TB
+            c81["81: Operating Results<br>(Résultat d'Exploitation)"]
+            c83["83: Financial Results<br>(Résultat Financier)"]
+            c84["84: Current Results<br>(Résultat Courant)"]
+            c85["85: Non-current Results<br>(Résultat Non Courant)"]
+            c86["86: Income Tax<br>(Impôts sur les Résultats)"]
+            c88["88: Results Summary<br>(Résultat après Impôts)"]
+        end
+        
+        class1 --> Class1Detail
+        class2 --> Class2Detail
+        class3 --> Class3Detail
+        class4 --> Class4Detail
+        class5 --> Class5Detail
+        class6 --> Class6Detail
+        class7 --> Class7Detail
+        class8 --> Class8Detail
+    end
+    
+    subgraph FinancialStatements["Financial Reporting Structure"]
+        direction TB
+        
+        bs["Balance Sheet<br>(Bilan)"]
+        is["Income Statement<br>(CPC - Compte de Produits et Charges)"]
+        cfs["Cash Flow Statement<br>(Tableau des Flux de Trésorerie)"]
+        sce["Statement of Changes in Equity<br>(Tableau des Variations des Capitaux Propres)"]
+        etic["ETIC<br>(État des Informations Complémentaires)"]
+        
+        subgraph BalanceSheetStructure["Balance Sheet Components"]
+            direction TB
+            bsAssets["Assets Side<br>- Fixed Assets (Class 2)<br>- Current Assets (Class 3 & 4)<br>- Treasury Assets (Class 5)"]
+            bsLiabilities["Liabilities Side<br>- Equity (Class 1)<br>- Long-term Liabilities (Class 1)<br>- Current Liabilities (Class 4)<br>- Treasury Liabilities (Class 5)"]
+        end
+        
+        subgraph IncomeStatementStructure["Income Statement Components"]
+            direction TB
+            isRevenues["Revenues<br>- Operating (Class 7)<br>- Financial (Class 7)<br>- Non-current (Class 7)"]
+            isExpenses["Expenses<br>- Operating (Class 6)<br>- Financial (Class 6)<br>- Non-current (Class 6)<br>- Income Tax (Class 6)"]
+            isResults["Results<br>- Operating<br>- Financial<br>- Current<br>- Non-current<br>- Net"]
+        end
+        
+        bs --> BalanceSheetStructure
+        is --> IncomeStatementStructure
+    end
+    
+    CGNC -.-> FinancialStatements
+
+{
+  "accountingSystem": {
+    "name": "Code Général de Normalisation Comptable (CGNC)",
+    "country": "Morocco",
+    "regulation": "Loi n° 9-88 relative aux obligations comptables",
+    "mainFeatures": [
+      "Standard chart of accounts with 9 classes",
+      "Double-entry accounting system",
+      "Accrual basis accounting",
+      "Periodicity principle (fiscal year)",
+      "Five required financial statements"
+    ]
+  },
+  
+  "chartOfAccounts": {
+    "class1": {
+      "code": "1",
+      "name": "Financing Accounts",
+      "arabicName": "حسابات التمويل",
+      "description": "Permanent financing accounts (equity and long-term debt)",
+      "accounts": [
+        {"code": "11", "name": "Equity and Similar Accounts", "type": "liability"},
+        {"code": "111", "name": "Share Capital or Personal Assets", "type": "liability"},
+        {"code": "1111", "name": "Share Capital", "type": "liability"},
+        {"code": "1119", "name": "Shareholders, Uncalled Capital", "type": "asset"},
+        {"code": "112", "name": "Share Premium", "type": "liability"},
+        {"code": "113", "name": "Revaluation Reserve", "type": "liability"},
+        {"code": "114", "name": "Legal Reserve", "type": "liability"},
+        {"code": "115", "name": "Other Reserves", "type": "liability"},
+        {"code": "116", "name": "Retained Earnings", "type": "liability"},
+        {"code": "118", "name": "Net Income Pending Allocation", "type": "liability"},
+        {"code": "119", "name": "Net Loss Pending Allocation", "type": "asset"},
+        {"code": "13", "name": "Long-term Financing", "type": "liability"},
+        {"code": "131", "name": "Bond Issues", "type": "liability"},
+        {"code": "132", "name": "Other Long-term Debt", "type": "liability"},
+        {"code": "135", "name": "Advances from the State", "type": "liability"},
+        {"code": "14", "name": "Regulatory Provisions", "type": "liability"},
+        {"code": "15", "name": "Provisions for Risks and Charges", "type": "liability"}
+      ]
+    },
+    
+    "class2": {
+      "code": "2",
+      "name": "Fixed Asset Accounts",
+      "arabicName": "حسابات الأصول الثابتة",
+      "description": "All fixed assets (tangible, intangible, financial) and related depreciation/provisions",
+      "accounts": [
+        {"code": "21", "name": "Preliminary Expenses", "type": "asset"},
+        {"code": "211", "name": "Formation Expenses", "type": "asset"},
+        {"code": "212", "name": "Charges to be Distributed", "type": "asset"},
+        {"code": "213", "name": "Bond Redemption Premiums", "type": "asset"},
+        {"code": "22", "name": "Intangible Fixed Assets", "type": "asset"},
+        {"code": "221", "name": "Research and Development", "type": "asset"},
+        {"code": "222", "name": "Patents, Trademarks, and Similar Rights", "type": "asset"},
+        {"code": "223", "name": "Goodwill", "type": "asset"},
+        {"code": "228", "name": "Other Intangible Assets", "type": "asset"},
+        {"code": "23", "name": "Tangible Fixed Assets", "type": "asset"},
+        {"code": "231", "name": "Land", "type": "asset"},
+        {"code": "232", "name": "Buildings", "type": "asset"},
+        {"code": "233", "name": "Technical Installations, Equipment and Tools", "type": "asset"},
+        {"code": "234", "name": "Transportation Equipment", "type": "asset"},
+        {"code": "235", "name": "Office Equipment, Furniture", "type": "asset"},
+        {"code": "238", "name": "Other Tangible Fixed Assets", "type": "asset"},
+        {"code": "239", "name": "Tangible Assets Under Construction", "type": "asset"},
+        {"code": "24/25", "name": "Financial Fixed Assets", "type": "asset"},
+        {"code": "241", "name": "Long-term Loans", "type": "asset"},
+        {"code": "248", "name": "Other Long-term Receivables", "type": "asset"},
+        {"code": "251", "name": "Equity Investments", "type": "asset"},
+        {"code": "258", "name": "Other Financial Investments", "type": "asset"},
+        {"code": "27", "name": "Depreciation of Fixed Assets", "type": "contra-asset"},
+        {"code": "271", "name": "Depreciation of Preliminary Expenses", "type": "contra-asset"},
+        {"code": "272", "name": "Depreciation of Intangible Assets", "type": "contra-asset"},
+        {"code": "273", "name": "Depreciation of Tangible Assets", "type": "contra-asset"},
+        {"code": "28", "name": "Provisions for Depreciation of Fixed Assets", "type": "contra-asset"},
+        {"code": "29", "name": "Provisions for Financial Assets", "type": "contra-asset"}
+      ]
+    },
+    
+    "class3": {
+      "code": "3",
+      "name": "Inventory Accounts",
+      "arabicName": "حسابات المخزون",
+      "description": "All types of inventory and related provisions",
+      "accounts": [
+        {"code": "31", "name": "Raw Materials", "type": "asset"},
+        {"code": "311", "name": "Raw Materials A", "type": "asset"},
+        {"code": "312", "name": "Raw Materials B", "type": "asset"},
+        {"code": "32", "name": "Consumable Materials and Supplies", "type": "asset"},
+        {"code": "321", "name": "Fuels", "type": "asset"},
+        {"code": "322", "name": "Spare Parts", "type": "asset"},
+        {"code": "323", "name": "Packaging Materials", "type": "asset"},
+        {"code": "324", "name": "Office Supplies", "type": "asset"},
+        {"code": "33", "name": "Work in Progress - Goods", "type": "asset"},
+        {"code": "331", "name": "Products in Process", "type": "asset"},
+        {"code": "332", "name": "Semi-finished Products", "type": "asset"},
+        {"code": "34", "name": "Work in Progress - Services", "type": "asset"},
+        {"code": "341", "name": "Studies in Progress", "type": "asset"},
+        {"code": "342", "name": "Services in Progress", "type": "asset"},
+        {"code": "35", "name": "Finished Products", "type": "asset"},
+        {"code": "351", "name": "Finished Products A", "type": "asset"},
+        {"code": "352", "name": "Finished Products B", "type": "asset"},
+        {"code": "37", "name": "Inventory in Transit or with Third Parties", "type": "asset"},
+        {"code": "38", "name": "Goods for Resale", "type": "asset"},
+        {"code": "39", "name": "Provisions for Inventory Depreciation", "type": "contra-asset"}
+      ]
+    },
+    
+    "class4": {
+      "code": "4",
+      "name": "Current Asset/Liability Accounts",
+      "arabicName": "حسابات الغير",
+      "description": "Receivables, payables, accruals, and related provisions",
+      "accounts": [
+        {"code": "41", "name": "Accounts Receivable", "type": "asset"},
+        {"code": "411", "name": "Trade Receivables", "type": "asset"},
+        {"code": "416", "name": "Doubtful Accounts", "type": "asset"},
+        {"code": "417", "name": "Customer Retentions", "type": "asset"},
+        {"code": "418", "name": "Customer Notes Receivable", "type": "asset"},
+        {"code": "419", "name": "Customer Advances", "type": "liability"},
+        {"code": "44", "name": "Accounts Payable", "type": "liability"},
+        {"code": "441", "name": "Trade Payables", "type": "liability"},
+        {"code": "442", "name": "Supplier Fixed Asset Accounts", "type": "liability"},
+        {"code": "443", "name": "Notes Payable", "type": "liability"},
+        {"code": "444", "name": "Unprocessed Invoices", "type": "liability"},
+        {"code": "445", "name": "Tax Payable", "type": "liability"},
+        {"code": "4455", "name": "VAT Payable", "type": "liability"},
+        {"code": "4456", "name": "VAT Deductible", "type": "asset"},
+        {"code": "4458", "name": "VAT to be Regularized", "type": "clearing"},
+        {"code": "446", "name": "Social Security Payable", "type": "liability"},
+        {"code": "447", "name": "Other Payables", "type": "liability"},
+        {"code": "448", "name": "Miscellaneous Creditors", "type": "liability"},
+        {"code": "45", "name": "Provisions for Risks and Charges (Current)", "type": "liability"},
+        {"code": "450", "name": "Provisions for Litigation", "type": "liability"},
+        {"code": "455", "name": "Provisions for Exchange Losses", "type": "liability"},
+        {"code": "47", "name": "Accruals and Deferrals", "type": "mixed"},
+        {"code": "471", "name": "Prepaid Expenses", "type": "asset"},
+        {"code": "473", "name": "Accrued Income", "type": "asset"},
+        {"code": "475", "name": "Accrued Expenses", "type": "liability"},
+        {"code": "477", "name": "Deferred Income", "type": "liability"},
+        {"code": "48", "name": "Provisions for Current Assets Depreciation", "type": "contra-asset"},
+        {"code": "481", "name": "Provisions for Accounts Receivable", "type": "contra-asset"}
+      ]
+    },
+    
+    "class5": {
+      "code": "5",
+      "name": "Financial Accounts",
+      "arabicName": "حسابات مالية",
+      "description": "Cash, banks, short-term investments and loans",
+      "accounts": [
+        {"code": "51", "name": "Cash and Cash Equivalents", "type": "asset"},
+        {"code": "511", "name": "Cash on Hand", "type": "asset"},
+        {"code": "512", "name": "Bank Accounts", "type": "asset"},
+        {"code": "514", "name": "Post Office Accounts", "type": "asset"},
+        {"code": "516", "name": "Cash in Transit", "type": "asset"},
+        {"code": "52", "name": "Short-term Financial Investments", "type": "asset"},
+        {"code": "55", "name": "Short-term Financing", "type": "liability"},
+        {"code": "552", "name": "Bank Credit Lines", "type": "liability"},
+        {"code": "553", "name": "Bank Overdrafts", "type": "liability"},
+        {"code": "58", "name": "Internal Transfers", "type": "clearing"},
+        {"code": "59", "name": "Provisions for Financial Assets Depreciation", "type": "contra-asset"}
+      ]
+    },
+    
+    "class6": {
+      "code": "6",
+      "name": "Expense Accounts",
+      "arabicName": "حسابات التكاليف",
+      "description": "All expenses (operating, financial, non-current)",
+      "accounts": [
+        {"code": "61", "name": "Goods and Materials Consumed", "type": "expense"},
+        {"code": "611", "name": "Cost of Goods Sold", "type": "expense"},
+        {"code": "612", "name": "Raw Materials Consumed", "type": "expense"},
+        {"code": "613/614", "name": "Other Materials and Supplies Consumed", "type": "expense"},
+        {"code": "62", "name": "External Expenses", "type": "expense"},
+        {"code": "621", "name": "Rent and Rental Charges", "type": "expense"},
+        {"code": "622", "name": "Repairs and Maintenance", "type": "expense"},
+        {"code": "623", "name": "Insurance Premiums", "type": "expense"},
+        {"code": "624", "name": "Remuneration of Intermediaries", "type": "expense"},
+        {"code": "625", "name": "Fees", "type": "expense"},
+        {"code": "626", "name": "Transportation and Travel", "type": "expense"},
+        {"code": "627", "name": "Marketing and Public Relations", "type": "expense"},
+        {"code": "628", "name": "Miscellaneous External Expenses", "type": "expense"},
+        {"code": "63", "name": "Taxes and Similar Payments", "type": "expense"},
+        {"code": "631", "name": "Non-recoverable VAT", "type": "expense"},
+        {"code": "633", "name": "Payroll Taxes", "type": "expense"},
+        {"code": "638", "name": "Other Taxes", "type": "expense"},
+        {"code": "65", "name": "Personnel Expenses", "type": "expense"},
+        {"code": "651", "name": "Salaries and Wages", "type": "expense"},
+        {"code": "653", "name": "Social Security Contributions", "type": "expense"},
+        {"code": "656", "name": "Social Welfare Expenses", "type": "expense"},
+        {"code": "66", "name": "Other Operating Expenses", "type": "expense"},
+        {"code": "67", "name": "Financial Expenses", "type": "expense"},
+        {"code": "671", "name": "Interest Expenses", "type": "expense"},
+        {"code": "673", "name": "Foreign Exchange Losses", "type": "expense"},
+        {"code": "675", "name": "Losses on Receivables", "type": "expense"},
+        {"code": "68", "name": "Depreciation, Amortization and Provisions", "type": "expense"},
+        {"code": "681", "name": "Depreciation and Amortization", "type": "expense"},
+        {"code": "685", "name": "Provisions for Risks and Charges", "type": "expense"},
+        {"code": "69", "name": "Income Tax", "type": "expense"},
+        {"code": "697", "name": "Corporate Income Tax", "type": "expense"}
+      ]
+    },
+    
+    "class7": {
+      "code": "7",
+      "name": "Revenue Accounts",
+      "arabicName": "حسابات العائدات",
+      "description": "All revenues (operating, financial, non-current)",
+      "accounts": [
+        {"code": "71", "name": "Sales of Goods and Services", "type": "revenue"},
+        {"code": "711", "name": "Sales of Goods", "type": "revenue"},
+        {"code": "712", "name": "Sales of Finished Products", "type": "revenue"},
+        {"code": "713", "name": "Sales of Services", "type": "revenue"},
+        {"code": "714", "name": "Provision of Services", "type": "revenue"},
+        {"code": "716", "name": "Accessory Revenue", "type": "revenue"},
+        {"code": "718", "name": "Other Product Sales", "type": "revenue"},
+        {"code": "719", "name": "Sales Rebates and Discounts", "type": "contra-revenue"},
+        {"code": "73", "name": "Changes in Inventories", "type": "mixed"},
+        {"code": "731", "name": "Change in Work in Progress", "type": "mixed"},
+        {"code": "732", "name": "Change in Finished Products", "type": "mixed"},
+        {"code": "74", "name": "Operating Subsidies", "type": "revenue"},
+        {"code": "75", "name": "Other Operating Income", "type": "revenue"},
+        {"code": "756", "name": "Reversal of Operating Provisions", "type": "revenue"},
+        {"code": "77", "name": "Financial Income", "type": "revenue"},
+        {"code": "771", "name": "Interest Income", "type": "revenue"},
+        {"code": "773", "name": "Foreign Exchange Gains", "type": "revenue"},
+        {"code": "776", "name": "Reversal of Financial Provisions", "type": "revenue"},
+        {"code": "78", "name": "Non-current Income", "type": "revenue"},
+        {"code": "781", "name": "Income from Disposal of Fixed Assets", "type": "revenue"},
+        {"code": "786", "name": "Reversal of Non-current Provisions", "type": "revenue"}
+      ]
+    },
+    
+    "class8": {
+      "code": "8",
+      "name": "Result Accounts",
+      "arabicName": "حسابات النتائج",
+      "description": "Accounts for determining various levels of results",
+      "accounts": [
+        {"code": "81", "name": "Operating Result", "type": "result"},
+        {"code": "810", "name": "Operating Income", "type": "result"},
+        {"code": "83", "name": "Financial Result", "type": "result"},
+        {"code": "830", "name": "Financial Income", "type": "result"},
+        {"code": "84", "name": "Current Result", "type": "result"},
+        {"code": "840", "name": "Current Income", "type": "result"},
+        {"code": "85", "name": "Non-current Result", "type": "result"},
+        {"code": "850", "name": "Non-current Income", "type": "result"},
+        {"code": "86", "name": "Income Tax", "type": "result"},
+        {"code": "860", "name": "Income Tax", "type": "result"},
+        {"code": "88", "name": "Net Result", "type": "result"},
+        {"code": "880", "name": "Net Income for the Period", "type": "result"}
+      ]
+    },
+    
+    "class9": {
+      "code": "9",
+      "name": "Analytical Accounts",
+      "arabicName": "المحاسبة التحليلية",
+      "description": "Cost accounting (implementation is optional and company-specific)",
+      "accounts": [
+        {"code": "91", "name": "Cost Accounts", "type": "analytical"},
+        {"code": "92", "name": "Analysis by Centers/Departments", "type": "analytical"},
+        {"code": "93", "name": "Analysis by Products", "type": "analytical"},
+        {"code": "94", "name": "Inventory Valuation", "type": "analytical"},
+        {"code": "95", "name": "Cost Variances", "type": "analytical"}
+      ]
+    }
+  },
+  
+  "financialStatements": {
+    "balanceSheet": {
+      "name": "Balance Sheet (Bilan)",
+      "sections": {
+        "assets": [
+          {"name": "Fixed Assets", "accounts": "Class 2 (minus depreciation and provisions)"},
+          {"name": "Current Assets", "accounts": "Class 3 & 4 (minus provisions)"},
+          {"name": "Treasury Assets", "accounts": "Class 5 (minus provisions)"}
+        ],
+        "liabilities": [
+          {"name": "Equity", "accounts": "Class 1 (11)"},
+          {"name": "Long-term Liabilities", "accounts": "Class 1 (13-15)"},
+          {"name": "Current Liabilities", "accounts": "Class 4 (44-45, 47 as liability)"},
+          {"name": "Treasury Liabilities", "accounts": "Class 5 (55)"}
+        ]
+      },
+      "format": "Two-column presentation with comparative figures"
+    },
+    
+    "incomeStatement": {
+      "name": "Income Statement (Compte de Produits et Charges - CPC)",
+      "sections": [
+        {"name": "Operating Income", "calculation": "Class 7 (71-75) - Class 6 (61-66, 68 operating)"},
+        {"name": "Financial Income", "calculation": "Class 7 (77) - Class 6 (67, 68 financial)"},
+        {"name": "Current Income", "calculation": "Operating Income + Financial Income"},
+        {"name": "Non-current Income", "calculation": "Class 7 (78) - Class 6 (68 non-current)"},
+        {"name": "Income Before Tax", "calculation": "Current Income + Non-current Income"},
+        {"name": "Net Income", "calculation": "Income Before Tax - Class 6 (69)"}
+      ],
+      "format": "Multi-step format with comparative figures"
+    },
+    
+    "cashFlowStatement": {
+      "name": "Cash Flow Statement (Tableau des Flux de Trésorerie)",
+      "sections": [
+        {"name": "Operating Cash Flows", "items": "Based on net income with adjustments"},
+        {"name": "Investing Cash Flows", "items": "Acquisition/disposal of fixed assets"},
+        {"name": "Financing Cash Flows", "items": "Changes in equity and financing debt"}
+      ],
+      "format": "Direct or indirect method"
+    },
+    
+    "equityChangesStatement": {
+      "name": "Statement of Changes in Equity (Tableau de Variation des Capitaux Propres)",
+      "content": "Shows beginning balance, movements, and ending balance for equity accounts"
+    },
+    
+    "etic": {
+      "name": "ETIC (État des Informations Complémentaires)",
+      "sections": [
+        {"name": "Accounting Principles and Methods"},
+        {"name": "Exceptions to Accounting Principles"},
+        {"name": "Additional Information on Balance Sheet and Income Statement"},
+        {"name": "Other Information"}
+      ]
+    }
+  },
+  
+  "journalSystem": {
+    "mainJournals": [
+      {"code": "ACH", "name": "Purchase Journal", "transactions": "Supplier invoices, purchase returns"},
+      {"code": "VTE", "name": "Sales Journal", "transactions": "Customer invoices, sales returns"},
+      {"code": "TRE", "name": "Cash Journal", "transactions": "Cash receipts and payments"},
+      {"code": "BNQ", "name": "Bank Journal", "transactions": "Bank deposits and withdrawals"},
+      {"code": "OD", "name": "General Journal", "transactions": "Adjusting entries, depreciation, provisions"}
+    ],
+    "entryStructure": {
+      "header": ["Entry Number", "Date", "Description", "Reference", "Journal"],
+      "lines": ["Account Number", "Account Name", "Debit", "Credit", "Cost Center"]
+    }
+  },
+  
+  "fiscalYearOperations": {
+    "opening": [
+      "Entry to transfer previous year ending balances",
+      "Reversal of accruals if needed"
+    ],
+    "closing": [
+      "Recording of depreciation and provisions",
+      "Expense accruals and prepayments",
+      "Revenue accruals and deferrals",
+      "Inventory valuation adjustments",
+      "Foreign currency revaluation",
+      "Income tax calculation",
+      "Result determination entries",
+      "Closing entries to reset income and expense accounts"
+    ]
+  },
+  
+  "businessDocuments": {
+    "sales": [
+      {"name": "Invoice (Facture)", "required": true},
+      {"name": "Credit Note (Avoir)", "required": true},
+      {"name": "Delivery Note (Bon de Livraison)", "required": false}
+    ],
+    "purchases": [
+      {"name": "Purchase Order (Bon de Commande)", "required": false},
+      {"name": "Supplier Invoice (Facture Fournisseur)", "required": true},
+      {"name": "Goods Receipt (Bon de Réception)", "required": false}
+    ],
+    "treasury": [
+      {"name": "Payment Receipt (Reçu de Paiement)", "required": true},
+      {"name": "Check/Transfer Order (Ordre de Virement)", "required": true},
+      {"name": "Bank Reconciliation (Rapprochement Bancaire)", "required": true}
+    ]
+  },
+  
+  "vat": {
+    "rates": [
+      {"rate": 20, "description": "Standard rate"},
+      {"rate": 14, "description": "Reduced rate (transportation, etc.)"},
+      {"rate": 10, "description": "Reduced rate (banking, hotel, etc.)"},
+      {"rate": 7, "description": "Reduced rate (utilities, etc.)"},
+      {"rate": 0, "description": "Exempt with right to deduct"}
+    ],
+    "treatment": {
+      "collected": {"account": "4455", "name": "TVA Facturée"},
+      "deductible": {"account": "4456", "name": "TVA Déductible"},
+      "nonDeductible": {"account": "6317", "name": "TVA Non Récupérable"}
+    }
+  },
+  
+  "legalRequirements": {
+    "mandatoryBooks": [
+      {"name": "General Journal (Journal Général)", "retention": "10 years"},
+      {"name": "General Ledger (Grand Livre)", "retention": "10 years"},
+      {"name": "Inventory Book (Livre d'Inventaire)", "retention": "10 years"},
+      {"name": "Fixed Assets Register (Registre des Immobilisations)", "retention": "10 years"}
+    ],
+    "retentionPeriod": "10 years minimum for accounting documents",
+    "filingDeadlines": {
+      "monthlyVAT": "20th of following month",
+      "quarterlyVAT": "20th of month following quarter",
+      "annualAccountsDeposit": "3 months after year end",
+      "corporateTaxReturn": "3 months after year end"
+    }
+  }
+}
+
+{
+  "taxSystem": {
+    "country": "Morocco",
+    "mainAuthority": "Direction Générale des Impôts (DGI)",
+    "filingPlatform": "SIMPL (Système Intégré de Taxation)",
+    "fiscalYear": "January 1 - December 31 (default)",
+    "mainLegislation": "Code Général des Impôts (CGI)"
+  },
+  
+  "mainTaxes": [
+    {
+      "code": "IS",
+      "name": "Corporate Income Tax (Impôt sur les Sociétés)",
+      "type": "Direct",
+      "applicableTo": "Companies, certain associations and organizations",
+      "rates": [
+        {"rate": 35, "condition": "Net profits > 1,000,000 MAD (2025 Finance Law)"},
+        {"rate": 30, "condition": "Net profits ≤ 1,000,000 MAD (2025 Finance Law)"},
+        {"rate": 15, "condition": "Companies in Industrial Acceleration Zones"},
+        {"rate": 20, "condition": "For specific sectors as defined in law"}
+      ],
+      "minimumContribution": {
+        "rate": 0.50,
+        "minimumAmount": 3000,
+        "base": "Turnover excluding tax"
+      },
+      "filing": {
+        "deadline": "3 months after fiscal year end",
+        "installments": "4 quarterly installments",
+        "formName": "Déclaration du Résultat Fiscal"
+      },
+      "accountingEntries": {
+        "provisioning": {"debit": "6971", "credit": "4453"},
+        "payment": {"debit": "4453", "credit": "5141"}
+      },
+      "exemptions": [
+        {"type": "Export companies", "duration": "First 5 years", "rate": 20, "afterExemption": "20%"},
+        {"type": "Newly created industrial companies", "duration": "First 5 years", "conditions": "Based on investment amount"}
+      ]
+    },
+    {
+      "code": "IR",
+      "name": "Personal Income Tax (Impôt sur le Revenu)",
+      "type": "Direct",
+      "applicableTo": "Individuals, unincorporated businesses",
+      "categories": [
+        "Professional income",
+        "Salary income",
+        "Agricultural income",
+        "Real estate income",
+        "Capital income",
+        "Other income"
+      ],
+      "rates": [
+        {"bracket": "0 - 30,000 MAD", "rate": 0},
+        {"bracket": "30,001 - 50,000 MAD", "rate": 10},
+        {"bracket": "50,001 - 60,000 MAD", "rate": 20},
+        {"bracket": "60,001 - 80,000 MAD", "rate": 30},
+        {"bracket": "80,001 - 180,000 MAD", "rate": 34},
+        {"bracket": "Above 180,000 MAD", "rate": 38}
+      ],
+      "filing": {
+        "salaryTax": {
+          "withholdingObligation": true,
+          "monthlyFiling": true,
+          "formName": "Déclaration IR Salaires"
+        },
+        "annualReturn": {
+          "deadline": "Before March 1st",
+          "formName": "Déclaration Annuelle de Revenu Global"
+        }
+      },
+      "accountingEntries": {
+        "salaryWithholding": {"debit": "6141", "credit": "4432"},
+        "payment": {"debit": "4432", "credit": "5141"}
+      },
+      "specialProvisions": [
+        {"type": "Stock options", "treatment": "Taxation only upon sale, 50% reduction for 5-year holdings"},
+        {"type": "Micro-entrepreneur", "treatment": "Flat rate based on turnover"}
+      ]
+    },
+    {
+      "code": "TVA",
+      "name": "Value Added Tax (Taxe sur la Valeur Ajoutée)",
+      "type": "Indirect",
+      "applicableTo": "Supply of goods and services in Morocco, imports",
+      "rates": [
+        {"rate": 20, "type": "Standard rate"},
+        {"rate": 14, "type": "Reduced rate", "appliesTo": "Transportation, electricity, etc."},
+        {"rate": 10, "type": "Reduced rate", "appliesTo": "Banking, hotel services, etc."},
+        {"rate": 7, "type": "Reduced rate", "appliesTo": "Water, pharmaceutical products, etc."},
+        {"rate": 0, "type": "Exempt with right to deduct", "appliesTo": "Exports, certain equipment"}
+      ],
+      "filing": {
+        "monthly": {
+          "threshold": "Turnover ≥ 1,000,000 MAD",
+          "deadline": "Before end of each month"
+        },
+        "quarterly": {
+          "threshold": "Turnover < 1,000,000 MAD",
+          "deadline": "Before end of first month of next quarter"
+        },
+        "formName": "Déclaration de TVA"
+      },
+      "accountingEntries": {
+        "collected": {"credit": "4455"},
+        "deductible": {"debit": "4456"},
+        "payment": {"debit": "4455", "credit": "5141"},
+        "refund": {"debit": "5141", "credit": "4456"}
+      },
+      "specialProvisions": [
+        {"type": "Right to deduction", "requirement": "Business purpose, proper documentation"},
+        {"type": "Reverse charge", "applicableTo": "Services from non-resident providers"},
+        {"type": "E-invoicing", "implementation": "Mandatory phased implementation from 2024-2025"}
+      ]
+    },
+    {
+      "code": "TP",
+      "name": "Professional Tax (Taxe Professionnelle)",
+      "type": "Local",
+      "applicableTo": "Professional, industrial, commercial activities",
+      "base": "Rental value of business premises and equipment",
+      "rates": [
+        {"class": "Class 1", "rate": 10},
+        {"class": "Class 2", "rate": 20},
+        {"class": "Class 3", "rate": 30}
+      ],
+      "filing": {
+        "deadline": "Before March 1st",
+        "formName": "Déclaration de Taxe Professionnelle"
+      },
+      "exemptions": [
+        {"type": "New businesses", "duration": "First 5 years", "conditions": "For certain activities"},
+        {"type": "Export companies", "duration": "First 5 years"}
+      ]
+    }
+  ],
+  
+  "specialTaxRegimes": [
+    {
+      "name": "Free Zones Regime",
+      "eligible": "Companies operating in designated Free Zones or Industrial Acceleration Zones",
+      "benefits": [
+        {"tax": "IS", "benefit": "0% for first 5 years, then 15% thereafter"},
+        {"tax": "TVA", "benefit": "Exemption with right to deduct"},
+        {"tax": "Customs duties", "benefit": "Exemption"},
+        {"tax": "Dividend withholding", "benefit": "Exemption"}
+      ],
+      "requirements": "Physical presence in zone, specific activities"
+    },
+    {
+      "name": "Export Companies Regime",
+      "eligible": "Companies exporting goods or services",
+      "benefits": [
+        {"tax": "IS", "benefit": "Exemption for first 5 years, 20% thereafter"},
+        {"tax": "TVA", "benefit": "Exemption with right to deduct on exports"}
+      ],
+      "requirements": "Minimum export turnover percentage"
+    },
+    {
+      "name": "Agricultural Tax Regime",
+      "eligible": "Agricultural businesses",
+      "benefits": [
+        {"tax": "IS/IR", "benefit": "Progressive integration based on turnover thresholds"},
+        {"tax": "TVA", "benefit": "Special provisions for certain products"}
+      ],
+      "integration": "Phased approach based on 2025 Finance Law"
+    },
+    {
+      "name": "CFC Status (Casablanca Finance City)",
+      "eligible": "Financial institutions, holding companies, service providers",
+      "benefits": [
+        {"tax": "IS", "benefit": "Special reduced rates"},
+        {"tax": "Withholding taxes", "benefit": "Exemptions for certain dividends and interest"}
+      ]
+    },
+    {
+      "name": "Foreign Asset Regularization (FCR)",
+      "eligible": "Residents holding undeclared foreign assets",
+      "rate": 5,
+      "base": "Value of foreign assets",
+      "deadline": "December 31, 2025",
+      "benefits": ["Legal immunity from tax audits", "Exchange control violations waived"]
+    }
+  ],
+  
+  "withholding": [
+    {
+      "type": "Dividends",
+      "rate": 15,
+      "accountingEntries": {"debit": "distAccount", "credit": "4461"}
+    },
+    {
+      "type": "Interest",
+      "rate": 20,
+      "accountingEntries": {"debit": "distAccount", "credit": "4461"}
+    },
+    {
+      "type": "Professional Fees",
+      "rate": 30,
+      "accountingEntries": {"debit": "distAccount", "credit": "4461"}
+    },
+    {
+      "type": "Salaries",
+      "rate": "Progressive IR scale",
+      "accountingEntries": {"debit": "6141", "credit": "4432"}
+    }
+  ],
+  
+  "digitalRequirements": {
+    "eInvoicing": {
+      "implementation": "Mandatory phased approach 2024-2025",
+      "requirements": ["Digital signature", "Standardized format", "Submission to tax authority"],
+      "retentionPeriod": "10 years",
+      "dataElements": [
+        "Supplier information (name, address, tax ID)",
+        "Customer information (name, address, tax ID)",
+        "Invoice number and date",
+        "Detailed description of goods/services",
+        "Unit price, quantity, total",
+        "Tax rates and amounts",
+        "Payment terms"
+      ]
+    },
+    "electronicPayment": {
+      "requirement": "Mandatory for tax payments",
+      "threshold": "For transactions above legally defined thresholds"
+    },
+    "digitalFiling": {
+      "platform": "SIMPL (Système Intégré de Taxation)",
+      "taxes": ["IS", "IR", "TVA", "TP", "Various withholding taxes"],
+      "authentication": "Digital certificate"
+    }
+  },
+  
+  "taxIncentives": {
+    "investment": [
+      {
+        "type": "Investment Agreement",
+        "threshold": "Investment amount above 100 million MAD",
+        "benefits": ["Customs duty exemption", "VAT exemption", "Land acquisition support"]
+      },
+      {
+        "type": "Regional Investment Centers",
+        "purpose": "One-stop shop for investment procedures",
+        "locations": "All regions"
+      }
+    ],
+    "sectoral": [
+      {
+        "sector": "Renewable Energy",
+        "benefits": [
+          "VAT exemption for equipment",
+          "Accelerated depreciation",
+          "Import duty exemptions"
+        ]
+      },
+      {
+        "sector": "R&D",
+        "benefits": [
+          "20% tax credit for eligible R&D expenses",
+          "Accelerated depreciation for R&D equipment"
+        ]
+      },
+      {
+        "sector": "Tourism",
+        "benefits": [
+          "Reduced VAT rate (10%) for hotel services",
+          "Customs duty exemptions for initial equipment"
+        ]
+      }
+    ],
+    "green": [
+      {
+        "type": "Carbon reduction",
+        "benefits": ["Tax incentives for carbon reduction initiatives"],
+        "accounting": "Track carbon footprint for future regulations"
+      },
+      {
+        "type": "Electric vehicles",
+        "benefits": [
+          "Reduced import duties",
+          "VAT benefits for charging infrastructure"
+        ]
+      }
+    ]
+  },
+  
+  "taxCompliance": {
+    "auditTriggers": [
+      "Consistent losses",
+      "Significant variance in gross margins",
+      "VAT credit positions",
+      "Major discrepancies between tax and accounting"
+    ],
+    "documentation": {
+      "transferPricing": {
+        "threshold": "Transactions with related parties",
+        "requirements": "Documentation justifying arm's length pricing"
+      },
+      "retention": {
+        "period": "10 years",
+        "documents": [
+          "Invoices (sales and purchases)",
+          "Contracts",
+          "Bank statements",
+          "Accounting records",
+          "Tax returns"
+        ]
+      }
+    },
+    "penalties": [
+      {
+        "violation": "Late filing",
+        "penalty": "5-15% of tax due",
+        "interest": "0.5% per month"
+      },
+      {
+        "violation": "Underpayment",
+        "penalty": "10-100% based on good faith assessment",
+        "interest": "0.5% per month"
+      }
+    ]
+  },
+  
+  "taxDeclarations": {
+    "annual": [
+      {
+        "name": "Corporate Income Tax Return",
+        "form": "IS",
+        "deadline": "3 months after fiscal year end",
+        "attachments": [
+          "Financial statements",
+          "Liasse fiscale",
+          "Related party transactions list",
+          "Depreciation schedule",
+          "Provisions schedule"
+        ]
+      },
+      {
+        "name": "Personal Income Tax Return",
+        "form": "IR",
+        "deadline": "Before March 1st",
+        "attachments": [
+          "Salary certificates",
+          "Real estate income details",
+          "Investment income details"
+        ]
+      }
+    ],
+    "periodic": [
+      {
+        "name": "VAT Return",
+        "form": "TVA",
+        "frequency": "Monthly or quarterly",
+        "content": [
+          "Output VAT by rate",
+          "Input VAT by category",
+          "VAT due or credit"
+        ]
+      },
+      {
+        "name": "Salary Withholding Tax",
+        "form": "IR/Source",
+        "frequency": "Monthly",
+        "deadline": "End of following month"
+      }
+    ],
+    "liasseFiscale": {
+      "description": "Standardized set of tax schedules",
+      "components": [
+        "Balance sheet (Actif/Passif)",
+        "Income statement (CPC)",
+        "Fixed assets schedule",
+        "Depreciation schedule",
+        "Provisions schedule",
+        "Additional information"
+      ],
+      "deadline": "Same as annual tax return"
+    }
+  },
+  
+  "finance2025Updates": {
+    "corporateTax": {
+      "progressiveRates": true,
+      "mainRates": [
+        {"rate": 35, "threshold": "Profits > 1,000,000 MAD"},
+        {"rate": 30, "threshold": "Profits ≤ 1,000,000 MAD"}
+      ],
+      "minimumContribution": {
+        "rate": 0.50,
+        "minimum": 3000
+      }
+    },
+    "digitalEconomy": {
+      "digitalServicesTax": "Framework established",
+      "eCommerce": "New VAT collection mechanisms"
+    },
+    "greenIncentives": {
+      "solarEquipment": "VAT exemption with right to deduction",
+      "electricVehicles": "Reduced import duties",
+      "carbonTax": "Preparatory framework"
+    },
+    "stockOptions": {
+      "taxation": "Only upon sale",
+      "holding": "50% reduction for 5+ year holdings"
+    },
+    "fcr": {
+      "rate": 5,
+      "deadline": "December 31, 2025",
+      "assetScope": ["Cash", "Securities", "Real estate", "Business interests"]
+    }
+  }
+}
+
+{
+  "salarySystem": {
+    "country": "Morocco",
+    "year": 2025,
+    "currency": "MAD",
+    "socialAuthorities": ["CNSS", "AMO", "CIMR"],
+    "taxAuthority": "Direction Générale des Impôts",
+    "minimumWage": {
+      "SMIG": 3000,
+      "SMAG": 2350.72
+    }
+  },
+  
+  "salaryComponents": {
+    "gross": {
+      "components": [
+        {"name": "Base Salary", "arabicName": "الراتب الأساسي", "taxable": true, "socialContributable": true},
+        {"name": "Bonuses", "arabicName": "العلاوات", "taxable": true, "socialContributable": true},
+        {"name": "Overtime", "arabicName": "ساعات إضافية", "taxable": true, "socialContributable": true},
+        {"name": "Paid Leave", "arabicName": "عطلة مدفوعة الأجر", "taxable": true, "socialContributable": true}
+      ],
+      "nonTaxableAllowances": [
+        {"name": "Transportation Allowance", "arabicName": "بدل النقل", "limit": 500, "socialContributable": false},
+        {"name": "Representation Allowance", "arabicName": "بدل التمثيل", "limit": "Varies by position", "socialContributable": false},
+        {"name": "Housing Allowance", "arabicName": "بدل السكن", "limit": "10% of gross or 2000 MAD", "socialContributable": false}
+      ]
+    },
+    
+    "deductions": {
+      "socialSecurity": [
+        {
+          "name": "CNSS (Employee Contribution)",
+          "arabicName": "الصندوق الوطني للضمان الاجتماعي",
+          "rate": 0.0448,
+          "base": "Gross salary (capped at 6000 MAD)",
+          "formula": "MIN(grossSalary, 6000) * 0.0448",
+          "account": "4432"
+        },
+        {
+          "name": "AMO (Employee Health Insurance)",
+          "arabicName": "التأمين الإجباري عن المرض",
+          "rate": 0.0226,
+          "base": "Total gross salary",
+          "formula": "grossSalary * 0.0226",
+          "account": "4433"
+        },
+        {
+          "name": "CIMR (Retirement - Optional)",
+          "arabicName": "الصندوق المهني المغربي للتقاعد",
+          "rate": {
+            "employee": "3-6%",
+            "employer": "4.5-9%"
+          },
+          "base": "Gross salary",
+          "formula": "Employee rate depends on company policy, typically calculated as: grossSalary * employeeRate",
+          "account": "4438"
+        }
+      ],
+      
+      "incomeTax": {
+        "name": "IR (Impôt sur le Revenu)",
+        "arabicName": "الضريبة على الدخل",
+        "calculation": "Progressive brackets after deductions",
+        "base": "taxableIncome = grossSalary - exemptAllowances - socialContributions - professionalExpenses",
+        "professionalExpenses": {
+          "rate": 0.20,
+          "min": 30000,
+          "max": 35000,
+          "formula": "MIN(MAX(grossTaxable * 0.20, 30000), 35000)"
+        },
+        "familyAllowance": {
+          "amount": 30,
+          "maxChildren": 6,
+          "formula": "MIN(numberOfChildren, 6) * 30"
+        },
+        "brackets": [
+          {"from": 0, "to": 2500, "rate": 0, "quickCalculation": 0},
+          {"from": 2501, "to": 4166, "rate": 0.10, "quickCalculation": 250},
+          {"from": 4167, "to": 5000, "rate": 0.20, "quickCalculation": 666.67},
+          {"from": 5001, "to": 6666, "rate": 0.30, "quickCalculation": 1166.67},
+          {"from": 6667, "to": 15000, "rate": 0.34, "quickCalculation": 1433.33},
+          {"from": 15001, "to": null, "rate": 0.38, "quickCalculation": 2033}
+        ],
+        "account": "4431"
+      }
+    },
+    
+    "employerContributions": [
+      {
+        "name": "CNSS (Employer)",
+        "arabicName": "مساهمة المشغل في الضمان الاجتماعي",
+        "rate": 0.0835,
+        "base": "Gross salary (capped at 6000 MAD)",
+        "formula": "MIN(grossSalary, 6000) * 0.0835",
+        "account": "6143"
+      },
+      {
+        "name": "AMO (Employer)",
+        "arabicName": "مساهمة المشغل في التأمين الصحي",
+        "rate": 0.0338,
+        "base": "Total gross salary",
+        "formula": "grossSalary * 0.0338",
+        "account": "6144"
+      },
+      {
+        "name": "Professional Training Tax",
+        "arabicName": "ضريبة التكوين المهني",
+        "rate": 0.015,
+        "base": "Total gross salary",
+        "formula": "grossSalary * 0.015",
+        "account": "6148"
+      },
+      {
+        "name": "CIMR (Employer - Optional)",
+        "arabicName": "مساهمة المشغل في صندوق التقاعد",
+        "rate": "4.5-9%",
+        "base": "Gross salary",
+        "formula": "grossSalary * employerRate",
+        "account": "6145"
+      }
+    ]
+  },
+  
+  "calculationProcess": {
+    "steps": [
+      {
+        "step": 1,
+        "description": "Calculate total gross salary",
+        "formula": "baseSalary + bonuses + overtime + paidLeave"
+      },
+      {
+        "step": 2,
+        "description": "Calculate taxable gross salary",
+        "formula": "totalGrossSalary - exemptAllowances"
+      },
+      {
+        "step": 3,
+        "description": "Calculate social contributions",
+        "details": [
+          "CNSS = MIN(grossSalary, 6000) * 0.0448",
+          "AMO = grossSalary * 0.0226",
+          "CIMR (if applicable) = grossSalary * employeeRate"
+        ]
+      },
+      {
+        "step": 4,
+        "description": "Calculate professional expenses deduction",
+        "formula": "MIN(MAX(taxableGross * 0.20, 30000), 35000)"
+      },
+      {
+        "step": 5,
+        "description": "Calculate taxable income",
+        "formula": "taxableGross - socialContributions - professionalExpenses"
+      },
+      {
+        "step": 6,
+        "description": "Calculate income tax (IR)",
+        "formula": "Apply progressive tax brackets to taxable income"
+      },
+      {
+        "step": 7,
+        "description": "Apply family allowance deduction",
+        "formula": "taxDue - (MIN(numberOfChildren, 6) * 30)"
+      },
+      {
+        "step": 8,
+        "description": "Calculate net salary",
+        "formula": "totalGrossSalary - socialContributions - finalIncomeTax"
+      }
+    ]
+  },
+  
+  "implementationRequirements": {
+    "employeeData": [
+      {"field": "employeeId", "type": "string", "required": true},
+      {"field": "fullName", "type": "string", "required": true},
+      {"field": "cin", "type": "string", "required": true},
+      {"field": "cnssNumber", "type": "string", "required": true},
+      {"field": "cimoNumber", "type": "string", "required": false},
+      {"field": "cimrNumber", "type": "string", "required": false},
+      {"field": "hireDate", "type": "date", "required": true},
+      {"field": "position", "type": "string", "required": true},
+      {"field": "department", "type": "string", "required": true},
+      {"field": "maritalStatus", "type": "enum", "required": true},
+      {"field": "numberOfChildren", "type": "integer", "required": true},
+      {"field": "bankAccountNumber", "type": "string", "required": true}
+    ],
+    
+    "salaryData": [
+      {"field": "baseSalary", "type": "decimal", "required": true},
+      {"field": "bonuses", "type": "decimal", "required": false},
+      {"field": "overtime", "type": "decimal", "required": false},
+      {"field": "allowances", "type": "array", "required": false},
+      {"field": "deductions", "type": "array", "required": false},
+      {"field": "loans", "type": "array", "required": false},
+      {"field": "advances", "type": "decimal", "required": false}
+    ],
+    
+    "payrollOutputs": [
+      {"output": "paySlip", "format": ["PDF", "Electronic"], "required": true},
+      {"output": "bankTransferFile", "format": "Electronic", "required": true},
+      {"output": "socialDeclaration", "format": "Electronic", "required": true},
+      {"output": "taxDeclaration", "format": "Electronic", "required": true},
+      {"output": "payrollJournal", "format": "Accounting Entry", "required": true},
+      {"output": "payrollRegister", "format": "Excel/PDF", "required": true}
+    ]
+  },
+  
+  "accountingEntries": {
+    "payrollProcessing": [
+      {"description": "Record gross salary", "debit": "6111-6119", "credit": "4432", "amount": "totalGrossSalary"},
+      {"description": "Record CNSS employee", "debit": "4432", "credit": "4443", "amount": "cnssEmployee"},
+      {"description": "Record CNSS employer", "debit": "6141", "credit": "4443", "amount": "cnssEmployer"},
+      {"description": "Record AMO employee", "debit": "4432", "credit": "4447", "amount": "amoEmployee"},
+      {"description": "Record AMO employer", "debit": "6144", "credit": "4447", "amount": "amoEmployer"},
+      {"description": "Record income tax", "debit": "4432", "credit": "4453", "amount": "incomeTax"},
+      {"description": "Record net salary", "debit": "4432", "credit": "5141", "amount": "netSalary"}
+    ]
+  },
+  
+  "declarationRequirements": {
+    "monthly": [
+      {
+        "declaration": "CNSS Declaration",
+        "deadline": "Before the 10th of next month",
+        "platform": "DAMANCOM",
+        "content": "Employee details, wages, days worked, contributions"
+      },
+      {
+        "declaration": "IR Salary Withholding",
+        "deadline": "Before end of next month",
+        "platform": "SIMPL",
+        "content": "Employee details, gross salary, deductions, tax withheld"
+      }
+    ],
+    "annual": [
+      {
+        "declaration": "Annual Salary Statement (État 9421)",
+        "deadline": "Before January 31",
+        "platform": "SIMPL",
+        "content": "Summary of all employees' compensation and tax withholding"
+      }
+    ]
+  },
+  
+  "pseudocode": {
+    "calculateNetSalary": `
+      function calculateNetSalary(employee, salaryData, payPeriod) {
+        // Step 1: Calculate total gross salary
+        const totalGross = salaryData.baseSalary + 
+                          (salaryData.bonuses || 0) + 
+                          (salaryData.overtime || 0) + 
+                          (salaryData.paidLeave || 0);
+        
+        // Step 2: Calculate taxable gross
+        let exemptAllowances = 0;
+        if (salaryData.allowances) {
+          for (const allowance of salaryData.allowances) {
+            if (allowance.type === 'transportation' && allowance.amount <= 500) {
+              exemptAllowances += allowance.amount;
+            }
+            // Add other exempt allowances as needed
+          }
+        }
+        const taxableGross = totalGross - exemptAllowances;
+        
+        // Step 3: Calculate social contributions
+        const cnssContribution = Math.min(taxableGross, 6000) * 0.0448;
+        const amoContribution = taxableGross * 0.0226;
+        
+        // Calculate CIMR if applicable
+        let cimrContribution = 0;
+        if (employee.hasCIMR) {
+          cimrContribution = taxableGross * employee.cimrRate;
+        }
+        
+        const totalSocialContributions = cnssContribution + amoContribution + cimrContribution;
+        
+        // Step 4: Calculate professional expenses
+        const professionalExpenses = Math.min(Math.max(taxableGross * 0.20, 30000), 35000);
+        
+        // Step 5: Calculate taxable income
+        const taxableIncome = taxableGross - totalSocialContributions - professionalExpenses;
+        
+        // Step 6: Calculate income tax using progressive brackets
+        let incomeTax = 0;
+        if (taxableIncome <= 2500) {
+          incomeTax = 0;
+        } else if (taxableIncome <= 4166) {
+          incomeTax = (taxableIncome * 0.10) - 250;
+        } else if (taxableIncome <= 5000) {
+          incomeTax = (taxableIncome * 0.20) - 666.67;
+        } else if (taxableIncome <= 6666) {
+          incomeTax = (taxableIncome * 0.30) - 1166.67;
+        } else if (taxableIncome <= 15000) {
+          incomeTax = (taxableIncome * 0.34) - 1433.33;
+        } else {
+          incomeTax = (taxableIncome * 0.38) - 2033;
+        }
+        
+        // Step 7: Apply family allowance
+        const familyAllowance = Math.min(employee.numberOfChildren, 6) * 30;
+        const finalIncomeTax = Math.max(incomeTax - familyAllowance, 0);
+        
+        // Step 8: Calculate net salary
+        const netSalary = totalGross - totalSocialContributions - finalIncomeTax;
+        
+        // Calculate employer contributions
+        const cnssEmployer = Math.min(taxableGross, 6000) * 0.0835;
+        const amoEmployer = taxableGross * 0.0338;
+        const trainingTax = taxableGross * 0.015;
+        
+        let cimrEmployer = 0;
+        if (employee.hasCIMR) {
+          cimrEmployer = taxableGross * employee.cimrEmployerRate;
+        }
+        
+        const totalEmployerContributions = cnssEmployer + amoEmployer + trainingTax + cimrEmployer;
+        
+        return {
+          grossSalary: totalGross,
+          taxableGross: taxableGross,
+          exemptAllowances: exemptAllowances,
+          socialContributions: {
+            cnss: cnssContribution,
+            amo: amoContribution,
+            cimr: cimrContribution,
+            total: totalSocialContributions
+          },
+          professionalExpenses: professionalExpenses,
+          taxableIncome: taxableIncome,
+          incomeTax: incomeTax,
+          familyAllowance: familyAllowance,
+          finalIncomeTax: finalIncomeTax,
+          netSalary: netSalary,
+          employerContributions: {
+            cnss: cnssEmployer,
+            amo: amoEmployer,
+            trainingTax: trainingTax,
+            cimr: cimrEmployer,
+            total: totalEmployerContributions
+          },
+          totalCost: totalGross + totalEmployerContributions
+        };
+      }
+    `
+  }
+}
+
+{
+  "simplIsEdiSystem": {
+    "version": "1.0",
+    "authority": "Direction Générale des Impôts (DGI)",
+    "description": "XML-based Electronic Data Interchange system for Moroccan tax declarations",
+    "supportedDeclarations": [
+      "Liasse Fiscale (Modèle Comptable Normal)",
+      "Liasse Fiscale (Modèle Comptable Simplifié)",
+      "Liasse Fiscale (Modèle Etablissements Financiers)",
+      "Liasse Fiscale (Modèle Assurance)",
+      "Déclaration des rémunérations versées à des tiers",
+      "Déclaration des rémunérations versées à des tiers (Médecins)",
+      "Déclaration des produits de placements à revenu fixe",
+      "Déclaration des produits des actions, parts sociales et revenus assimilés",
+      "Déclaration des rémunérations versées à des personnes non résidentes",
+      "Déclaration de Chiffre d'affaires",
+      "Déclaration du résultat fiscal (plus values des valeurs mobilières)"
+    ]
+  },
+  
+  "implementationRequirements": {
+    "xmlStandard": "XML 1.0 with encoding ISO-8859-1",
+    "validationMethod": "XSD schema validation",
+    "maximumFileSize": "1 MB",
+    "userPrivileges": "User submitting the XML file must have 'Rédacteur' profile"
+  },
+  
+  "processFlow": {
+    "steps": [
+      {
+        "step": 1,
+        "name": "XML Generation",
+        "description": "Generate XML file from ERP system data using the DGI-specified format",
+        "responsibility": "ERP system / developer",
+        "validations": "None (local validation recommended)"
+      },
+      {
+        "step": 2,
+        "name": "File Submission",
+        "description": "Login to Simpl-IS and upload XML file via 'Envoi des fichiers EDI' option",
+        "responsibility": "User with 'Rédacteur' profile",
+        "validations": "None"
+      },
+      {
+        "step": 3,
+        "name": "Format Validation",
+        "description": "Simpl-IS validates XML format against XSD schema",
+        "responsibility": "Simpl-IS system",
+        "validations": [
+          "XML well-formed check",
+          "XSD schema validation",
+          "Taxpayer ID validation",
+          "File size check"
+        ],
+        "outcomes": {
+          "success": "File is saved in 'instance de traitement' state",
+          "failure": "Error message displayed, file rejected"
+        }
+      },
+      {
+        "step": 4,
+        "name": "Content Validation",
+        "description": "Asynchronous business rule validation of file content",
+        "responsibility": "Simpl-IS system",
+        "validations": [
+          "Business rule validation",
+          "Check if declaration already exists in 'awaiting validation' state"
+        ],
+        "outcomes": {
+          "success": "File state changes to 'Succès', data loaded into draft declaration",
+          "failure": "File state changes to 'Rejet', error message in comment column"
+        }
+      },
+      {
+        "step": 5,
+        "name": "Declaration Processing",
+        "description": "User completes declaration using the pre-filled data from XML",
+        "responsibility": "User",
+        "validations": "Normal EFI workflow validations",
+        "outcomes": {
+          "success": "Declaration follows normal submission workflow",
+          "failure": "User must correct errors and resubmit"
+        }
+      }
+    ]
+  },
+  
+  "xmlStructure": {
+    "common": {
+      "definition": "<?xml version=\"1.0\" encoding=\"iso-8859-1\"?>",
+      "rootElement": "Varies by declaration type (e.g., <Liasse>, <DeclarationPPRF>, etc.)",
+      "header": {
+        "required": true,
+        "elements": [
+          {
+            "name": "identifiantFiscal",
+            "description": "Taxpayer's fiscal ID",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "exerciceFiscalDu",
+            "description": "Start date of fiscal year (YYYY-MM-DD)",
+            "type": "date",
+            "required": true
+          },
+          {
+            "name": "exerciceFiscalAu",
+            "description": "End date of fiscal year (YYYY-MM-DD)",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "additionalElements": {
+          "liasse": [
+            {
+              "name": "modele/id",
+              "description": "ID of the liasse model type (published by DGI)",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    
+    "liasseStructure": {
+      "description": "Structure for financial statements (liasse fiscale)",
+      "content": {
+        "groupeValeursTableau": {
+          "description": "Container for all tables in the liasse",
+          "contains": {
+            "ValeursTableau": {
+              "description": "Individual table container",
+              "required": "One per table in the liasse",
+              "elements": [
+                {
+                  "name": "tableau/id",
+                  "description": "Table ID as defined by DGI",
+                  "type": "integer",
+                  "required": true
+                },
+                {
+                  "name": "groupeValeurs",
+                  "description": "Container for all cells in a table",
+                  "required": true,
+                  "contains": {
+                    "ValeurCellule": {
+                      "description": "Individual cell data",
+                      "elements": [
+                        {
+                          "name": "cellule/codeEdi",
+                          "description": "Cell code as defined by DGI",
+                          "type": "string/integer",
+                          "required": true
+                        },
+                        {
+                          "name": "valeur",
+                          "description": "Cell value",
+                          "type": "depends on cell type",
+                          "required": true
+                        },
+                        {
+                          "name": "numeroLigne",
+                          "description": "Line number (for tables with unlimited rows)",
+                          "type": "integer",
+                          "required": "Only for tables with unlimited rows"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": "extraFieldvaleurs",
+                  "description": "Container for non-tabular fields in a table",
+                  "required": "Only if the table has extra fields",
+                  "contains": {
+                    "ExtraFieldValeur": {
+                      "description": "Individual extra field data",
+                      "elements": [
+                        {
+                          "name": "extraField/codeEDI",
+                          "description": "Extra field code as defined by DGI",
+                          "type": "string/integer",
+                          "required": true
+                        },
+                        {
+                          "name": "valeur",
+                          "description": "Extra field value",
+                          "type": "depends on field type",
+                          "required": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    
+    "otherDeclarationsStructure": {
+      "description": "Structure for declarations other than liasse fiscale",
+      "note": "Each declaration type has its specific structure defined in the DGI documentation",
+      "elements": [
+        {
+          "name": "Declaration-specific elements",
+          "description": "Elements specific to each declaration type",
+          "note": "See DGI 'Balises autres déclarations' annex for each declaration"
+        },
+        {
+          "name": "Reference data fields",
+          "description": "Fields that reference DGI codification (use <id> element)",
+          "note": "Values must match codes published in DGI 'Codification du référentiel'"
+        }
+      ]
+    }
+  },
+  
+  "dataTypes": {
+    "description": "Data types supported in XML values",
+    "types": [
+      {
+        "name": "Double",
+        "description": "Decimal numbers",
+        "format": "Use dot (.) as decimal separator, e.g., 80250.75",
+        "example": "10570.25"
+      },
+      {
+        "name": "Entier/Long",
+        "description": "Integer numbers",
+        "format": "No separators or decimals",
+        "example": "12, 8"
+      },
+      {
+        "name": "Texte/String",
+        "description": "Alphanumeric text",
+        "example": "Cahier des charges EDI Version 1.0"
+      },
+      {
+        "name": "Date",
+        "description": "Date values",
+        "format": {
+          "liasse": "DD/MM/YYYY, e.g., 30/05/2009",
+          "otherDeclarations": "YYYY-MM-DD, e.g., 2010-01-16"
+        }
+      }
+    ]
+  },
+  
+  "implementationGuidelines": {
+    "general": [
+      "Always validate XML against XSD schema before submission",
+      "Ensure file size is under 1MB",
+      "Check the taxpayer ID in the XML matches the submitting company",
+      "Verify all required fields are populated with correct data types",
+      "Order of elements isn't important as long as parent-child relationships are maintained",
+      "Empty fields can be omitted from XML or included with empty values"
+    ],
+    "liasse": [
+      "Include tableaux in any order but ensure each has the correct ID",
+      "Include all required cells for each tableau with correct codeEdi values",
+      "For unlimited row tables, use numeroLigne to identify each row (starting from 1)",
+      "For extraFields, use the correct codeEdi value published by DGI"
+    ],
+    "otherDeclarations": [
+      "Follow the specific structure for each declaration type",
+      "Use correct IDs for reference data fields as published by DGI",
+      "Include all required sections even if some fields are empty"
+    ],
+    "errorHandling": [
+      "If file is rejected due to format validation, fix the XML structure issue",
+      "If file is rejected due to content validation, check business rules and declaration state",
+      "If a declaration is already in 'en attente de validation' state, either proceed without EDI or reset to draft state before submitting EDI"
+    ],
+    "monitoring": [
+      "Use the 'Suivi traitement EDI' dashboard to track file status",
+      "Check the 'Commentaire' column for error details or warnings",
+      "For successful submissions, proceed to EFI workflow to complete the declaration"
+    ]
+  },
+  
+  "developmentApproach": {
+    "recommendedSteps": [
+      {
+        "step": 1,
+        "description": "Analyze the XSD schemas provided by DGI for each declaration type",
+        "tools": "XML editors, XSD validators"
+      },
+      {
+        "step": 2,
+        "description": "Map ERP data fields to XML elements as per DGI specification",
+        "output": "Data mapping documentation"
+      },
+      {
+        "step": 3,
+        "description": "Develop XML generation module in ERP",
+        "considerations": [
+          "Support for all required declaration types",
+          "Handling of different data types",
+          "Proper formatting of dates and numbers",
+          "Support for tables with unlimited rows"
+        ]
+      },
+      {
+        "step": 4,
+        "description": "Implement validation logic in ERP",
+        "validations": [
+          "XSD schema validation",
+          "Business rule validation",
+          "File size check"
+        ]
+      },
+      {
+        "step": 5,
+        "description": "Develop user interface for EDI submission in ERP",
+        "features": [
+          "Declaration type selection",
+          "Fiscal year selection",
+          "XML generation and validation",
+          "Error display and correction"
+        ]
+      },
+      {
+        "step": 6,
+        "description": "Test with sample data for each declaration type",
+        "testing": [
+          "Compare with example files provided by DGI",
+          "Validate against XSD schemas",
+          "Test submission to Simpl-IS test environment if available"
+        ]
+      }
+    ]
+  },
+  
+  "bestPractices": [
+    "Generate meaningful filenames that include company ID, declaration type, and fiscal year",
+    "Implement local validation in ERP before submission to Simpl-IS",
+    "Store XML templates for each declaration type to ensure consistency",
+    "Develop a robust error handling system for XML validation failures",
+    "Implement logging of all EDI transactions for audit purposes",
+    "Create a reconciliation process to verify data consistency between ERP and submitted declarations",
+    "Allow manual review of generated XML before submission",
+    "Develop a dashboard to track EDI submission status"
+  ]
+}
+
+erDiagram
+    COMPANY ||--o{ WAREHOUSE : operates
+    COMPANY ||--o{ PRICE_LIST : maintains
+    COMPANY ||--o{ LOCATION : owns
+    
+    PRODUCT {
+        int product_id PK
+        string code
+        string name
+        string description
+        string barcode
+        decimal cost_price
+        decimal sale_price
+        decimal weight
+        decimal volume
+        string category
+        bool is_stockable
+        string type "product/service/consumable"
+        int uom_id FK
+        int seller_id FK "default supplier"
+        string tax_id "VAT code"
+        int company_id FK
+        bool active
+    }
+    
+    PRICE_LIST {
+        int pricelist_id PK
+        string name
+        string code
+        string type "sale/purchase"
+        bool is_default
+        int company_id FK
+        int currency_id FK
+        date effective_from
+        date effective_to
+        bool active
+    }
+    
+    PRICE_LIST_ITEM {
+        int item_id PK
+        int pricelist_id FK
+        int product_id FK
+        int product_category_id FK "can apply to whole category"
+        decimal price
+        string computation_type "fixed/percentage/formula"
+        decimal discount_percentage
+        decimal min_quantity "for tiered pricing"
+        date start_date
+        date end_date
+        bool active
+    }
+    
+    PARTNER {
+        int partner_id PK
+        string name
+        string code
+        string type "customer/supplier/both"
+        string address
+        string city
+        string postal_code
+        string country
+        string tax_id
+        string email
+        string phone
+        int sale_pricelist_id FK
+        int purchase_pricelist_id FK
+        decimal credit_limit
+        string payment_terms
+        bool active
+    }
+    
+    WAREHOUSE {
+        int warehouse_id PK
+        string name
+        string code
+        string address
+        int company_id FK
+        int input_location_id FK
+        int output_location_id FK
+        int stock_location_id FK
+        bool is_default
+        bool active
+    }
+    
+    LOCATION {
+        int location_id PK
+        string name
+        string code
+        string type "internal/supplier/customer/inventory loss/production"
+        int parent_location_id FK "for hierarchical locations"
+        int warehouse_id FK
+        bool is_scrap
+        decimal posx "for bin location positioning"
+        decimal posy
+        decimal posz
+        bool active
+    }
+    
+    STOCK_QUANT {
+        int quant_id PK
+        int product_id FK
+        int location_id FK
+        decimal quantity
+        decimal reserved_quantity
+        string lot_id
+        string inventory_ref
+        date in_date
+    }
+    
+    SALES_ORDER {
+        int order_id PK
+        string order_number
+        int customer_id FK
+        date order_date
+        int pricelist_id FK
+        string status "draft/confirmed/done/canceled"
+        decimal total_amount
+        decimal tax_amount
+        decimal total_with_tax
+        int salesperson_id FK
+        string payment_terms
+        int company_id FK
+    }
+    
+    SALES_ORDER_LINE {
+        int line_id PK
+        int order_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal discount_percent
+        decimal tax_percent
+        decimal subtotal
+        string description
+        date planned_date
+    }
+    
+    DELIVERY_ORDER {
+        int delivery_id PK
+        string delivery_number "BL Number"
+        int sales_order_id FK "optional"
+        int customer_id FK
+        date scheduled_date
+        date effective_date
+        string status "draft/waiting/ready/done/canceled"
+        int warehouse_id FK
+        int picking_type_id FK
+        string carrier
+        int user_id FK "responsible"
+        bool invoiced
+        string delivery_method
+        int company_id FK
+    }
+    
+    DELIVERY_ORDER_LINE {
+        int line_id PK
+        int delivery_id FK
+        int product_id FK
+        int sales_order_line_id FK "optional link to SO line"
+        decimal quantity
+        decimal done_quantity
+        int source_location_id FK
+        int destination_location_id FK
+        string status "waiting/assigned/done"
+        string lot_id
+        decimal unit_price "from pricelist"
+        decimal discount_percent
+        string description
+    }
+    
+    INVOICE {
+        int invoice_id PK
+        string invoice_number
+        int partner_id FK
+        string type "out_invoice/in_invoice/out_refund/in_refund"
+        date invoice_date
+        date due_date
+        string status "draft/validated/paid/canceled"
+        decimal total_amount
+        decimal tax_amount
+        decimal total_with_tax
+        string payment_terms
+        int company_id FK
+        bool is_paid
+    }
+    
+    INVOICE_LINE {
+        int line_id PK
+        int invoice_id FK
+        int product_id FK
+        string description
+        decimal quantity
+        decimal unit_price
+        decimal discount_percent
+        decimal tax_percent
+        decimal subtotal
+        int delivery_line_id FK "optional link to BL line"
+        int account_id FK
+    }
+    
+    PURCHASE_ORDER {
+        int po_id PK
+        string po_number
+        int supplier_id FK
+        date order_date
+        date expected_date
+        int pricelist_id FK
+        string status "draft/sent/confirmed/done/canceled"
+        decimal total_amount
+        decimal tax_amount
+        decimal total_with_tax
+        int buyer_id FK
+        string payment_terms
+        int company_id FK
+    }
+    
+    PURCHASE_ORDER_LINE {
+        int line_id PK
+        int po_id FK
+        int product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal discount_percent
+        decimal tax_percent
+        decimal subtotal
+        string description
+        date scheduled_date
+    }
+    
+    RECEPTION_ORDER {
+        int reception_id PK
+        string reception_number "BR Number"
+        int purchase_order_id FK "optional"
+        int supplier_id FK
+        date scheduled_date
+        date effective_date
+        string status "draft/waiting/ready/done/canceled"
+        int warehouse_id FK
+        int picking_type_id FK
+        int user_id FK "responsible"
+        bool invoiced
+        int company_id FK
+    }
+    
+    RECEPTION_ORDER_LINE {
+        int line_id PK
+        int reception_id FK
+        int product_id FK
+        int purchase_order_line_id FK "optional link to PO line"
+        decimal quantity
+        decimal done_quantity
+        int source_location_id FK
+        int destination_location_id FK
+        string status "waiting/assigned/done"
+        string lot_id
+        decimal unit_price "from supplier pricelist"
+        decimal discount_percent
+        string description
+    }
+    
+    SUPPLIER_INFO {
+        int supplier_info_id PK
+        int product_id FK
+        int supplier_id FK
+        string supplier_product_code
+        string supplier_product_name
+        decimal min_qty
+        int uom_id FK
+        decimal price
+        date date_start
+        date date_end
+        bool is_default
+        int sequence "for priority"
+        int delay "lead time in days"
+    }
+    
+    INVENTORY_ADJUSTMENT {
+        int adjustment_id PK
+        string reference
+        date date
+        int location_id FK
+        string status "draft/in_progress/validated/canceled"
+        string description
+        int user_id FK
+    }
+    
+    INVENTORY_ADJUSTMENT_LINE {
+        int line_id PK
+        int adjustment_id FK
+        int product_id FK
+        int location_id FK
+        decimal theoretical_qty
+        decimal product_qty
+        decimal difference_qty
+        string lot_id
+    }
+    
+    PRODUCT_UOM {
+        int uom_id PK
+        string name
+        string category
+        decimal ratio "to reference unit"
+        string type "reference/bigger/smaller"
+    }
+    
+    STOCK_MOVE {
+        int move_id PK
+        int product_id FK
+        decimal quantity
+        int source_location_id FK
+        int destination_location_id FK
+        int picking_id FK "delivery_id or reception_id"
+        string picking_type "sale/purchase/internal"
+        string state "draft/waiting/done/canceled"
+        date scheduled_date
+        date effective_date
+        decimal price_unit
+        int origin_returned_move_id FK "for returns"
+    }
+    
+    PRICE_LIST ||--o{ PRICE_LIST_ITEM : contains
+    PRODUCT ||--o{ PRICE_LIST_ITEM : listed_in
+    PARTNER ||--o{ SALES_ORDER : places
+    PARTNER ||--o{ PURCHASE_ORDER : receives
+    PARTNER ||--o{ DELIVERY_ORDER : ships_to
+    PARTNER ||--o{ RECEPTION_ORDER : ships_from
+    PARTNER ||--o{ INVOICE : billed_to
+    PRODUCT ||--o{ SALES_ORDER_LINE : ordered_in
+    PRODUCT ||--o{ PURCHASE_ORDER_LINE : purchased_in
+    PRODUCT ||--o{ DELIVERY_ORDER_LINE : delivered_in
+    PRODUCT ||--o{ RECEPTION_ORDER_LINE : received_in
+    PRODUCT ||--o{ INVOICE_LINE : invoiced_in
+    PRODUCT ||--o{ STOCK_QUANT : stocked_as
+    PRODUCT ||--o{ SUPPLIER_INFO : supplied_by
+    PRODUCT ||--o{ INVENTORY_ADJUSTMENT_LINE : adjusted_in
+    PRODUCT_UOM ||--o{ PRODUCT : measured_in
+    SALES_ORDER ||--o{ SALES_ORDER_LINE : contains
+    SALES_ORDER ||--o{ DELIVERY_ORDER : fulfilled_by
+    SALES_ORDER_LINE ||--o{ DELIVERY_ORDER_LINE : fulfilled_by
+    DELIVERY_ORDER ||--o{ DELIVERY_ORDER_LINE : contains
+    DELIVERY_ORDER ||--o{ STOCK_MOVE : generates
+    PURCHASE_ORDER ||--o{ PURCHASE_ORDER_LINE : contains
+    PURCHASE_ORDER ||--o{ RECEPTION_ORDER : fulfilled_by
+    PURCHASE_ORDER_LINE ||--o{ RECEPTION_ORDER_LINE : fulfilled_by
+    RECEPTION_ORDER ||--o{ RECEPTION_ORDER_LINE : contains
+    RECEPTION_ORDER ||--o{ STOCK_MOVE : generates
+    INVOICE ||--o{ INVOICE_LINE : contains
+    DELIVERY_ORDER_LINE ||--o{ INVOICE_LINE : billed_in
+    RECEPTION_ORDER_LINE ||--o{ INVOICE_LINE : billed_in
+    WAREHOUSE ||--o{ LOCATION : contains
+    LOCATION ||--o{ STOCK_QUANT : stores
+    LOCATION ||--o{ STOCK_MOVE : source_of
+    LOCATION ||--o{ STOCK_MOVE : destination_of
+    INVENTORY_ADJUSTMENT ||--o{ INVENTORY_ADJUSTMENT_LINE : contains
+    PRICE_LIST ||--o{ SALES_ORDER : prices
+    PRICE_LIST ||--o{ PURCHASE_ORDER : prices
+
+Here's a simplified explanation of the relational structure for managing delivery orders (BL), price lists, invoicing, and warehouse management:
+Warehouse Management Structure
+
+    Warehouse & Location Hierarchy
+        Each company operates multiple warehouses
+        Warehouses contain multiple locations (stock, input, output, quality, etc.)
+        Locations can be nested (aisles, shelves, bins)
+        Products are stored in specific locations tracked by quantity and status
+    Stock Movements
+        All inventory changes are tracked through stock moves
+        Moves connect source and destination locations
+        Every BL, BR, and internal transfer creates stock moves
+        Quantities in locations are calculated from move history
+
+Price List System
+
+    Price List Types
+        Sales price lists (for customers)
+        Purchase price lists (for suppliers)
+        Each partner can have a default price list assigned
+    Price List Rules
+        Product-specific prices
+        Category-wide prices (apply to all products in category)
+        Quantity breaks (different prices based on ordered quantity)
+        Date-limited offers (valid from/to dates)
+        Price calculation methods (fixed price, percentage discount, formula)
+    Price Determination Logic
+        When adding products to BL, system fetches price from:
+            Sales order line price (if BL created from sales order)
+            Customer's assigned price list (if standalone BL)
+            Product's standard sales price (fallback)
+
+Delivery Order (Bon de Livraison) Flow
+
+    BL Creation
+        Created manually or from sales order
+        Each line references product, quantity, and optionally sales order line
+        Source: warehouse stock location
+        Destination: customer location
+    BL States
+        Draft: Initial state
+        Waiting: Confirmed but missing stock
+        Ready: Stock reserved and available
+        Done: Validated, stock moved out
+        Canceled: Operation canceled
+    Stock Handling
+        Confirmation creates stock reservations
+        Validation creates actual stock moves
+        Only validated BLs reduce inventory
+
+Reception Order (Bon de Réception) Flow
+
+    BR Creation
+        Created manually or from purchase order
+        Each line references product, quantity, and optionally purchase order line
+        Source: supplier location
+        Destination: warehouse input location
+    BR States
+        Draft → Waiting → Ready → Done → Canceled
+        Similar workflow to BL but in reverse direction
+    Stock Handling
+        Validation creates stock moves into inventory
+        Optional quality inspection step before moving to stock
+
+Invoicing Multiple BLs
+
+    Invoice Creation
+        Select multiple validated BLs for the same customer
+        System creates invoice with lines for each BL line
+        BLs are marked as invoiced to prevent double-billing
+    Invoice Line Details
+        Each invoice line references original BL line
+        Price and discount from BL line or recalculated
+        Can group by product or keep BL references separate
+    Partial Invoicing
+        Option to invoice specific BLs or specific lines
+        Track partially invoiced BLs
+
+Supplier Price Lists
+
+    Supplier Info
+        Each product can have multiple supplier options
+        Each supplier info record includes:
+            Supplier-specific product code and name
+            Purchase price
+            Minimum order quantity
+            Lead time
+            Currency
+    Supplier Selection Logic
+        Default supplier can be set per product
+        System can select supplier based on price, lead time, or sequence
+        Purchase price lists can override standard supplier prices
+
+This relational structure allows your ERP to handle the complete flow from purchasing to sales while maintaining accurate inventory records and supporting flexible pricing across the entire process.
+
+
+- No need of the field company
+- the image should be at the top right small like the one in contacts in odoo
+- Only company categories not catégories
+- Bellow name insert : Nom commercial , Statut légal 
+- no need of the stage
+- No need of the departement or title
+- make two colomns 
+
+
+Make this as following 
+TOP :
+- radio button of statut legal : Particulier Sarl,Sa,Etc... oe_title mb24
+- Logo image : o_field_widget o_field_image oe_avatar
+- Name : o_field_widget o_required_modifier o_field_field_partner_autocomplete text-break
+- Is customer , is supllier inline
+
+Colomn 1 : 
+Catégories
+adresse
+Ville
+Région
+Code postal
+Pays
+Mobile
+Telephone 
+Email
+Site
+Colomn 2:
+ICE
+TP
+IF
+RC
+CNSS
+No please do as following this example for models classes
+ gs_location.py with GsLocation class instead of MenaraGsLocation do the the same for all and update views 
+
+
+
+now this is an erp I created with claude, GLM5, and kiro (sonnet 4.6) so now what I need is that you analyse this app, and make the           
+  linking between all the different modules for example products should be selected in orders, purchases and invoice. 2- work on action         
+  buttons like odoo does, 3- work on status and workflow, 4- make sure that this an erp ready to use. Create a new file to check                
+  advancement call it phase 2. you can get reference on how odoo does, or SAGE ERP X3 or SAP. and later we will be adding anufacturing          
+  module and POS under sales. Also add the part of pricelist of customers and suppliers I told you so many functional aspects are missing,      
+  like also invoicing multiples deliveries (one invoice per month) or one order can have multiple deliveries or multiple orders have one        
+  delivery. but in the end we invoice  deliveries (BL)      
+
