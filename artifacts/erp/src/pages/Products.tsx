@@ -245,7 +245,7 @@ function ProductFormSheet({ open, onOpenChange, editTarget }: { open: boolean; o
         <Label htmlFor="description">Description</Label>
         <Input id="description" name="description" className="bg-muted/50" defaultValue={editTarget?.description || ""} />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="salePrice">Sale Price (MAD)</Label>
           <Input id="salePrice" name="salePrice" type="number" step="0.01" className="bg-muted/50" defaultValue={editTarget?.salePrice || 0} />

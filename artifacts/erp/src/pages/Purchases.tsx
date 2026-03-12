@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useListPurchaseOrders, useCreatePurchaseOrder, useDeletePurchaseOrder, useUpdatePurchaseOrderStatus, useListContacts } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ShoppingCart, MoreHorizontal, Plus, Trash2, Eye } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -222,7 +223,17 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
+  const [supplierId, setSupplierId] = useState("");
   const [lines, setLines] = useState([{ productId: null as number | null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+
+  const supplierOptions = useMemo(() =>
+    suppliers.map((s: any) => ({
+      value: String(s.id),
+      label: s.companyName || `${s.firstName} ${s.lastName}`,
+      sublabel: s.code,
+    })),
+    [suppliers]
+  );
 
   const addLine = () => setLines([...lines, { productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
@@ -237,11 +248,15 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!supplierId) {
+      toast({ variant: "destructive", title: "Please select a supplier" });
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const data: any = {
       date: fd.get("date") as string,
       expectedDeliveryDate: (fd.get("expectedDeliveryDate") as string) || null,
-      supplierId: parseInt(fd.get("supplierId") as string),
+      supplierId: parseInt(supplierId),
       notes: (fd.get("notes") as string) || null,
       lines,
     };
@@ -254,6 +269,7 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
           onOpenChange(false);
           toast({ title: "Purchase order created" });
           setLines([{ productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+          setSupplierId("");
           if (result?.id) navigate(`/purchases/${result.id}`);
         },
       }
@@ -273,22 +289,26 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
     >
       <div className="space-y-2">
         <Label htmlFor="supplierId">Supplier</Label>
-        <Select name="supplierId" required>
-          <SelectTrigger className="bg-muted/50"><SelectValue placeholder="Select supplier" /></SelectTrigger>
-          <SelectContent>
-            {suppliers.map((s: any) => (
-              <SelectItem key={s.id} value={String(s.id)}>{s.companyName || `${s.firstName} ${s.lastName}`}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox
+          options={supplierOptions}
+          value={supplierId}
+          onValueChange={setSupplierId}
+          placeholder="Search and select supplier..."
+          searchPlaceholder="Type to search suppliers..."
+          emptyMessage="No suppliers found."
+          name="supplierId"
+          required
+        />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="date">Order Date</Label>
-        <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="expectedDeliveryDate">Expected Delivery</Label>
-        <Input id="expectedDeliveryDate" name="expectedDeliveryDate" type="date" className="bg-muted/50" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="date">Order Date</Label>
+          <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="expectedDeliveryDate">Expected Delivery</Label>
+          <Input id="expectedDeliveryDate" name="expectedDeliveryDate" type="date" className="bg-muted/50" />
+        </div>
       </div>
       <div className="space-y-2">
         <Label htmlFor="notes">Notes</Label>
@@ -301,8 +321,8 @@ function PurchaseOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenC
           <Button type="button" size="sm" variant="outline" onClick={addLine}><Plus className="w-4 h-4 mr-1" />Add Line</Button>
         </div>
 
-        <div className="border rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="border rounded-lg overflow-x-auto">
+          <table className="w-full text-sm min-w-[500px]">
             <thead className="bg-muted/50">
               <tr>
                 <th className="text-left p-2 font-medium">Description</th>

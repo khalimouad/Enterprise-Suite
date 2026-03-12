@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useListSalesOrders, useCreateSalesOrder, useDeleteSalesOrder, useUpdateSalesOrderStatus, useListContacts } from "@workspace/api-client-react";
 import { PageShell, FormSheet, ConfirmDialog, type ListColumn } from "@/components/shared";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { BarChart3, MoreHorizontal, Plus, Trash2, Eye } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -221,7 +222,17 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [, navigate] = useLocation();
+  const [customerId, setCustomerId] = useState("");
   const [lines, setLines] = useState([{ productId: null as number | null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+
+  const customerOptions = useMemo(() =>
+    customers.map((c: any) => ({
+      value: String(c.id),
+      label: c.companyName || `${c.firstName} ${c.lastName}`,
+      sublabel: c.code,
+    })),
+    [customers]
+  );
 
   const addLine = () => setLines([...lines, { productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
   const removeLine = (idx: number) => setLines(lines.filter((_, i) => i !== idx));
@@ -236,11 +247,15 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!customerId) {
+      toast({ variant: "destructive", title: "Please select a customer" });
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const data: any = {
       date: fd.get("date") as string,
       dueDate: (fd.get("dueDate") as string) || null,
-      customerId: parseInt(fd.get("customerId") as string),
+      customerId: parseInt(customerId),
       notes: (fd.get("notes") as string) || null,
       lines,
     };
@@ -253,6 +268,7 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           onOpenChange(false);
           toast({ title: "Sales order created" });
           setLines([{ productId: null, description: "", qty: 1, unitPrice: 0, taxRate: 20 }]);
+          setCustomerId("");
           if (result?.id) navigate(`/sales/${result.id}`);
         },
       }
@@ -272,22 +288,26 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     >
       <div className="space-y-2">
         <Label htmlFor="customerId">Customer</Label>
-        <Select name="customerId" required>
-          <SelectTrigger className="bg-muted/50"><SelectValue placeholder="Select customer" /></SelectTrigger>
-          <SelectContent>
-            {customers.map((c: any) => (
-              <SelectItem key={c.id} value={String(c.id)}>{c.companyName || `${c.firstName} ${c.lastName}`}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Combobox
+          options={customerOptions}
+          value={customerId}
+          onValueChange={setCustomerId}
+          placeholder="Search and select customer..."
+          searchPlaceholder="Type to search customers..."
+          emptyMessage="No customers found."
+          name="customerId"
+          required
+        />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="date">Order Date</Label>
-        <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="dueDate">Due Date</Label>
-        <Input id="dueDate" name="dueDate" type="date" className="bg-muted/50" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="date">Order Date</Label>
+          <Input id="date" name="date" type="date" required className="bg-muted/50" defaultValue={new Date().toISOString().split("T")[0]} />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="dueDate">Due Date</Label>
+          <Input id="dueDate" name="dueDate" type="date" className="bg-muted/50" />
+        </div>
       </div>
       <div className="space-y-2">
         <Label htmlFor="notes">Notes</Label>
@@ -300,8 +320,8 @@ function SalesOrderFormSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           <Button type="button" size="sm" variant="outline" onClick={addLine}><Plus className="w-4 h-4 mr-1" />Add Line</Button>
         </div>
 
-        <div className="border rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="border rounded-lg overflow-x-auto">
+          <table className="w-full text-sm min-w-[500px]">
             <thead className="bg-muted/50">
               <tr>
                 <th className="text-left p-2 font-medium">Description</th>

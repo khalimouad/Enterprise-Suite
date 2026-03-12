@@ -47,15 +47,15 @@ A modular ERP system targeting Moroccan SMEs. Designed with an enterprise aesthe
 ### Sales Module (`/sales`)
 - Sales Orders list page with List + Grid views
 - Status filter: Draft/Confirmed/Invoiced/Cancelled with colored badges
-- New Sales Order form with customer select, line items table (dynamic add/remove rows, auto-calc subtotals)
-- Detail page (`/sales/:id`): document-style layout with order details, line items table, totals panel, customer info
+- New Sales Order form with searchable Combobox for customer selection, line items table (dynamic add/remove rows, auto-calc subtotals)
+- Detail page (`/sales/:id`): breadcrumb-style header with status badge and action buttons, document-style layout with order details, line items table, totals panel, customer info
 - Status workflow: Draft → Confirmed → Invoiced with action buttons
 
 ### Purchases Module (`/purchases`)
 - Purchase Orders list page with List + Grid views
 - Status filter: Draft/Sent/Received/Cancelled
-- New PO form with supplier select, line items table
-- Detail page (`/purchases/:id`): same structure as sales detail
+- New PO form with searchable Combobox for supplier selection, line items table
+- Detail page (`/purchases/:id`): breadcrumb-style header, same structure as sales detail
 - Status workflow: Draft → Sent → Received
 
 ### HR & Employees Module (`/hr`)
@@ -168,6 +168,8 @@ Reusable components that form the universal page template for all modules:
 - **Persistent filters**: Search text, type, and city filters saved per module in localStorage
 - **Keyboard shortcuts**: `Ctrl+K` = command palette, `Ctrl+N` = new record, `Escape` = close
 - **Sidebar Module Color-Coding**: Each nav item has a distinct color dot: Dashboard=slate, Contacts=blue, Users=violet, Settings=slate
+- **Mobile sidebar overlay**: Hamburger menu on mobile with full navigation overlay, backdrop blur, Escape key dismiss, auto-close on navigation
+- **Searchable Combobox**: Reusable `Combobox` component (`components/ui/combobox.tsx`) — Popover + search input + option list, supports `allowClear`, `required`, `name` (hidden input for form data), sublabels
 
 ## Design Language
 

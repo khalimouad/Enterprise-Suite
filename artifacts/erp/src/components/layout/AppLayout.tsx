@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Building2, Settings, Bell, Search, ChevronDown,
   LogOut, Building, Shield, Blocks, Globe, MapPin, Receipt, CreditCard,
   Scale, Tags, FileText, Map, ChevronRight, ShoppingCart, Package,
-  Calculator, UserCheck, Megaphone, BarChart3, Box, UsersRound,
+  Calculator, UserCheck, Megaphone, BarChart3, Box, UsersRound, Menu, X,
 } from "lucide-react";
 import {
   SidebarProvider, Sidebar, SidebarContent, SidebarGroup, SidebarMenu,
@@ -69,6 +69,20 @@ const settingsGroups = [
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [mobileOpen]);
 
   const isCurrent = (href: string) => {
     if (href === "/" && location !== "/") return false;
@@ -116,7 +130,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider style={style}>
       <div className="flex h-screen w-full overflow-hidden bg-muted/20">
-        <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)] border-0 shadow-xl shadow-black/20">
+        <Sidebar variant="sidebar" collapsible="icon" className="[&>div]:!bg-[var(--sidebar-bg)] border-0 shadow-xl shadow-black/20 hidden md:flex">
           <SidebarHeader className="h-13 flex items-center justify-start px-3.5 border-b border-white/8 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-sm">
@@ -244,10 +258,83 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarFooter>
         </Sidebar>
 
+        {mobileOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
+        {mobileOpen && (
+          <div className="fixed inset-y-0 left-0 z-50 w-[15.5rem] bg-[var(--sidebar-bg)] shadow-2xl md:hidden flex flex-col animate-in slide-in-from-left duration-200">
+            <div className="h-13 flex items-center justify-between px-3.5 border-b border-white/8 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-sm">
+                  FE
+                </div>
+                <div>
+                  <p className="text-[13px] font-semibold text-white leading-none tracking-tight">FasterP ERP</p>
+                  <p className="text-[10px] text-white/35 mt-0.5">Enterprise Edition</p>
+                </div>
+              </div>
+              <button onClick={() => setMobileOpen(false)} className="text-white/50 hover:text-white p-1">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-1">
+              {coreModules.map((item) => {
+                const current = isCurrent(item.href);
+                return (
+                  <Link key={item.name} href={item.href}>
+                    <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
+                      current ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
+                    }`}>
+                      {current && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
+                      <item.icon className="w-4 h-4 shrink-0" />
+                      {item.name}
+                    </span>
+                  </Link>
+                );
+              })}
+              <div className="mx-1 my-2 border-t border-white/8" />
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/25 px-2.5 py-1">Business</p>
+              {businessModules.map((item) => {
+                const current = isCurrent(item.href);
+                return (
+                  <Link key={item.name} href={item.href}>
+                    <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
+                      current ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
+                    } ${item.soon ? "opacity-50 pointer-events-none" : ""}`}>
+                      {current && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />}
+                      <item.icon className="w-4 h-4 shrink-0" />
+                      {item.name}
+                      {item.soon && <span className="ml-auto text-[9px] font-medium text-white/30 bg-white/8 px-1 rounded">SOON</span>}
+                    </span>
+                  </Link>
+                );
+              })}
+              <div className="mx-1 my-2 border-t border-white/8" />
+              <Link href="/settings">
+                <span className={`flex items-center gap-2.5 h-8 px-2.5 rounded-md text-[13px] transition-all relative ${
+                  isSettingsActive ? "bg-white/14 text-white font-medium" : "text-white/55 hover:text-white/90 hover:bg-white/7"
+                }`}>
+                  <Settings className="w-4 h-4 shrink-0" />
+                  Settings
+                </span>
+              </Link>
+            </nav>
+          </div>
+        )}
+
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           <header className="h-11 bg-background border-b border-border flex items-center justify-between px-3 sm:px-5 z-20 shrink-0">
             <div className="flex items-center gap-2 flex-1">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground h-7 w-7" />
+              <button
+                className="md:hidden text-muted-foreground hover:text-foreground h-7 w-7 flex items-center justify-center"
+                onClick={() => setMobileOpen(true)}
+              >
+                <Menu className="w-4 h-4" />
+              </button>
+              <SidebarTrigger className="text-muted-foreground hover:text-foreground h-7 w-7 hidden md:flex" />
               <button
                 onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }))}
                 className="max-w-xs w-full relative hidden sm:flex items-center gap-2 h-7 px-2.5 bg-muted/60 border border-border/70 rounded text-sm text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
